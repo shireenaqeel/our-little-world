@@ -3,19 +3,17 @@ import * as Crypto from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { useUserId } from '@/features/auth/auth-store';
+import { profileKeys, workspaceKeys } from '@/lib/query-keys';
 import { supabase } from '@/services/supabase/client';
 import type { Database } from '@/types/database';
+
+export { profileKeys };
 
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 type ProfileUpdate = Pick<
   Database['public']['Tables']['profiles']['Update'],
   'display_name' | 'avatar_path' | 'timezone' | 'birthday' | 'onboarded_at'
 >;
-
-export const profileKeys = {
-  all: ['profiles'] as const,
-  me: (id: string | null) => ['profiles', 'me', id] as const,
-};
 
 export function useMyProfile() {
   const userId = useUserId();
@@ -51,12 +49,15 @@ export function useUpdateProfile() {
     onSuccess: (data) => {
       qc.setQueryData(profileKeys.me(userId), data);
       qc.invalidateQueries({ queryKey: profileKeys.all });
+      // Names and photos also appear in the shared space's member list.
+      qc.invalidateQueries({ queryKey: workspaceKeys.all });
     },
   });
 }
 
 /**
- * Resizes to 512px, re-encodes as JPEG (which drops EXIF, including GPS),
+ * Resizes to 512px and re-encodes as JPEG, which drops the original metadata
+ * (location, camera details); only size and colour-space tags remain. Then
  * uploads to the private avatars bucket and points the profile at it.
  */
 export function useUploadAvatar() {

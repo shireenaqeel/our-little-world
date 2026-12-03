@@ -1,14 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useUserId } from '@/features/auth/auth-store';
-import { profileKeys } from '@/features/profile/api';
+import { profileKeys, workspaceKeys } from '@/lib/query-keys';
 import { supabase } from '@/services/supabase/client';
 
-export const workspaceKeys = {
-  all: ['workspace'] as const,
-  mine: (userId: string | null) => ['workspace', 'mine', userId] as const,
-  invitation: (coupleId: string | undefined) => ['workspace', 'invitation', coupleId] as const,
-};
+export { workspaceKeys };
 
 export type Workspace = {
   coupleId: string;
