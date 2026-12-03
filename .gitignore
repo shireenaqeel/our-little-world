@@ -1,0 +1,61 @@
+# --- Secrets & environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json
+service-account*.json
+supabase/.env
+supabase/functions/.env
+supabase/.temp/
+supabase/.branches/
+
+# --- Dependencies ---
+node_modules/
+
+# --- Expo / React Native ---
+.expo/
+.expo-shared/
+dist/
+web-build/
+expo-env.d.ts
+ios/
+android/
+*.orig.*
+
+# --- Builds ---
+*.apk
+*.aab
+*.ipa
+build/
+
+# --- Metro ---
+.metro-health-check*
+
+# --- Testing ---
+coverage/
+
+# --- Logs ---
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# --- TypeScript ---
+*.tsbuildinfo
