@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { FormTextField } from '@/components/form/FormTextField';
+import { InstallCard } from '@/components/install/InstallCard';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -80,6 +81,7 @@ export default function SignInScreen() {
       <Link href="/sign-up" asChild>
         <Button label="Create an account" variant="secondary" />
       </Link>
+      <InstallCard />
     </Screen>
   );
 }

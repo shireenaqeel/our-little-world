@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { InstallCard } from '@/components/install/InstallCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
@@ -37,6 +38,8 @@ export default function HomeScreen() {
       </View>
 
       {workspace ? <CoupleCard workspace={workspace} /> : null}
+
+      <InstallCard />
 
       <Card style={{ gap: 4 }}>
         <Text variant="heading">Your little world</Text>

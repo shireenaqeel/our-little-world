@@ -106,8 +106,8 @@ RLS: read/update if member. Insert only via `rpc('create_workspace')`.
 - Tokens are 22-character base64url strings (128 random bits), shown once and stored only as a SHA-256 hash.
 - Failed attempts are rate-limited per user (`private.rate_limit_events`).
 
-**user_devices**: `id`, `user_id`, `channel` (`expo` for the Android app, `webpush` for the iPhone web app), `expo_push_token` (unique, expo only), `webpush_endpoint` (unique, webpush only), `webpush_p256dh`, `webpush_auth`, `platform`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`.
-Check: exactly the fields for its `channel` are set. RLS: own rows only. Endpoints that return 404/410 are disabled automatically.
+**user_devices**: `id`, `user_id`, `webpush_endpoint` (unique), `webpush_p256dh`, `webpush_auth`, `platform` (`android` / `ios`, for display), `user_agent`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`.
+RLS: own rows only. Endpoints that return 404/410 are disabled automatically.
 
 ### 4.2 Memories
 

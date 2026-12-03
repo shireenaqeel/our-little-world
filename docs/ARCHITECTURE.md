@@ -4,22 +4,24 @@ Status: **Proposed (Phase 0)**. Awaiting approval before implementation.
 
 ## 1. Overview
 
-Our Little World is a private, two-person app built from a single React Native (Expo) codebase and shipped two ways:
+Our Little World is a private, two-person app shipped as **one installable web app (PWA)** for both phones. It's built from a React Native (Expo) codebase with Expo's web output and hosted as a static site.
 
-- **Android:** a native app (EAS build, installed from an APK link).
-- **iPhone:** an **installable web app (PWA)** built from the same code with Expo's web output and hosted as a static site. It's added to the Home Screen from Safari, opens full-screen with its own icon like an app, and needs no App Store or Apple Developer account.
+- **Android:** open the URL in Chrome → menu → *Install app*.
+- **iPhone:** open the URL in Safari → Share → *Add to Home Screen*.
+
+Either way the app gets its own Home Screen icon and opens full-screen at its web address, with no browser bar. There's no app store, APK, Apple Developer account or Play Console. Because the code is Expo/React Native, a native app stays possible later without a rewrite (the native session storage adapter is kept for that).
 
 All data lives in a Supabase project (Postgres, Auth, Storage, Realtime, Edge Functions). The database is the security boundary: every table and storage bucket is protected by Row Level Security (RLS). The app UI is never trusted to enforce access.
 
 ```mermaid
 flowchart LR
   subgraph Devices
-    A[Android<br/>native app]
-    B[iPhone<br/>Home Screen web app]
+    A[Android<br/>installed web app]
+    B[iPhone<br/>installed web app]
   end
 
   HOST[Static hosting<br/>web app + service worker]
-  B -->|loads app shell| HOST
+  A & B -->|loads app shell| HOST
 
   subgraph Supabase
     AUTH[Auth<br/>email + password]
@@ -30,8 +32,7 @@ flowchart LR
     CRON[pg_cron<br/>scheduled jobs]
   end
 
-  EXPO[Expo Push Service] --> FCM[FCM]
-  WP[Web Push<br/>Apple push service]
+  WP[Web Push<br/>browser push services]
   EXT[oEmbed providers<br/>YouTube, Spotify,<br/>Instagram, Pinterest]
 
   A & B -->|publishable key + user JWT| AUTH
@@ -41,20 +42,18 @@ flowchart LR
   A & B -->|invoke| EF
   CRON -->|every minute| EF
   EF -->|secret key| PG
-  EF --> EXPO
-  FCM --> A
-  EF -->|VAPID-signed| WP --> B
+  EF -->|VAPID-signed| WP --> A & B
   EF -->|server-side fetch| EXT
 ```
 
 ### Key principles
 
 1. **The backend enforces access.** RLS policies, constraints, triggers and `SECURITY DEFINER` RPCs decide who can see or change what. The client only renders.
-2. **Secrets never ship in the app.** The app holds only the Supabase URL and *publishable* key. The Supabase *secret* key, Expo push access token and any third-party secrets exist only as Edge Function secrets.
+2. **Secrets never ship in the app.** The app holds only the Supabase URL and *publishable* key. The Supabase *secret* key, the Web Push (VAPID) private key and any third-party secrets exist only as Edge Function secrets.
 3. **Time-locks are evaluated by the database.** A locked letter or capsule is not a hidden UI element. Its content lives in a separate table whose RLS policy compares `unlock_at` with `now()`. No cron job is needed to "unlock" anything, so a delayed job can never leak or withhold content. Cron is used only to *notify*.
 4. **Themes are data.** All colours, typography, spacing and decorative assets come from theme token objects consumed through a single `ThemeProvider`. Feature components never contain hardcoded colours.
 5. **Integrations sit behind interfaces.** Link previews, maps and push go through service modules (`services/*`) with a provider adapter, so a provider can be swapped without touching features.
-6. **Platform differences live in platform files, never in features.** Where Android and web need different implementations (push, session storage, image processing, maps, haptics), the service has `index.native.ts` and `index.web.ts` behind one interface. Metro picks the right file per platform, so feature code is identical.
+6. **Platform differences live in platform files, never in features.** Where web and a possible future native build differ (session storage, haptics), the service has `*.native.ts` and `*.web.ts` files behind one interface. Metro picks the right file per platform, so feature code is identical.
 7. **Not a messenger.** No chat, DMs, inboxes, typing indicators or conversation threads. Interactions are structured (reactions, letters, answers, notes attached to items).
 
 ## 2. Technology choices
@@ -63,26 +62,26 @@ Versions are pinned to the latest mutually compatible stable releases. M1 starte
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
-| Framework | Expo (managed, **development builds**) | Expo Go can't run remote push on Android or custom native modules; we use `expo-dev-client` builds from day one. |
+| Framework | Expo (React Native + React Native Web) | Shipped as a web app; the same code can produce a native build later. |
 | Language | TypeScript (strict) | `noUncheckedIndexedAccess` on. |
 | Routing | Expo Router | File-based routes, typed routes, deep links via the app scheme. |
-| Server state | TanStack Query | Query persistence to MMKV for offline read access. |
+| Server state | TanStack Query | Query persistence to IndexedDB for offline read access. |
 | Client state | Zustand | UI-only state (theme preview, drafts, filters). |
 | Forms / validation | react-hook-form + zod | The same zod schemas are reused by Edge Functions. |
 | Dates / timezones | date-fns + `@date-fns/tz` | All timestamps are stored as `timestamptz` (UTC); events also store an IANA timezone. |
 | Images | `expo-image`, `expo-image-picker`, `expo-image-manipulator` | Resize/compress and strip EXIF before upload. |
 | Video / audio | `expo-video`, `expo-audio` | `expo-av` is deprecated and not used. |
-| Secure storage | Android: `expo-secure-store`. Web: browser storage | See SECURITY.md §5 for the per-platform session model. |
-| Local cache | `react-native-mmkv` (Android), IndexedDB (web) | Query cache and preferences. |
-| Maps *(v1.1)* | Android: `react-native-maps` (Google Maps SDK, no per-use cost). Web: a JS map library behind the same `MapProvider` interface | Chosen when the map feature starts. See API_INTEGRATIONS.md. |
-| Notifications | Android: `expo-notifications` + Expo Push Service. Web: service-worker Web Push (VAPID) | Both sent only from Edge Functions. |
-| Web app shell | Expo web export (`web.output: "single"`), manifest, small hand-written service worker | Installable PWA for iPhone; caches static files only. |
+| Session storage | Browser storage (web); `expo-secure-store` adapter kept for native | See SECURITY.md §5. |
+| Local cache | IndexedDB | Query cache and preferences. |
+| Maps *(v1.1)* | A JS map library behind a `MapProvider` interface | Chosen when the map feature starts. See API_INTEGRATIONS.md. |
+| Notifications | Service-worker Web Push (VAPID), one channel for both phones | Sent only from Edge Functions. |
+| Web app shell | Expo web export (`web.output: "single"`), manifest, small hand-written service worker | Installable on Android (Chrome) and iPhone (Safari); caches static files only. |
 | Web hosting | Cloudflare Pages (free tier) | Static hosting with custom security headers; deployed from GitHub Actions. |
 | Backend | Supabase | Postgres 17, Auth, Storage, Realtime, Edge Functions (Deno), `pg_cron`, `pg_net`. |
 | DB tests | pgTAP via `supabase test db` | RLS and cross-user access tests. |
 | App tests | Jest (`jest-expo`) + React Native Testing Library | Unit and component tests. |
 | E2E | Maestro | Runs on real devices and emulators. |
-| Build / release | Android: EAS Build (APK), EAS Update. Web: `expo export -p web` → Cloudflare Pages | Credentials are stored in EAS / GitHub Actions secrets, never in the repo. |
+| Build / release | `npm run build:web` → Cloudflare Pages | Deploy credentials live in GitHub Actions secrets, never in the repo. |
 | CI | GitHub Actions | Typecheck, lint, tests, secret scan, DB tests against a local Supabase. |
 
 ## 3. Application layers
@@ -182,11 +181,10 @@ our-little-world/
 │   ├── tests/                      # pgTAP RLS / security tests
 │   └── seed.sql                    # local-only seed (question bank, themes, test users)
 ├── scripts/                        # integration checks, web build helpers
-├── e2e/                            # Maestro flows
+├── e2e/                            # Playwright flows (web build, Chromium + WebKit)
 ├── docs/
 ├── .github/workflows/
 ├── app.config.ts                   # reads env vars; no secrets inlined
-├── eas.json
 ├── .env.example
 └── package.json
 ```
@@ -236,17 +234,17 @@ Deep links use the scheme `ourlittleworld://` (e.g. `ourlittleworld://letters/<i
 
 | Environment | Supabase | App build | Purpose |
 | --- | --- | --- | --- |
-| local | `supabase start` (Docker) | Android dev client; `expo start --web` | Day-to-day development, pgTAP tests |
-| staging | Supabase project #1 | EAS `preview` APK; Cloudflare Pages preview URL | Testing on real devices with test accounts |
-| production | Supabase project #2 | EAS `production` APK; Cloudflare Pages production URL | The two real users |
+| local | `supabase start` (Docker) | `npm start` → web, or the production build via `npm run build:web` | Day-to-day development, pgTAP and integration tests |
+| staging | Supabase project #1 | Cloudflare Pages preview URL | Testing on both phones with test accounts |
+| production | Supabase project #2 | Cloudflare Pages production URL | The two real users |
 
-Each environment has its own keys, configured in local `.env` files (git-ignored), EAS environment variables and GitHub Actions secrets. Migrations are applied via `supabase db push`, never by hand in the dashboard.
+Each environment has its own keys, configured in local `.env` files (git-ignored) and GitHub Actions secrets. Migrations are applied via `supabase db push`, never by hand in the dashboard.
 
-## 8. iPhone: installable web app (PWA)
+## 8. The installable web app (PWA)
 
-The iPhone experience is the web build of the same app, installed to the Home Screen. It isn't a separate project: all business logic is in `features/` hooks, all security is in the database, and only `services/*` have web-specific implementations.
+Both phones run the web build of the app, installed to the Home Screen. It isn't a separate project: all business logic is in `features/` hooks, all security is in the database, and only `services/*` have web-specific implementations.
 
-**How it installs:** open the app's URL in Safari → Share → *Add to Home Screen*. From then on it opens from its own icon, full-screen with no browser bar, like a native app. Updates arrive automatically when a new version is deployed.
+**How it installs:** on Android, open the URL in Chrome → menu → *Install app* (Chrome may also offer it in a banner). On iPhone, open it in Safari → Share → *Add to Home Screen*. From then on it opens from its own icon, full-screen with no browser bar, like a native app. Updates arrive automatically when a new version is deployed.
 
 **How it's built:**
 - `npx expo export -p web` produces a static single-page app.
@@ -255,22 +253,21 @@ The iPhone experience is the web build of the same app, installed to the Home Sc
 - `npm run build:web` exports the app and writes `dist/_headers` with the security headers (SECURITY.md §8a).
 - Deployed to Cloudflare Pages. There is no top-level `404.html`, so Pages serves `index.html` for unknown paths and deep links work without a rewrite rule.
 
-**Platform differences (feature parity table):**
+**Android vs iPhone (same web app, different browsers):**
 
-| Capability | Android app | iPhone web app |
+| Capability | Android (Chrome) | iPhone (Safari, Home Screen) |
 | --- | --- | --- |
-| Install | APK link (sideload) | Safari → Add to Home Screen |
-| Push notifications | Expo push | Web Push. Needs iOS 16.4+, only works once added to the Home Screen, and permission must be granted from a tap (an "Enable notifications" button in onboarding). Removing the icon unsubscribes. |
-| Photos | Gallery + camera | File picker + camera via the system picker |
-| Image compression / EXIF stripping | `expo-image-manipulator` | Canvas re-encode (also drops EXIF) |
-| Voice recording *(v1.1)* | `expo-audio` | Browser `MediaRecorder`; format to verify on iPhone before building |
-| Map *(v1.1)* | Google Maps SDK | JS map library |
-| Share a link *into* the app from Instagram etc. *(v1.4)* | Android share intent | **Not supported** by iPhone web apps. Paste the link instead (a "paste from clipboard" button makes this quick). |
-| Haptics | Yes | No (degrades silently) |
-| Offline reading | MMKV cache | IndexedDB cache + service worker app shell |
-| Local data lifetime | Until uninstall | Kept while the app is used. Safari's 7-day storage cap doesn't apply to Home Screen apps; we also request persistent storage on launch. Worst case is a re-login, never data loss: all data lives in Supabase. |
-| Updates | EAS Update / new APK | Automatic on next launch |
+| Install | Menu → Install app | Share → Add to Home Screen |
+| Push notifications | Web Push; permission from a tap | Web Push. Needs iOS 16.4+, only works once added to the Home Screen, permission must come from a tap (an "Enable notifications" button). Removing the icon unsubscribes. |
+| Photos | File picker / camera via the system picker | Same; HEIC is converted to JPEG on re-encode |
+| Image compression / metadata stripping | Canvas re-encode | Canvas re-encode |
+| Voice recording *(v1.1)* | `MediaRecorder` | `MediaRecorder`; format to verify on iPhone before building |
+| Share a link *into* the app from Instagram etc. *(v1.4)* | Possible with the Web Share Target API | **Not supported** by iPhone web apps. Paste the link instead (a "paste from clipboard" button makes this quick). |
+| Haptics | Vibration API (basic) | No (degrades silently) |
+| Offline reading | IndexedDB cache + service worker app shell | Same |
+| Local data lifetime | Kept while installed | Kept while the app is used. Safari's 7-day storage cap doesn't apply to Home Screen apps; we also request persistent storage on launch. Worst case is a re-login, never data loss: all data lives in Supabase. |
+| Updates | Automatic on next open | Automatic on next open |
 
 **The URL is permanent.** The installed icon, its storage and its push subscription are tied to the site's origin. Changing the URL later means reinstalling the icon and signing in again, so the hosting URL is chosen before first install (see IMPLEMENTATION_PLAN.md decision D8).
 
-A native iOS build stays possible later (same codebase) if an Apple Developer account is ever wanted.
+A native Android or iOS build stays possible later from the same codebase if it's ever wanted.

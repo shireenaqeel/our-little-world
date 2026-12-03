@@ -21,7 +21,7 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | Partner A / Partner B | Trusted with *shared* content only. Each must not see the other's *private* content or content that is still *locked*. |
 | Any other signed-up account | Untrusted. Must see nothing. |
 | Anonymous internet user | Untrusted. Must see nothing. |
-| Someone holding the Android APK or reading the web app's JavaScript | Gets the Supabase URL, publishable key and VAPID public key. That must be harmless. |
+| Someone reading the web app's JavaScript | Gets the Supabase URL, publishable key and VAPID public key. That must be harmless. |
 | Someone with a stolen, unlocked phone | Partially mitigated (§5). |
 | Supabase / Expo / Apple / Google (processors) | Trusted infrastructure. Content isn't end-to-end encrypted (see §8). |
 
@@ -62,16 +62,13 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 
 | Value | Where it lives | Ships in app? |
 | --- | --- | --- |
-| Supabase URL | `.env` → `EXPO_PUBLIC_SUPABASE_URL`; EAS env vars | Yes (harmless) |
-| Supabase publishable key (`sb_publishable_…`) | `.env` → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; EAS env vars | Yes (RLS-limited, same as the legacy anon key) |
+| Supabase URL | `.env` → `EXPO_PUBLIC_SUPABASE_URL`; GitHub Actions for deploys | Yes (harmless) |
+| Supabase publishable key (`sb_publishable_…`) | `.env` → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; GitHub Actions for deploys | Yes (RLS-limited, same as the legacy anon key) |
 | Supabase secret key (`sb_secret_…`) | Supabase Edge Function secrets only (`SUPABASE_SECRET_KEY`, injected by the platform) | **Never** |
-| Expo push access token | Edge Function secret | **Never** |
-| Google Maps Android key *(v1.1)* | EAS env var, injected into `app.config.ts` at build time; restricted in Google Cloud to the app's package name + signing SHA-1, and to the Maps SDK for Android only | Yes (restricted) |
 | Web Push VAPID **public** key | `.env` → `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Yes (public by design) |
 | Web Push VAPID **private** key | Edge Function secret only | **Never** |
 | Cloudflare Pages deploy token | GitHub Actions secret only | **Never** |
 | SMTP credentials (custom email) | Supabase Auth settings (dashboard) | **Never** |
-| Apple / Google signing credentials, FCM service account | EAS credentials service | **Never** |
 
 Rules:
 - `.env*` files are git-ignored (except `.env.example`, which holds placeholders only).
@@ -82,11 +79,11 @@ Rules:
 
 ## 5. Sessions on device
 
-- **Android:** Supabase JS session persistence uses a custom storage adapter. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
-- **iPhone web app:** browsers have no equivalent of the Keystore, so the session is kept in origin-scoped browser storage. Encrypting it with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main security trade-off of using a web app instead of a native iOS app, and it's acceptable for two users on their own phones.
+- **Both phones (web app):** the session is kept in origin-scoped browser storage. Browsers have no equivalent of a hardware keystore, and encrypting the session with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main trade-off of shipping a web app instead of native apps, and it's acceptable for two users on their own phones.
+- **Native (kept for later, not shipped):** a custom storage adapter is already written. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
 - `autoRefreshToken` is on while the app is in the foreground and paused in the background.
-- Optional (later): app-lock with biometrics via `expo-local-authentication`.
-- Sign-out clears the session, the query cache, signed-URL cache and push token registration.
+- Optional (later): app-lock with a passkey.
+- Sign-out clears the session, the query cache, signed-URL cache and the push subscription.
 
 ## 6. Privacy model
 
@@ -123,8 +120,8 @@ Deletion runs in the `delete-account` Edge Function (needs the secret key), afte
 
 - Content is **not end-to-end encrypted**. It's encrypted in transit (TLS) and at rest by Supabase, and the project owner can technically read the database. Time-locks are an *access restriction enforced by the backend*, not cryptographic secrecy, and the app will never describe them otherwise.
 - Link thumbnails load directly from the provider's CDN, which exposes the viewer's IP to that provider.
-- A stolen, unlocked phone with the app signed in exposes what that user can see. Biometric app-lock is planned as a later option on Android. On the web app a passkey-based re-lock is possible later.
-- The web app's session is less hardened than a native app's (§5).
+- A stolen, unlocked phone with the app signed in exposes what that user can see. A passkey-based re-lock is possible later.
+- The web app's session is less hardened than a native app's would be (§5).
 
 ## 8a. Web hosting headers
 

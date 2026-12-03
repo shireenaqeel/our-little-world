@@ -76,7 +76,7 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Expo app on **SDK 58** (RN 0.88, React 19.3, TypeScript 6) with Expo Router (`src/app`), typed routes, strict TypeScript, ESLint (no `dangerouslySetInnerHTML`), Prettier and Jest.
 - Database (4 migrations): profiles, couples, members, invitations, theme catalogue and preferences, private avatars bucket. RLS on every table, default grants revoked, explicit column-level grants, `private` schema for helpers.
 - 35 pgTAP security tests (`npm run test:db`), all passing: outsiders see nothing, tokens are single-use, expire and can be revoked, a third member is blocked by the database itself, join attempts are rate-limited, avatars are only visible to the couple, the sign-up allowlist works.
-- Auth: sign-up restricted to an email allowlist (Auth hook), email confirmation and password reset with 6-digit codes, encrypted session on Android (AES-256-GCM key in SecureStore, ciphertext in MMKV).
+- Auth: sign-up restricted to an email allowlist (Auth hook), email confirmation and password reset with 6-digit codes. Session in browser storage on web; an encrypted native adapter (AES-256-GCM key in SecureStore, ciphertext in MMKV) is also written for a possible native build.
 - App flow: sign in / sign up / verify / reset → profile setup → create a space or join with a code → tabs (Home, Memories, Plans, Discover, Us) → profile, appearance and settings screens. Invite screen creates, copies, shares and revokes codes.
 - Theme engine with tokens, Classic Scrapbook light/dark, shared appearance synced between partners, WCAG contrast test (19 checks).
 - Installable web app: `public/index.html` with Home Screen tags, manifest, original icon (polaroid with tape; SVG sources in `assets/brand/`), app-shell service worker, and a build step that writes the hosting security headers.
@@ -103,7 +103,26 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - `npm audit` today: 0 high/critical, 20 moderate in `glob`/`minimatch` reached only through Jest and Expo's build-time fingerprinting, not shipped in the app. The suggested fix would downgrade Expo to SDK 52, so we wait for upstream releases.
 
 **Not done yet / blockers**
-- EAS config and an Android dev build: needs an Expo account.
+- npm now blocks package install scripts by default. The two it skipped (`fsevents`, `@parcel/watcher`) are optional file watchers, so they stay blocked.
 - Hosting: needs a Cloudflare account and a staging Supabase project. Nothing is deployed yet; everything above ran locally.
-- The Android app hasn't been run on a device or emulator yet, so the native session storage is untested on a phone.
+
+---
+
+## 2026-12-03: Platform change: one web app for both phones
+
+**Decision**
+- Both of us will use the **installable web app**: Chrome → *Install app* on Android, Safari → *Add to Home Screen* on iPhone. The Home Screen icon opens the app full-screen at its web address. No native Android app for now.
+- Why: one thing to build, test and deploy; no Expo account, build service, APK sideloading or Play Console; updates reach both phones on the next open. The cost is a less hardened session on Android (browser storage instead of a hardware-backed keystore), the same trade-off already accepted for iPhone.
+- The code stays Expo/React Native, and the native session adapter is kept, so a native build is still possible later without a rewrite. The unpushed `eas.json` / `expo-dev-client` work was dropped.
+
+**What changed**
+- Docs: IMPLEMENTATION_PLAN (platforms, M1 checklist, M5 notifications become Web Push only, M7 release, costs, blockers, D4 revised, D6), ARCHITECTURE (overview, diagram, tech choices, environments, §8 now compares Android Chrome with iPhone Safari), API_INTEGRATIONS (Expo push, FCM, EAS, Play Console and Android Maps removed), SECURITY (session model, key inventory), DATABASE_SCHEMA (`user_devices` is Web Push only), README (install steps), `.env.example`.
+- App: an install card on the sign-in and Home screens. On Android it opens Chrome's install prompt; on iPhone it explains Share → Add to Home Screen; it hides once installed or after "Not now".
+- Verified with Chrome's own installability check (Pixel 7 profile): no installability or manifest errors, service worker registered. In WebKit (iPhone 15 profile) the Safari hint appears, "Not now" persists across reloads, and the card is hidden when running as an installed app.
+- Fixed during testing: the install hook first read a module-level variable, which the React Compiler memoised, so the button never appeared. It now uses `useSyncExternalStore`.
+- CI: the gitleaks action needs `pull-requests: read` to list a pull request's commits; added for that job only, with PR comments off.
+
+**Next / needs the owner**
+- Deploying is the only thing between this and installing it on our phones. It needs a Supabase project (free) and a Cloudflare account (free). Easiest: run `npx supabase login` and `npx wrangler login` once, and I can create and deploy the rest.
+- Pick the address (D8) before installing: a free `*.pages.dev` address is fine to start, but changing it later means reinstalling the icon.
 
