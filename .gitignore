@@ -23,6 +23,7 @@ node_modules/
 
 # --- Expo / React Native ---
 .expo/
+.kotlin/
 .expo-shared/
 dist/
 web-build/
