@@ -19,7 +19,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: `${ANDROID_PACKAGE}${packageSuffix}`,
     predictiveBackGestureEnabled: false,
-    edgeToEdgeEnabled: true,
   },
   web: {
     output: 'single',
