@@ -6,7 +6,9 @@ Related: [ARCHITECTURE](ARCHITECTURE.md) · [DATABASE_SCHEMA](DATABASE_SCHEMA.md
 
 ## 1. Initial release scope (v1.0)
 
-v1.0 is the smallest release that meets the definition of done: two people can, on real Android and iOS devices:
+**Platforms:** a native **Android app** (APK) and an **installable web app for iPhone** (added to the Home Screen from Safari), both from the same codebase. There's no App Store, TestFlight or Apple Developer account. See ARCHITECTURE.md §8 for what differs on iPhone.
+
+v1.0 is the smallest release that meets the definition of done: two people can, on a real Android phone and a real iPhone:
 
 1. Create individual accounts (email + password, confirmed).
 2. Create / join one private workspace via a one-time invite.
@@ -56,7 +58,9 @@ flowchart TD
   INS -.convert.-> LIST
 
   MEM & UPD & LIST & CAL & CD & LET & Q --> HOME[Home dashboard]
-  WS --> NOTIF[Push notifications + cron]
+  F --> PWA[Web build + PWA shell + hosting]
+  PWA --> NOTIF
+  WS --> NOTIF[Push notifications + cron<br/>Expo + Web Push]
   NOTIF --> LET & CAL & Q & UPD
   DS --> TS[Theme Store v1]
   WS --> TS
@@ -87,21 +91,24 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 
 ### M1: Foundation
 - [ ] Expo app (latest stable SDK), TypeScript strict, Expo Router with `src/app`, ESLint + Prettier
-- [ ] `app.config.ts` + `eas.json` (development / preview / production profiles), dev client build on both platforms
-- [ ] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP
+- [ ] `app.config.ts` + `eas.json` (development / preview / production profiles), Android dev client build
+- [ ] Web target: `expo export -p web` (single-page output), `manifest.json`, app icons + Apple touch icons/splash, Workbox service worker (app shell only)
+- [ ] Cloudflare Pages project, `_headers` with CSP and security headers (SECURITY.md §8a), deploy from GitHub Actions (staging preview URL)
+- [ ] Platform service split (`*.native.ts` / `*.web.ts`) for session storage and image processing
+- [ ] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP, web build, header check on the deployed preview
 - [ ] Supabase local setup, migrations 0001–0004, generated types
 - [ ] Encrypted session storage adapter
 - [ ] Design system: tokens, typography, spacing, Button, Card, Input, Modal/Sheet, EmptyState, ErrorState, Skeleton, Toast, Screen, TabBar
 - [ ] ThemeProvider + Classic Scrapbook theme (light + dark), theme registry
-- [ ] Sign up / sign in / confirm email / reset password
+- [ ] Sign up / sign in / confirm email / reset password, with the sign-up email allowlist hook
 - [ ] Profile setup (name, photo, timezone auto-detected and editable)
 - [ ] Create workspace / invite (code + share link) / join / leave
 - [ ] Tab navigation shell with empty states
 - [ ] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation
-- **Exit:** two test accounts pair on two physical devices; a third can't join.
+- **Exit:** a test account on the Android dev build and a test account in the iPhone Home Screen web app pair with each other; a third account can't join; a non-allowlisted email can't sign up; security headers verified on the deployed site.
 
 ### M2: Core shared features
-- [ ] Upload pipeline (picker/camera → resize → strip EXIF → upload → signed URL cache)
+- [ ] Upload pipeline (picker/camera → resize → strip EXIF → upload → signed URL cache), native and web variants, tested with iPhone photos (HEIC → JPEG)
 - [ ] Memories: library grid, detail, albums, captions, dates, tags, favourites, search, filters, timeline, pagination
 - [ ] Memory of the Day, On This Day, Random Memory
 - [ ] Milestones + Relationship Timeline
@@ -112,7 +119,7 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [ ] Home dashboard v1 (all of the above + quick actions)
 - [ ] Realtime sync → query invalidation
 - [ ] Offline read cache
-- **Exit:** every item above syncs between two devices; private items verified invisible to the partner.
+- **Exit:** every item above syncs between the Android app and the iPhone web app; private items verified invisible to the partner.
 
 ### M3: Letters, bouquets, questions
 - [ ] Letters: compose, Open When categories, scheduled unlock, appreciation notes, envelope styles, open animation, mark opened
@@ -126,16 +133,19 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 ### M4: Inspiration board
 - [ ] Collections, save URL, title/description/notes/category/tags/status, reference photo
 - [ ] `link-preview` Edge Function with YouTube, Spotify, Meta oEmbed and SSRF-guarded Open Graph adapters + fallback card
+- [ ] "Paste link" button (clipboard read on tap), the main way to save links on iPhone
 - [ ] Convert to calendar event / list item
 - **Exit:** previews work for each provider; private/broken links show the fallback.
 
 ### M5: Notifications
-- [ ] Push permission flow, token registration, device management
-- [ ] `send-notifications` Edge Function + `pg_cron` schedule; idempotent logs; receipts
+- [ ] Android: push permission flow, Expo token registration
+- [ ] iPhone web app: "Enable notifications" button (tap-initiated), Web Push subscription via service worker, VAPID keys, notification tap → route
+- [ ] Device management (both channels), auto-disable dead tokens/endpoints
+- [ ] `send-notifications` Edge Function with Expo and Web Push channel adapters + `pg_cron` schedule; idempotent logs; receipts
 - [ ] Triggers for: new shared update, new letter, letter unlocked, event reminder, countdown, daily question, list item assigned/completed, new memory
 - [ ] Preferences per module, quiet hours (timezone-aware), notification history screen
 - [ ] Deep links from notifications
-- **Exit:** each notification type delivered on both physical devices, respects quiet hours, opens the right screen.
+- **Exit:** each notification type delivered to the Android phone and to the iPhone Home Screen web app, respects quiet hours, opens the right screen.
 
 ### M6: Theme Store v1
 - [ ] Theme Store catalogue + full-screen preview (sample dashboard rendered in the theme)
@@ -150,11 +160,11 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [ ] Data export + account deletion flows
 - [ ] Accessibility pass (labels, dynamic type, contrast, touch targets)
 - [ ] Performance pass (image sizes, list virtualisation, startup)
-- [ ] Maestro E2E flows on Android + iOS devices
-- [ ] Production Supabase project, migrations pushed, cron enabled, SMTP configured
-- [ ] EAS production builds → TestFlight (iOS) + APK or Play internal testing (Android)
-- [ ] `docs/RELEASE.md`: deployment + rollback process
-- **Exit:** v1.0 installed on both real phones from release builds.
+- [ ] E2E: Maestro flows on Android; Playwright flows against the web build (WebKit engine) for the iPhone app
+- [ ] Production Supabase project, migrations pushed, cron enabled, SMTP configured, public sign-up switched off after both accounts exist
+- [ ] EAS production APK (or Play internal testing) + production web deploy on the final URL
+- [ ] `docs/RELEASE.md`: deployment + rollback for both targets, plus install guides ("Install on Android" / "Add to iPhone Home Screen")
+- **Exit:** v1.0 installed on the real Android phone (APK) and the real iPhone (Home Screen) from production builds.
 
 ## 4. After v1.0
 
@@ -163,7 +173,7 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 | v1.1 | Shared map, video memories, voice memories, audio letters, surprise boxes, scratch cards, postcards, gift boxes, decision wheel, date night generator |
 | v1.2 | Time capsules, future predictions, Little Museum, growing garden, rituals, shared challenges |
 | v1.3 | Reading Corner, Fandom Corner, Our Soundtrack, scrapbook pages, yearbook, annual recap, themed date generator, remaining themes, custom theme builder, user-uploaded theme art |
-| v1.4 | Share-sheet extension, Google/Apple calendar sync, biometric app lock, dashboard widget reordering, web companion |
+| v1.4 | Android share-sheet target, Google Calendar sync, ICS feed for iPhone Calendar, app lock (biometric on Android, passkey on web), dashboard widget reordering, desktop-friendly layouts for the web app |
 
 ## 5. Costs
 
@@ -171,22 +181,24 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 | --- | --- | --- |
 | Supabase (Free) | $0 | M1 onwards. Fine while storage < 1 GB and the app is used at least weekly |
 | Supabase Pro | $25/month (+ usage beyond quotas) | When photo storage approaches 1 GB, or before relying on daily backups |
-| Expo / EAS (Free) | $0 | Limited low-priority builds per month; enough with careful use. Starter is $19/mo if faster builds are wanted |
-| Apple Developer Program | $99/year | Before installing on a real iPhone (end of M1) |
+| Expo / EAS (Free) | $0 | Android builds only; limited low-priority builds per month is plenty. Starter is $19/mo if faster builds are wanted |
+| Cloudflare Pages | $0 | Hosts the iPhone web app |
+| Apple Developer Program | **$0, not needed** | The iPhone uses the web app |
 | Google Play Console | $25 one-time (optional) | Only if using Play internal testing instead of APK sideloading |
-| Domain (for auth email sender) | ~$10–15/year | Before M7 (staging can use test inboxes) |
+| Domain | ~$10–15/year | Needed for the auth email sender (M7); also gives the web app a permanent, nicer URL (D8) |
 | SMTP provider | $0 (free tier) | Before M7 |
-| Maps, oEmbed, Expo push, FCM, APNs, GitHub private repo + Actions | $0 at this scale | n/a |
+| Web Push, oEmbed, Expo push, FCM, GitHub private repo + Actions | $0 at this scale | n/a |
 
-**Realistic total:** ~$110/year to start (Apple + domain), rising to ~$410/year once Supabase Pro is needed. **Android-only minimum:** $0.
+**Realistic total:** ~$10–15/year to start (domain only), rising to ~$310/year once Supabase Pro is needed. **Absolute minimum:** $0 (free hosting subdomain, Supabase Free, and a free email sender address if the SMTP provider allows it).
 
 Quotas worth watching: Supabase storage/egress (media), EAS free build count, GitHub Actions minutes for private repos.
 
 ## 6. Assumptions
 
 - Exactly two users, English-only UI at launch, one workspace per user.
-- Both partners have recent phones supported by the chosen Expo SDK.
-- Builds happen in EAS cloud, so no local Xcode/Android Studio is strictly required (they help for debugging).
+- One partner uses a recent Android phone (supported by the chosen Expo SDK); the other uses an iPhone on iOS 16.4 or later (needed for web-app push notifications).
+- The iPhone uses Safari to install the web app (Home Screen web apps behave best when added from Safari).
+- Android builds happen in EAS cloud, so no local Android Studio is strictly required. Xcode isn't needed at all.
 - No payments, subscriptions, ads or analytics in v1.0.
 - Supabase region: closest to where the two users live (to confirm).
 - Fan-inspired themes use **original** art, palettes and typography and are **named without trademarks** in the app (e.g. "Spellbound Library" rather than the franchise name). The franchise names stay as internal design references only.
@@ -196,8 +208,8 @@ Quotas worth watching: Supabase storage/egress (media), EAS free build count, Gi
 | Blocker | Blocks | Action |
 | --- | --- | --- |
 | Supabase staging project | M1 backend on devices (local dev works without it) | Create project, put URL + publishable key in local `.env` |
-| Expo account | First dev build | Create account, run `eas login` locally |
-| Apple Developer enrollment | iOS device testing | Enroll ($99/yr); approval can take a day or two |
+| Expo account | First Android dev build | Create account, run `eas login` locally |
+| Cloudflare account | Deploying the web app for the iPhone (M1) | Create account; I'll walk through creating a scoped deploy token and adding it as a GitHub Actions secret |
 | Firebase project (FCM) | Android push (M5) | Create project, upload service account to EAS |
 | Google Maps Android key | Map (v1.1) | Not needed for v1.0 |
 | Domain + SMTP | Production auth emails (M7) | Pick a provider and domain |
@@ -209,10 +221,11 @@ Quotas worth watching: Supabase storage/egress (media), EAS free build count, Gi
 | D1 | Initial theme set for v1.0 | Classic Scrapbook (default), Dreamy Pastel, Minimal Editorial, Bookish, plus **one** fan-inspired theme of your choice (Courtside / Spellbound Library / Constellation Reader / Meadow & Sky). The others come in v1.3. |
 | D2 | Shared content when an account is deleted | Keep shared content for the partner, delete private content, with an "also delete what I shared" option (SECURITY.md §7). |
 | D3 | Who can delete shared items | Both partners, with confirmation + undo toast. |
-| D4 | Phones | Which platforms do you each use? (Decides whether Apple enrollment is needed now.) |
+| D4 | Platforms | **Decided:** native Android app + installable web app on iPhone. No Apple Developer account. |
 | D5 | Video in v1.0 | Photos only in v1.0; short videos (≤ 60 s) in v1.1. |
-| D6 | App identity | Display name "Our Little World"; bundle/package ID such as `com.<yourname>.ourlittleworld` (permanent once published). |
-| D7 | Supabase region | Nearest to both of you. |
+| D6 | App identity | Display name "Our Little World"; Android package ID such as `com.<yourname>.ourlittleworld` (permanent once installed/published). |
+| D7 | Supabase region | Nearest to both of you. (Also tells us whether EU-specific iPhone web-app rules need checking.) |
+| D8 | Web app URL | Either a free `*.pages.dev` address now, or a custom domain (~$10–15/yr, also used for auth emails). Must be settled **before** the iPhone installs the app, because changing it later means reinstalling the icon and re-enabling notifications. Recommended: buy the domain up front. |
 
 ## 9. Working agreement
 

@@ -21,7 +21,7 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | Partner A / Partner B | Trusted with *shared* content only. Each must not see the other's *private* content or content that is still *locked*. |
 | Any other signed-up account | Untrusted. Must see nothing. |
 | Anonymous internet user | Untrusted. Must see nothing. |
-| Someone holding a decompiled app binary | Gets the Supabase URL and publishable key. That must be harmless. |
+| Someone holding the Android APK or reading the web app's JavaScript | Gets the Supabase URL, publishable key and VAPID public key. That must be harmless. |
 | Someone with a stolen, unlocked phone | Partially mitigated (§5). |
 | Supabase / Expo / Apple / Google (processors) | Trusted infrastructure. Content isn't end-to-end encrypted (see §8). |
 
@@ -50,6 +50,13 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T19 | Account deletion destroys the partner's shared memories | Explicit retention model (§7), confirmed in the UI before deletion. |
 | T20 | Notification content visible on the lock screen | Notification bodies stay generic for sensitive kinds ("A letter is waiting for you 💌") and never include letter text or private content. |
 | T21 | Vulnerable dependencies | Expo SDK kept current, `npm audit` each phase, Dependabot alerts on the repo. |
+| T22 | **Public web URL**: strangers find the sign-up page and create accounts | Sign-up is restricted to an allowlist of the two owners' email addresses, enforced by a Supabase Auth "before user created" hook backed by `private.allowed_signup_emails`. Once both accounts exist, public sign-up is switched off entirely. Auth CAPTCHA (Turnstile) on sign-in is optional. Even if an account were created, RLS gives it nothing. |
+| T23 | **XSS in the web app steals the session** (web sessions live in browser storage) | Strict Content-Security-Policy: `script-src 'self'` with no inline scripts or `eval`, `connect-src` limited to the Supabase project and push endpoints, `img-src` limited to self, Supabase storage and known thumbnail CDNs. No `dangerouslySetInnerHTML` (lint rule). All user text rendered as text. |
+| T24 | Clickjacking / framing of the web app | `frame-ancestors 'none'` and `X-Frame-Options: DENY`. |
+| T25 | Service worker caches private data that outlives sign-out | The service worker caches only the static app shell and bundled theme assets. API responses and signed media URLs are never cached by it. The IndexedDB query cache is wiped on sign-out. |
+| T26 | Malicious or stale service worker | Served from our origin only, versioned, `skipWaiting` + reload prompt on update, and a kill-switch: deploying a no-op worker unregisters a broken one. |
+| T27 | Web Push subscription hijack or spoofed pushes | VAPID private key exists only in Edge Function secrets. Subscriptions are stored per user under RLS. Payloads are generic (T20) and carry only a route. |
+| T28 | Hosting account or deploy token compromise | Deploy token is scoped to the one Pages project, stored only in GitHub Actions secrets, and 2FA is on for the hosting, GitHub and Supabase accounts. |
 
 ## 4. Keys and secrets
 
@@ -59,7 +66,10 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | Supabase publishable key (`sb_publishable_…`) | `.env` → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; EAS env vars | Yes (RLS-limited, same as the legacy anon key) |
 | Supabase secret key (`sb_secret_…`) | Supabase Edge Function secrets only (`SUPABASE_SECRET_KEY`, injected by the platform) | **Never** |
 | Expo push access token | Edge Function secret | **Never** |
-| Google Maps Android key | EAS env var, injected into `app.config.ts` at build time; restricted in Google Cloud to the app's package name + signing SHA-1, and to the Maps SDK for Android only | Yes (restricted) |
+| Google Maps Android key *(v1.1)* | EAS env var, injected into `app.config.ts` at build time; restricted in Google Cloud to the app's package name + signing SHA-1, and to the Maps SDK for Android only | Yes (restricted) |
+| Web Push VAPID **public** key | `.env` → `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Yes (public by design) |
+| Web Push VAPID **private** key | Edge Function secret only | **Never** |
+| Cloudflare Pages deploy token | GitHub Actions secret only | **Never** |
 | SMTP credentials (custom email) | Supabase Auth settings (dashboard) | **Never** |
 | Apple / Google signing credentials, FCM service account | EAS credentials service | **Never** |
 
@@ -72,7 +82,8 @@ Rules:
 
 ## 5. Sessions on device
 
-- Supabase JS session persistence uses a custom storage adapter. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Keychain / Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
+- **Android:** Supabase JS session persistence uses a custom storage adapter. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
+- **iPhone web app:** browsers have no equivalent of the Keystore, so the session is kept in origin-scoped browser storage. Encrypting it with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main security trade-off of using a web app instead of a native iOS app, and it's acceptable for two users on their own phones.
 - `autoRefreshToken` is on while the app is in the foreground and paused in the background.
 - Optional (later): app-lock with biometrics via `expo-local-authentication`.
 - Sign-out clears the session, the query cache, signed-URL cache and push token registration.
@@ -112,7 +123,29 @@ Deletion runs in the `delete-account` Edge Function (needs the secret key), afte
 
 - Content is **not end-to-end encrypted**. It's encrypted in transit (TLS) and at rest by Supabase, and the project owner can technically read the database. Time-locks are an *access restriction enforced by the backend*, not cryptographic secrecy, and the app will never describe them otherwise.
 - Link thumbnails load directly from the provider's CDN, which exposes the viewer's IP to that provider.
-- A stolen, unlocked phone with the app signed in exposes what that user can see. Biometric app-lock is planned as a later option.
+- A stolen, unlocked phone with the app signed in exposes what that user can see. Biometric app-lock is planned as a later option on Android. On the web app a passkey-based re-lock is possible later.
+- The web app's session is less hardened than a native app's (§5).
+
+## 8a. Web hosting headers
+
+Served for every path via Cloudflare Pages `_headers`:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+  img-src 'self' blob: data: https://<project>.supabase.co <thumbnail CDNs>;
+  media-src 'self' blob: https://<project>.supabase.co;
+  connect-src 'self' https://<project>.supabase.co wss://<project>.supabase.co;
+  font-src 'self'; worker-src 'self'; manifest-src 'self';
+  frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), interest-cohort=()
+Cross-Origin-Opener-Policy: same-origin
+```
+
+(`style-src 'unsafe-inline'` is needed by React Native Web's generated styles. Scripts stay strict.) The final CSP is tested in M1 and any relaxation is recorded here with its reason.
 
 ## 9. Security tests (required)
 
@@ -128,3 +161,6 @@ pgTAP suites in `supabase/tests/` run locally and in CI with three users (A, B i
 8. A theme asset row can't reference another couple's storage path.
 9. A cannot read B's answer before answering.
 10. Every `public` table has RLS enabled (catalogue query).
+11. Sign-up with an email not on the allowlist is rejected.
+
+Web checks (M1 and M7): security headers present on the deployed site (automated check in CI), CSP blocks inline script, service worker cache contains no API responses after a session, IndexedDB cleared on sign-out.

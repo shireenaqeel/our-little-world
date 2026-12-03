@@ -4,6 +4,8 @@ A private digital world for two: a shared scrapbook, journal, calendar, gifting 
 
 It is deliberately **not** a messaging app. It's for shared experiences rather than chat.
 
+**Platforms:** native Android app + installable web app for iPhone (Add to Home Screen), built from one codebase.
+
 ## Status
 
 Planning (Phase 0) is done and waiting for sign-off. Start with [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); progress is tracked in [`docs/DEVLOG.md`](docs/DEVLOG.md).
@@ -12,7 +14,8 @@ Planning (Phase 0) is done and waiting for sign-off. Start with [`docs/IMPLEMENT
 
 - **App:** React Native, Expo, TypeScript, Expo Router, TanStack Query, Zustand
 - **Backend:** Supabase (Postgres, Auth, Storage, Realtime, Edge Functions)
-- **Builds:** EAS Build / Submit for Android and iOS
+- **Android:** EAS Build (APK)
+- **iPhone:** Expo web export as an installable PWA, hosted on Cloudflare Pages
 
 ## Security
 

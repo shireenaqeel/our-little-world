@@ -105,7 +105,8 @@ RLS: read/update if member. Insert only via `rpc('create_workspace')`.
 - Acceptance only via the `accept-invitation` Edge Function → `private.accept_invitation(token)` in one transaction: lock couple → verify hash, not expired/revoked/accepted → check member count < 2 → insert member → mark accepted.
 - Failed attempts are rate-limited per user (`private.rate_limit_events`).
 
-**user_devices**: `id`, `user_id`, `expo_push_token unique`, `platform`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`. RLS: own rows only.
+**user_devices**: `id`, `user_id`, `channel` (`expo` for the Android app, `webpush` for the iPhone web app), `expo_push_token` (unique, expo only), `webpush_endpoint` (unique, webpush only), `webpush_p256dh`, `webpush_auth`, `platform`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`.
+Check: exactly the fields for its `channel` are set. RLS: own rows only. Endpoints that return 404/410 are disabled automatically.
 
 ### 4.2 Memories
 
@@ -308,6 +309,7 @@ Index `(status, scheduled_for)`.
 
 ### 4.12 Internal (schema `private`, not exposed)
 
+- `private.allowed_signup_emails (email citext primary key, added_at)`: the only addresses allowed to create accounts. Checked by the Auth "before user created" hook (SECURITY.md T22).
 - `private.rate_limit_events (user_id, action, created_at)`: sliding-window limiter for invitations, link previews and exports.
 - `private.job_runs (job, started_at, finished_at, status, detail)`: scheduled job audit.
 
@@ -318,7 +320,7 @@ Index `(status, scheduled_for)`.
 | Bucket | Public? | Max size | Allowed types |
 | --- | --- | --- | --- |
 | `avatars` | no | 5 MB | image/jpeg, image/png, image/webp |
-| `media` | no | 50 MB* | image/jpeg, image/png, image/webp, image/heic, video/mp4, video/quicktime, audio/m4a, audio/aac, audio/mpeg |
+| `media` | no | 50 MB* | image/jpeg, image/png, image/webp, video/mp4, video/quicktime, audio/m4a, audio/aac, audio/mpeg, audio/mp4 |
 | `theme-uploads` | no | 10 MB | image/png, image/webp, image/jpeg |
 
 \* The Supabase Free plan caps uploads at 50 MB per file. Videos are limited in length in the app (proposed: 60 s) and compressed before upload.
@@ -353,7 +355,7 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | # | Migration | Phase |
 | --- | --- | --- |
 | 0001 | extensions (`pgcrypto`, `citext`, `pg_cron`, `pg_net`), enums, `set_updated_at()`, `private` schema | 1 |
-| 0002 | profiles, couples, couple_members, invitations, helpers, workspace RPCs | 1 |
+| 0002 | profiles, couples, couple_members, invitations, helpers, workspace RPCs, sign-up allowlist + auth hook | 1 |
 | 0003 | themes catalogue, workspace/personal theme preferences, theme_favourites | 1 |
 | 0004 | storage buckets + policies, `can_read_object` / `can_write_object` | 1–2 |
 | 0005 | memories, albums, media, tags, favourites, milestones | 2 |
