@@ -77,6 +77,15 @@ Rules:
 - If any secret is ever committed: rotate it first, then purge it from history.
 - We use Supabase's new publishable/secret keys from the start. The legacy `anon` / `service_role` JWT keys are being deprecated by end of 2026 and will be disabled on our projects.
 
+## 4a. Hosted project setup
+
+- The production project lives in its own Supabase organisation, so access to other projects never implies access to this one.
+- The database password was generated randomly and is kept only in the owner's macOS Keychain; it isn't in any file or chat.
+- Auth settings are applied from `supabase/config.jsonc` (`remotes.production`) with `supabase config push`, so the hosted settings are reviewable in git. The allowlist hook was verified on the live project: a sign-up from an unlisted address gets "Sign-ups are invite-only".
+- The two owners' addresses are in the hosted `private.allowed_signup_emails` table only, never in the repo.
+- The 35 pgTAP security tests were run against the hosted database (inside a rolled-back transaction) and pass.
+- Supabase's free plan won't apply custom email templates while using its built-in sender, and that sender only delivers to members of the organisation. Custom SMTP fixes both (see DEVLOG).
+
 ## 5. Sessions on device
 
 - **Both phones (web app):** the session is kept in origin-scoped browser storage. Browsers have no equivalent of a hardware keystore, and encrypting the session with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main trade-off of shipping a web app instead of native apps, and it's acceptable for two users on their own phones.

@@ -22,7 +22,13 @@ esac
 rm -rf dist
 # Values already in the environment take precedence over the local .env.
 npx expo export -p web --clear
+node scripts/web/relocate-assets.cjs
 node scripts/web/write-headers.cjs
+
+if grep -rq "/assets/node_modules/" dist || [ -d dist/assets/node_modules ]; then
+  echo "Package assets are still under a node_modules folder; the host would skip them." >&2
+  exit 1
+fi
 
 if ! grep -q "$EXPO_PUBLIC_SUPABASE_URL" dist/_expo/static/js/web/*.js; then
   echo "The build doesn't point at $EXPO_PUBLIC_SUPABASE_URL; not deploying." >&2

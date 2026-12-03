@@ -169,7 +169,8 @@
 
     // Store vector embeddings in S3 for large and durable datasets
     "vector": {
-      "enabled": true,
+      // Not used by this app.
+      "enabled": false,
       "max_buckets": 10,
       "max_indexes": 5,
 
@@ -280,8 +281,9 @@
       //   "sender_name": "Admin"
       // },
 
-      // Emails carry a 6-digit code instead of a link, so confirmation works the
-      // same in the Android app and the iPhone Home Screen web app.
+      // Emails carry a 6-digit code instead of a link: a Home Screen web app on
+      // iPhone can't receive links from Mail. On the hosted free plan these
+      // templates only apply once a custom SMTP sender is configured.
       "template": {
         "confirmation": {
           "subject": "Your Our Little World code",
@@ -510,6 +512,18 @@
       // formatted with uppercase keywords, indent 2, max width 180, trailing commas,
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
+    }
+  },
+
+  // Hosted project. Inherits everything above; only the web address differs.
+  // Apply with: npx supabase config push --remote
+  "remotes": {
+    "production": {
+      "project_id": "iieliwmnsjcponqfphpw",
+      "auth": {
+        "site_url": "https://our-little-world-em1.pages.dev",
+        "additional_redirect_urls": ["https://our-little-world-em1.pages.dev/**"]
+      }
     }
   }
 }

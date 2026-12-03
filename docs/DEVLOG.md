@@ -143,3 +143,21 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Google sign-in:** possible (Supabase supports it with a Google OAuth client), but set aside for now at the owner's request. Email + password with saved passwords covers the same need.
 
+---
+
+## 2026-12-03: Live: database and web app deployed
+
+**Done**
+- Supabase: new organisation "Our Little World" (separate from the owner's other projects) and project `our-little-world` in Mumbai. The DB password is random and kept only in the macOS Keychain.
+- Migrations pushed; the 35 pgTAP security tests pass against the hosted database (run in a rolled-back transaction; nothing left behind).
+- The two owners' emails were added to the hosted sign-up allowlist (not in the repo). Verified: other addresses get "Sign-ups are invite-only".
+- Auth settings pushed from `config.jsonc` via a new `remotes.production` override: site address, 6-digit codes (the hosted default was 8), 10-character passwords with letters and digits, the allowlist hook, secure password change. Turned off unused extras (authenticator-app 2FA, vector storage).
+- Cloudflare: Pages is now part of Workers, and wrangler's automatic setup rewrote `package.json` (including a `deploy` script that would have built against the local database) and wanted a `workers.dev` address. Reverted all of it and created a classic Pages project with `--force`, as wrangler documents. `our-little-world.pages.dev` was taken, so the address is **https://our-little-world-em1.pages.dev**.
+- `npm run deploy:web` builds against the hosted project (values from the git-ignored `.env.deploy`) and refuses to deploy a build that doesn't point at it.
+
+**Bug found on the live site:** fonts and icons were missing. Expo puts package assets under `dist/assets/node_modules/`, Pages skips `node_modules` folders on upload, and the app-page fallback hid the 404s (they came back as HTML with status 200). Fixed with a build step that moves them to `assets/vendor/`; CI and the deploy script now fail if anything is left under `node_modules`.
+
+**Verified live** (Playwright, Pixel 7 + iPhone 15): installable in Chrome, all fonts load, security headers present, wrong password and stranger sign-up show the right messages, only the site and the Supabase project are contacted, no errors or CSP violations.
+
+**Blocked: sign-up emails.** On the free plan, custom email templates (the ones with the 6-digit code) are only allowed with a custom SMTP sender, and Supabase's own sender only delivers to members of the organisation, with a low hourly limit. Plan: send through Gmail SMTP with an app password that the owner enters in the Supabase dashboard; then push the templates. Until then, codes won't arrive as designed.
+

@@ -93,7 +93,7 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [x] Expo app (SDK 58), TypeScript strict, Expo Router with `src/app`, ESLint + Prettier
 - [x] ~~`eas.json` and Android dev client build~~: dropped, the app ships only as a web app (D4)
 - [x] Web target: `expo export -p web` (single-page output), manifest, app icons + Apple touch icon, service worker (app shell only)
-- [ ] Cloudflare Pages project, `_headers` with CSP and security headers (SECURITY.md §8a) ✅ generated at build, deploy from GitHub Actions (staging preview URL): *needs a Cloudflare account and a staging Supabase project*
+- [x] Cloudflare Pages project (`our-little-world-em1.pages.dev`), `_headers` with CSP and security headers verified on the live site, deploy with `npm run deploy:web` (deploying from GitHub Actions comes later)
 - [x] Platform service split (`*.native.ts` / `*.web.ts`) for session storage, kept so a native app stays possible
 - [x] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP, integration check, web build, header check on the build output (check against the deployed preview comes with hosting)
 - [x] Supabase local setup, migrations 0001–0004, generated types
@@ -218,8 +218,8 @@ Quotas worth watching: Supabase storage/egress (media), GitHub Actions minutes f
 | D4 | Platforms | **Decided (revised 2026-12-03):** one installable web app for both phones (Android via Chrome, iPhone via Safari). No native Android app for now. |
 | D5 | Video in v1.0 | Photos only in v1.0; short videos (≤ 60 s) in v1.1. |
 | D6 | App identity | Display name "Our Little World", Home Screen name "Our World". (No package ID needed while there's no native app.) |
-| D7 | Supabase region | Nearest to both of you. (Also tells us whether EU-specific iPhone web-app rules need checking.) |
-| D8 | Web app URL | Either a free `*.pages.dev` address now, or a custom domain (~$10–15/yr, also used for auth emails). Must be settled **before** the iPhone installs the app, because changing it later means reinstalling the icon and re-enabling notifications. Recommended: buy the domain up front. |
+| D7 | Supabase region | **Decided:** Mumbai (`ap-south-1`), nearest to both of us. |
+| D8 | Web app URL | **Decided:** `https://our-little-world-em1.pages.dev` (free; `our-little-world.pages.dev` was taken). Permanent once installed. |
 
 ## 9. Working agreement
 

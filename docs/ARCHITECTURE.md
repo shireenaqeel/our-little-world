@@ -235,8 +235,8 @@ Deep links use the scheme `ourlittleworld://` (e.g. `ourlittleworld://letters/<i
 | Environment | Supabase | App build | Purpose |
 | --- | --- | --- | --- |
 | local | `supabase start` (Docker) | `npm start` → web, or the production build via `npm run build:web` | Day-to-day development, pgTAP and integration tests |
-| staging | Supabase project #1 | Cloudflare Pages preview URL | Testing on both phones with test accounts |
-| production | Supabase project #2 | Cloudflare Pages production URL | The two real users |
+| staging | Not created yet (the free plan allows two active projects) | Local stack + `npm run preview` instead | Testing before deploys |
+| production | Supabase `our-little-world` in its own org, Mumbai | `https://our-little-world-em1.pages.dev` | The two real users |
 
 Each environment has its own keys, configured in local `.env` files (git-ignored) and GitHub Actions secrets. Migrations are applied via `supabase db push`, never by hand in the dashboard.
 
@@ -251,7 +251,8 @@ Both phones run the web build of the app, installed to the Home Screen. It isn't
 - `public/index.html` (viewport, Apple Home Screen tags, light/dark background), `public/manifest.webmanifest` (name, icons, `display: "standalone"`, theme colours) and the icons in `public/icons/`.
 - `public/sw.js`, a small hand-written service worker, caches the **app shell and content-hashed static files only**. It ignores every request to another origin, so API responses and signed media URLs are never cached by it. Pages are network-first (updates arrive on the next open) with the cached shell as the offline fallback. It's registered only in production builds (`src/lib/web-app.web.ts`). Web Push handling is added to it in M5. We chose a hand-written worker over Workbox: it's about 70 lines, easy to audit, and needs no build plugin.
 - `npm run build:web` exports the app and writes `dist/_headers` with the security headers (SECURITY.md §8a).
-- Deployed to Cloudflare Pages. There is no top-level `404.html`, so Pages serves `index.html` for unknown paths and deep links work without a rewrite rule.
+- `npm run build:web` also moves package fonts and images from `dist/assets/node_modules/` to `dist/assets/vendor/`: hosts skip folders named `node_modules` on upload, which left the live site without its fonts and icons the first time.
+- Deployed to Cloudflare Pages (`npm run deploy:web`). There is no top-level `404.html`, so Pages serves `index.html` for unknown paths and deep links work without a rewrite rule.
 
 **Android vs iPhone (same web app, different browsers):**
 

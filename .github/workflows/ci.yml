@@ -40,6 +40,8 @@ jobs:
         run: |
           grep -q "^  Content-Security-Policy: default-src 'self'; script-src 'self';" dist/_headers
           grep -q "^  X-Frame-Options: DENY" dist/_headers
+      - name: Check no assets are left under node_modules (hosts skip that folder)
+        run: '! grep -rq "/assets/node_modules/" dist && test ! -d dist/assets/node_modules'
       - name: Check the web bundle has no inline scripts
         run: '! grep -qE "<script>|<script [^>]*>[^<]" dist/index.html'
       - name: Audit production dependencies
