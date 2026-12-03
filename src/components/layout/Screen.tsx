@@ -11,7 +11,12 @@ type ScreenProps = {
   contentStyle?: ViewStyle;
 };
 
-export function Screen({ children, scroll = true, edges = ['top', 'bottom'], contentStyle }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = true,
+  edges = ['top', 'bottom'],
+  contentStyle,
+}: ScreenProps) {
   const { colors, spacing, layout } = useTheme();
 
   const inner: ViewStyle = {

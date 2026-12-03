@@ -13,7 +13,15 @@ export type ButtonProps = Omit<PressableProps, 'children'> & {
   icon?: React.ReactNode;
 };
 
-export function Button({ label, variant = 'primary', loading, disabled, icon, style, ...rest }: ButtonProps) {
+export function Button({
+  label,
+  variant = 'primary',
+  loading,
+  disabled,
+  icon,
+  style,
+  ...rest
+}: ButtonProps) {
   const { colors, radii, spacing, a11y } = useTheme();
   const isDisabled = disabled || loading;
 

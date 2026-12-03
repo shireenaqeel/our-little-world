@@ -50,7 +50,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       a11y,
       layout,
     };
-  }, [previewThemeId, personalThemeId, workspaceThemeId, personalMode, workspaceMode, systemScheme]);
+  }, [
+    previewThemeId,
+    personalThemeId,
+    workspaceThemeId,
+    personalMode,
+    workspaceMode,
+    systemScheme,
+  ]);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.colors.background).catch(() => undefined);

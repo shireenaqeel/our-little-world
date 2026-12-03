@@ -12,7 +12,14 @@ export type TextProps = RNTextProps & {
   center?: boolean;
 };
 
-export function Text({ variant = 'body', tone = 'default', strong, center, style, ...rest }: TextProps) {
+export function Text({
+  variant = 'body',
+  tone = 'default',
+  strong,
+  center,
+  style,
+  ...rest
+}: TextProps) {
   const theme = useTheme();
   const { colors, fonts, type } = theme;
 
@@ -38,7 +45,11 @@ export function Text({ variant = 'body', tone = 'default', strong, center, style
     <RNText
       maxFontSizeMultiplier={1.6}
       accessibilityRole={variant === 'display' || variant === 'title' ? 'header' : undefined}
-      style={[type[variant], { color, fontFamily, textAlign: center ? 'center' : undefined }, style]}
+      style={[
+        type[variant],
+        { color, fontFamily, textAlign: center ? 'center' : undefined },
+        style,
+      ]}
       {...rest}
     />
   );

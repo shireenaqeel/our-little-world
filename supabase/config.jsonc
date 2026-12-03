@@ -280,6 +280,18 @@
       //   "sender_name": "Admin"
       // },
 
+      // Emails carry a 6-digit code instead of a link, so confirmation works the
+      // same in the Android app and the iPhone Home Screen web app.
+      "template": {
+        "confirmation": {
+          "subject": "Your Our Little World code",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your Our Little World password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
       // Uncomment to customize email template
       // "template": {
       //   "invite": {
