@@ -56,6 +56,8 @@ export default function SignUpScreen() {
           label="Password"
           hint="At least 10 characters, with letters and numbers."
           secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="new-password"
           textContentType="newPassword"
           onSubmitEditing={() => onSubmit()}

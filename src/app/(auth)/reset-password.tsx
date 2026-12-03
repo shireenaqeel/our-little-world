@@ -54,6 +54,8 @@ export default function ResetPasswordScreen() {
           label="New password"
           hint="At least 10 characters, with letters and numbers."
           secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="new-password"
           textContentType="newPassword"
           onSubmitEditing={() => onSubmit()}

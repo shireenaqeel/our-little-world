@@ -60,6 +60,8 @@ export default function SignInScreen() {
           name="password"
           label="Password"
           secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="current-password"
           textContentType="password"
           onSubmitEditing={() => onSubmit()}
