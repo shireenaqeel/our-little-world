@@ -1,342 +1,500 @@
-
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  
-  "public": {
-          Tables: {
-            "couple_members": {
-                  Row: {
-                    "couple_id": string,"id": string,"joined_at": string,"left_at": string | null,"role": Database["public"]['Enums']["member_role_t"],"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "couple_id": string,"id"?: string,"joined_at"?: string,"left_at"?: string | null,"role"?: Database["public"]['Enums']["member_role_t"],"user_id": string
-                  }
-                  Update: {
-                    "couple_id"?: string,"id"?: string,"joined_at"?: string,"left_at"?: string | null,"role"?: Database["public"]['Enums']["member_role_t"],"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "couple_members_couple_id_fkey"
-      columns: ["couple_id"]
-isOneToOne: false
-      referencedRelation: "couples"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "couple_members_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"couples": {
-                  Row: {
-                    "anniversary_date": string | null,"created_at": string,"created_by": string | null,"home_timezone": string,"id": string,"name": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "anniversary_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"home_timezone"?: string,"id"?: string,"name": string,"updated_at"?: string
-                  }
-                  Update: {
-                    "anniversary_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"home_timezone"?: string,"id"?: string,"name"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "couples_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"invitations": {
-                  Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"revoked_at": string | null,"token_hash": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"couple_id": string,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"revoked_at"?: string | null,"token_hash": string
-                  }
-                  Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"revoked_at"?: string | null,"token_hash"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "invitations_accepted_by_fkey"
-      columns: ["accepted_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "invitations_couple_id_fkey"
-      columns: ["couple_id"]
-isOneToOne: false
-      referencedRelation: "couples"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "invitations_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"personal_theme_preferences": {
-                  Row: {
-                    "haptics_enabled": boolean,"mode": Database["public"]['Enums']["theme_mode_t"] | null,"override_theme_id": string | null,"reduce_motion": boolean,"text_scale": number,"updated_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "haptics_enabled"?: boolean,"mode"?: Database["public"]['Enums']["theme_mode_t"] | null,"override_theme_id"?: string | null,"reduce_motion"?: boolean,"text_scale"?: number,"updated_at"?: string,"user_id"?: string
-                  }
-                  Update: {
-                    "haptics_enabled"?: boolean,"mode"?: Database["public"]['Enums']["theme_mode_t"] | null,"override_theme_id"?: string | null,"reduce_motion"?: boolean,"text_scale"?: number,"updated_at"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "personal_theme_preferences_override_theme_id_fkey"
-      columns: ["override_theme_id"]
-isOneToOne: false
-      referencedRelation: "themes"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "personal_theme_preferences_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: true
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"profiles": {
-                  Row: {
-                    "avatar_path": string | null,"birthday": string | null,"created_at": string,"display_name": string,"id": string,"onboarded_at": string | null,"timezone": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "avatar_path"?: string | null,"birthday"?: string | null,"created_at"?: string,"display_name"?: string,"id": string,"onboarded_at"?: string | null,"timezone"?: string,"updated_at"?: string
-                  }
-                  Update: {
-                    "avatar_path"?: string | null,"birthday"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"onboarded_at"?: string | null,"timezone"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"theme_favourites": {
-                  Row: {
-                    "created_at": string,"theme_id": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"theme_id": string,"user_id"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"theme_id"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "theme_favourites_theme_id_fkey"
-      columns: ["theme_id"]
-isOneToOne: false
-      referencedRelation: "themes"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "theme_favourites_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"themes": {
-                  Row: {
-                    "created_at": string,"description": string,"id": string,"is_bundled": boolean,"is_premium": boolean,"min_app_version": string | null,"name": string,"preview_path": string | null,"slug": string,"sort_order": number,"tokens": Json | null,"updated_at": string,"version": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"description"?: string,"id"?: string,"is_bundled"?: boolean,"is_premium"?: boolean,"min_app_version"?: string | null,"name": string,"preview_path"?: string | null,"slug": string,"sort_order"?: number,"tokens"?: Json | null,"updated_at"?: string,"version"?: number
-                  }
-                  Update: {
-                    "created_at"?: string,"description"?: string,"id"?: string,"is_bundled"?: boolean,"is_premium"?: boolean,"min_app_version"?: string | null,"name"?: string,"preview_path"?: string | null,"slug"?: string,"sort_order"?: number,"tokens"?: Json | null,"updated_at"?: string,"version"?: number
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"workspace_theme_preferences": {
-                  Row: {
-                    "couple_id": string,"custom_tokens": Json | null,"mode": Database["public"]['Enums']["theme_mode_t"],"theme_id": string,"updated_at": string,"updated_by": string | null,"variant": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "couple_id": string,"custom_tokens"?: Json | null,"mode"?: Database["public"]['Enums']["theme_mode_t"],"theme_id": string,"updated_at"?: string,"updated_by"?: string | null,"variant"?: string | null
-                  }
-                  Update: {
-                    "couple_id"?: string,"custom_tokens"?: Json | null,"mode"?: Database["public"]['Enums']["theme_mode_t"],"theme_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variant"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "workspace_theme_preferences_couple_id_fkey"
-      columns: ["couple_id"]
-isOneToOne: true
-      referencedRelation: "couples"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "workspace_theme_preferences_theme_id_fkey"
-      columns: ["theme_id"]
-isOneToOne: false
-      referencedRelation: "themes"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "workspace_theme_preferences_updated_by_fkey"
-      columns: ["updated_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                }
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "accept_invitation":
-{ Args: { "p_token": string }; Returns: Json
-                           },
-"create_invitation":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "expires_at": string,"token": string
-            }[]
-                           },
-"create_workspace":
-{ Args: { "p_home_timezone": string,"p_name": string }; Returns: string
-                           },
-"leave_workspace":
-{ Args: Record<PropertyKey, never>; Returns: undefined
-                           },
-"revoke_invitation":
-{ Args: Record<PropertyKey, never>; Returns: undefined
-                           }
-          }
-          Enums: {
-            "member_role_t": "owner"|"member","theme_mode_t": "light"|"dark"|"system","visibility_t": "private"|"shared"
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        }
-}
+  public: {
+    Tables: {
+      couple_members: {
+        Row: {
+          couple_id: string;
+          id: string;
+          joined_at: string;
+          left_at: string | null;
+          role: Database['public']['Enums']['member_role_t'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          id?: string;
+          joined_at?: string;
+          left_at?: string | null;
+          role?: Database['public']['Enums']['member_role_t'];
+          user_id: string;
+        };
+        Update: {
+          couple_id?: string;
+          id?: string;
+          joined_at?: string;
+          left_at?: string | null;
+          role?: Database['public']['Enums']['member_role_t'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'couple_members_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'couple_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      couples: {
+        Row: {
+          anniversary_date: string | null;
+          created_at: string;
+          created_by: string | null;
+          home_timezone: string;
+          id: string;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anniversary_date?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          home_timezone?: string;
+          id?: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          anniversary_date?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          home_timezone?: string;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'couples_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invitations: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          expires_at: string;
+          id: string;
+          revoked_at: string | null;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token_hash: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_accepted_by_fkey';
+            columns: ['accepted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      personal_theme_preferences: {
+        Row: {
+          haptics_enabled: boolean;
+          mode: Database['public']['Enums']['theme_mode_t'] | null;
+          override_theme_id: string | null;
+          reduce_motion: boolean;
+          text_scale: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          haptics_enabled?: boolean;
+          mode?: Database['public']['Enums']['theme_mode_t'] | null;
+          override_theme_id?: string | null;
+          reduce_motion?: boolean;
+          text_scale?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          haptics_enabled?: boolean;
+          mode?: Database['public']['Enums']['theme_mode_t'] | null;
+          override_theme_id?: string | null;
+          reduce_motion?: boolean;
+          text_scale?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'personal_theme_preferences_override_theme_id_fkey';
+            columns: ['override_theme_id'];
+            isOneToOne: false;
+            referencedRelation: 'themes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'personal_theme_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          avatar_path: string | null;
+          birthday: string | null;
+          created_at: string;
+          display_name: string;
+          id: string;
+          onboarded_at: string | null;
+          timezone: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_path?: string | null;
+          birthday?: string | null;
+          created_at?: string;
+          display_name?: string;
+          id: string;
+          onboarded_at?: string | null;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Update: {
+          avatar_path?: string | null;
+          birthday?: string | null;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          onboarded_at?: string | null;
+          timezone?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      theme_favourites: {
+        Row: {
+          created_at: string;
+          theme_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          theme_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          theme_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'theme_favourites_theme_id_fkey';
+            columns: ['theme_id'];
+            isOneToOne: false;
+            referencedRelation: 'themes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'theme_favourites_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      themes: {
+        Row: {
+          created_at: string;
+          description: string;
+          id: string;
+          is_bundled: boolean;
+          is_premium: boolean;
+          min_app_version: string | null;
+          name: string;
+          preview_path: string | null;
+          slug: string;
+          sort_order: number;
+          tokens: Json | null;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_bundled?: boolean;
+          is_premium?: boolean;
+          min_app_version?: string | null;
+          name: string;
+          preview_path?: string | null;
+          slug: string;
+          sort_order?: number;
+          tokens?: Json | null;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_bundled?: boolean;
+          is_premium?: boolean;
+          min_app_version?: string | null;
+          name?: string;
+          preview_path?: string | null;
+          slug?: string;
+          sort_order?: number;
+          tokens?: Json | null;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      workspace_theme_preferences: {
+        Row: {
+          couple_id: string;
+          custom_tokens: Json | null;
+          mode: Database['public']['Enums']['theme_mode_t'];
+          theme_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          variant: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          custom_tokens?: Json | null;
+          mode?: Database['public']['Enums']['theme_mode_t'];
+          theme_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant?: string | null;
+        };
+        Update: {
+          couple_id?: string;
+          custom_tokens?: Json | null;
+          mode?: Database['public']['Enums']['theme_mode_t'];
+          theme_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          variant?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'workspace_theme_preferences_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: true;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'workspace_theme_preferences_theme_id_fkey';
+            columns: ['theme_id'];
+            isOneToOne: false;
+            referencedRelation: 'themes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'workspace_theme_preferences_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      accept_invitation: { Args: { p_token: string }; Returns: Json };
+      create_invitation: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          expires_at: string;
+          token: string;
+        }[];
+      };
+      create_workspace: { Args: { p_home_timezone: string; p_name: string }; Returns: string };
+      leave_workspace: { Args: Record<PropertyKey, never>; Returns: undefined };
+      revoke_invitation: { Args: Record<PropertyKey, never>; Returns: undefined };
+    };
+    Enums: {
+      member_role_t: 'owner' | 'member';
+      theme_mode_t: 'light' | 'dark' | 'system';
+      visibility_t: 'private' | 'shared';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-      Row: infer R
-    }
-    ? R
-    : never
-  : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-      Insert: infer I
-    }
-    ? I
-    : never
-  : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-      Update: infer U
-    }
-    ? U
-    : never
-  : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-  : never
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-  : never
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
 
 export const Constants = {
-  "public": {
-          Enums: {
-            "member_role_t": ["owner", "member"],"theme_mode_t": ["light", "dark", "system"],"visibility_t": ["private", "shared"]
-          }
-        }
-} as const
+  public: {
+    Enums: {
+      member_role_t: ['owner', 'member'],
+      theme_mode_t: ['light', 'dark', 'system'],
+      visibility_t: ['private', 'shared'],
+    },
+  },
+} as const;
