@@ -67,3 +67,37 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next**
 - Answers to D1–D3 and D5–D8, then M1.
+
+---
+
+## 2026-12-03: M1 Foundation: database, auth, pairing, themes, web app
+
+**Done**
+- Expo app on **SDK 58** (RN 0.88, React 19.3, TypeScript 6) with Expo Router (`src/app`), typed routes, strict TypeScript, ESLint (no `dangerouslySetInnerHTML`), Prettier and Jest.
+- Database (4 migrations): profiles, couples, members, invitations, theme catalogue and preferences, private avatars bucket. RLS on every table, default grants revoked, explicit column-level grants, `private` schema for helpers.
+- 35 pgTAP security tests (`npm run test:db`), all passing: outsiders see nothing, tokens are single-use, expire and can be revoked, a third member is blocked by the database itself, join attempts are rate-limited, avatars are only visible to the couple, the sign-up allowlist works.
+- Auth: sign-up restricted to an email allowlist (Auth hook), email confirmation and password reset with 6-digit codes, encrypted session on Android (AES-256-GCM key in SecureStore, ciphertext in MMKV).
+- App flow: sign in / sign up / verify / reset → profile setup → create a space or join with a code → tabs (Home, Memories, Plans, Discover, Us) → profile, appearance and settings screens. Invite screen creates, copies, shares and revokes codes.
+- Theme engine with tokens, Classic Scrapbook light/dark, shared appearance synced between partners, WCAG contrast test (19 checks).
+- Installable web app: `public/index.html` with Home Screen tags, manifest, original icon (polaroid with tape; SVG sources in `assets/brand/`), app-shell service worker, and a build step that writes the hosting security headers.
+- Integration check (`npm run test:integration`, 25 steps) runs against the local stack: allowlist, sign-up with emailed code, pairing, shared theme, avatar storage rules, password reset.
+
+**Decisions**
+- **Invitation acceptance is a database function, not an Edge Function.** Everything it needs (hash check, lock, member limit, rate limit) is in Postgres, so the Edge Function would only have added a secret key and a network hop.
+- **Email codes instead of links** for confirmation and reset: the iPhone Home Screen app can't receive links from Mail.
+- **Joining is code-first**: the inviter shares a code; there's no join link route to protect.
+- **Hand-written service worker instead of Workbox**: ~70 lines, caches only same-origin static files, easy to audit.
+- **CSP generated per environment** from the Supabase URL at build time, so staging and production each allow only their own project.
+- Supabase CLI v3 uses `supabase/config.jsonc`. Removed the Studio AI settings from it since we don't use them.
+
+**Verified in a browser**
+- Production web build served with the real headers and driven in WebKit with iPhone emulation: sign-in, wrong-password message, profile setup, home, appearance (light/dark switch), settings, avatar upload and replace. No CSP violations; the only hosts contacted were the app and Supabase.
+- Fixed along the way: tab labels clipped at the bottom edge; autocorrect on password fields; `connect-src` missing `blob:` (photo uploads would have failed on the web); Home not refreshing after a photo or name change.
+- Uploaded a photo tagged with GPS and camera make/model: the stored avatar is 512×512 with only size and colour-space tags left.
+
+**Not done yet / blockers**
+- CI workflow (next).
+- EAS config and an Android dev build: needs an Expo account.
+- Hosting: needs a Cloudflare account and a staging Supabase project. Nothing is deployed yet; everything above ran locally.
+- The Android app hasn't been run on a device or emulator yet, so the native session storage is untested on a phone.
+

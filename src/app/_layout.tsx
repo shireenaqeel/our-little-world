@@ -16,10 +16,12 @@ import { useMyProfile } from '@/features/profile/api';
 import { useWorkspaceThemeSync } from '@/features/theme/api';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { queryClient } from '@/lib/query-client';
+import { setUpWebApp } from '@/lib/web-app';
 import { bundledFonts } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+setUpWebApp();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(bundledFonts);

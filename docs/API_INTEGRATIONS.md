@@ -25,7 +25,7 @@ Status: **Proposed (Phase 0)**. Every integration sits behind an interface in `s
 ## A. Supabase
 
 - Client: `@supabase/supabase-js` with the **publishable key** and the encrypted session storage adapter (SECURITY.md §5).
-- Server: Edge Functions get the **secret key** from platform-injected env vars. It's used only where RLS must be bypassed deliberately (invitation acceptance, notifications, account deletion, export).
+- Server: Edge Functions get the **secret key** from platform-injected env vars. It's used only where RLS must be bypassed deliberately (notifications, account deletion, export). Invitation acceptance doesn't need it: it's a security-definer database function.
 - Realtime: `postgres_changes` subscriptions per couple. RLS is applied to change events, so a user only receives rows they could select.
 - Scheduling: `pg_cron` runs `send-notifications` every minute via `pg_net`. The job is idempotent (unique key on `notification_logs`), so a missed or double run is harmless. **Content unlocking doesn't depend on the job** (see ARCHITECTURE.md §1).
 - Limits to watch on Free: 500 MB database, 1 GB storage, 5 GB egress, 50 MB max upload, project pauses after 7 days of inactivity, max 2 projects. Pro ($25/mo) removes the pause and raises storage/egress. Photos are compressed (~300–600 KB each), so 1 GB holds roughly 2 000 photos. Video fills it much faster.

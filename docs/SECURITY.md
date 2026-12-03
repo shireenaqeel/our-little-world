@@ -44,9 +44,9 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T13 | XSS / script injection via link previews or user text | Embed HTML is never stored or rendered. Only title/author/thumbnail text is saved. All user text renders as plain text (no HTML/Markdown injection). No WebView renders untrusted HTML. |
 | T14 | Abuse of Edge Functions (spam invites, preview flooding, export spam) | Per-user sliding-window rate limits in `private.rate_limit_events`, plus JWT verification on every function. |
 | T15 | Malicious deep link triggers an action | Deep links only navigate; they never perform a mutation without a user tap. Routes are resolved after the auth gate. |
-| T16 | Location leaks through photo EXIF | EXIF (including GPS) is stripped client-side before upload. Location is attached only when the user explicitly adds it. |
+| T16 | Location leaks through photo EXIF | Photos are re-encoded client-side before upload, which drops the original metadata. Verified for avatars on the web build: a photo tagged with GPS coordinates and camera make/model came out with only size and colour-space tags. Location is attached only when the user explicitly adds it. |
 | T17 | Session theft from device storage | Session encrypted at rest (§5). Supabase Auth refresh-token rotation and reuse detection are on. |
-| T18 | Weak passwords / credential stuffing | Supabase Auth minimum length 10, leaked-password protection when available on the plan, Auth's built-in rate limits, email confirmation required. |
+| T18 | Weak passwords / credential stuffing | Supabase Auth minimum length 10 with letters and digits, leaked-password protection when available on the plan, Auth's built-in rate limits, email confirmation required, password changes need a recent sign-in. Confirmation and reset emails carry a 6-digit code rather than a link: a Home Screen web app on iPhone can't receive links from Mail, and a code can't be opened by an email scanner. Codes expire and resends are limited to one a minute. |
 | T19 | Account deletion destroys the partner's shared memories | Explicit retention model (§7), confirmed in the UI before deletion. |
 | T20 | Notification content visible on the lock screen | Notification bodies stay generic for sensitive kinds ("A letter is waiting for you 💌") and never include letter text or private content. |
 | T21 | Vulnerable dependencies | Expo SDK kept current, `npm audit` each phase, Dependabot alerts on the repo. |
@@ -54,7 +54,7 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T23 | **XSS in the web app steals the session** (web sessions live in browser storage) | Strict Content-Security-Policy: `script-src 'self'` with no inline scripts or `eval`, `connect-src` limited to the Supabase project and push endpoints, `img-src` limited to self, Supabase storage and known thumbnail CDNs. No `dangerouslySetInnerHTML` (lint rule). All user text rendered as text. |
 | T24 | Clickjacking / framing of the web app | `frame-ancestors 'none'` and `X-Frame-Options: DENY`. |
 | T25 | Service worker caches private data that outlives sign-out | The service worker caches only the static app shell and bundled theme assets. API responses and signed media URLs are never cached by it. The IndexedDB query cache is wiped on sign-out. |
-| T26 | Malicious or stale service worker | Served from our origin only, versioned, `skipWaiting` + reload prompt on update, and a kill-switch: deploying a no-op worker unregisters a broken one. |
+| T26 | Malicious or stale service worker | Served from our origin only, `no-cache`, versioned caches cleared on activate, network-first for pages so a new deploy is picked up on the next open, and a kill-switch: deploying a no-op worker replaces a broken one. |
 | T27 | Web Push subscription hijack or spoofed pushes | VAPID private key exists only in Edge Function secrets. Subscriptions are stored per user under RLS. Payloads are generic (T20) and carry only a route. |
 | T28 | Hosting account or deploy token compromise | Deploy token is scoped to the one Pages project, stored only in GitHub Actions secrets, and 2FA is on for the hosting, GitHub and Supabase accounts. |
 
@@ -128,24 +128,40 @@ Deletion runs in the `delete-account` Edge Function (needs the secret key), afte
 
 ## 8a. Web hosting headers
 
-Served for every path via Cloudflare Pages `_headers`:
+`npm run build:web` writes `dist/_headers` (Cloudflare Pages) with `scripts/web/write-headers.cjs`, using the environment's Supabase URL so each environment only allows its own project:
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
-  img-src 'self' blob: data: https://<project>.supabase.co <thumbnail CDNs>;
+  img-src 'self' data: blob: https://<project>.supabase.co;
   media-src 'self' blob: https://<project>.supabase.co;
-  connect-src 'self' https://<project>.supabase.co wss://<project>.supabase.co;
-  font-src 'self'; worker-src 'self'; manifest-src 'self';
-  frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  font-src 'self' data:;
+  connect-src 'self' blob: https://<project>.supabase.co wss://<project>.supabase.co;
+  worker-src 'self'; manifest-src 'self'; object-src 'none';
+  base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: no-referrer
-Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), interest-cohort=()
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
 Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+X-Robots-Tag: noindex, nofollow
 ```
 
-(`style-src 'unsafe-inline'` is needed by React Native Web's generated styles. Scripts stay strict.) The final CSP is tested in M1 and any relaxation is recorded here with its reason.
+`index.html`, `sw.js` and the manifest are served `no-cache`; content-hashed bundles under `/_expo/static/` are cached for a year.
+
+Relaxations and why:
+
+- `style-src 'unsafe-inline'`: React Native Web injects its generated styles at runtime. Scripts stay strict: the built `index.html` has no inline scripts.
+- `connect-src blob:`: on the web, a picked photo is read from a `blob:` URL before it's re-encoded and uploaded. Without it, uploads fail. `blob:` URLs can only refer to data already in the page.
+- Thumbnail CDNs are added to `img-src` when link previews land (M6), each one named explicitly.
+
+Kept tight until a feature needs it:
+
+- `Permissions-Policy` denies camera, microphone and location. Choosing a photo uses the file picker, which needs none of them. Voice notes (M3) and "add my location" (M3) will open `microphone=(self)` / `geolocation=(self)` in the same change.
+- HSTS has no `preload` until the production domain is final (D8).
+
+Tested (M1): the production build was served with these headers and driven in WebKit with iPhone emulation through sign-in, home, settings and an avatar upload, with zero CSP violations, and the only hosts contacted were the app's origin and the Supabase project.
 
 ## 9. Security tests (required)
 

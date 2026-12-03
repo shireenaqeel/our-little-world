@@ -59,7 +59,7 @@ flowchart LR
 
 ## 2. Technology choices
 
-Versions are pinned at implementation time to the latest mutually compatible stable releases. At the time of writing, Expo SDK 57 (React Native 0.86) is the current stable SDK and SDK 58 is in beta. We'll start on whichever is stable when Phase 1 begins.
+Versions are pinned to the latest mutually compatible stable releases. M1 started on **Expo SDK 58** (React Native 0.88, React 19.3, TypeScript 6.0), the current stable SDK at the time; SDK 57 docs no longer apply.
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Versions are pinned at implementation time to the latest mutually compatible sta
 | Local cache | `react-native-mmkv` (Android), IndexedDB (web) | Query cache and preferences. |
 | Maps *(v1.1)* | Android: `react-native-maps` (Google Maps SDK, no per-use cost). Web: a JS map library behind the same `MapProvider` interface | Chosen when the map feature starts. See API_INTEGRATIONS.md. |
 | Notifications | Android: `expo-notifications` + Expo Push Service. Web: service-worker Web Push (VAPID) | Both sent only from Edge Functions. |
-| Web app shell | Expo web export (`web.output: "single"`), manifest, Workbox service worker | Installable PWA for iPhone; static files only. |
+| Web app shell | Expo web export (`web.output: "single"`), manifest, small hand-written service worker | Installable PWA for iPhone; caches static files only. |
 | Web hosting | Cloudflare Pages (free tier) | Static hosting with custom security headers; deployed from GitHub Actions. |
 | Backend | Supabase | Postgres 17, Auth, Storage, Realtime, Edge Functions (Deno), `pg_cron`, `pg_net`. |
 | DB tests | pgTAP via `supabase test db` | RLS and cross-user access tests. |
@@ -168,19 +168,20 @@ our-little-world/
 │   ├── lib/                        # date/tz helpers, validation, errors
 │   └── types/
 ├── assets/                         # fonts, original illustrations, icons
-├── public/                         # web only: manifest.json, PWA icons, _headers, service worker source
+├── public/                         # web only: index.html, manifest, icons, service worker
 ├── supabase/
-│   ├── config.toml
+│   ├── config.jsonc                # local stack config (auth rules, email templates, hooks)
+│   ├── templates/                  # auth emails (6-digit codes)
 │   ├── migrations/                 # ordered SQL migrations (the only way schema changes)
 │   ├── functions/                  # Edge Functions (Deno)
 │   │   ├── _shared/                # auth helpers, zod schemas, rate limiter
-│   │   ├── accept-invitation/
 │   │   ├── link-preview/
 │   │   ├── send-notifications/
 │   │   ├── delete-account/
 │   │   └── export-data/
 │   ├── tests/                      # pgTAP RLS / security tests
 │   └── seed.sql                    # local-only seed (question bank, themes, test users)
+├── scripts/                        # integration checks, web build helpers
 ├── e2e/                            # Maestro flows
 ├── docs/
 ├── .github/workflows/
@@ -249,9 +250,10 @@ The iPhone experience is the web build of the same app, installed to the Home Sc
 
 **How it's built:**
 - `npx expo export -p web` produces a static single-page app.
-- `public/manifest.json` (name, icons, `display: "standalone"`, theme colours) plus Apple touch icons and splash images.
-- A Workbox service worker caches the **app shell and bundled theme assets only** (never API responses or signed media URLs), and handles Web Push events and notification taps.
-- Deployed to Cloudflare Pages with a `_headers` file for security headers and a catch-all rewrite to `index.html`.
+- `public/index.html` (viewport, Apple Home Screen tags, light/dark background), `public/manifest.webmanifest` (name, icons, `display: "standalone"`, theme colours) and the icons in `public/icons/`.
+- `public/sw.js`, a small hand-written service worker, caches the **app shell and content-hashed static files only**. It ignores every request to another origin, so API responses and signed media URLs are never cached by it. Pages are network-first (updates arrive on the next open) with the cached shell as the offline fallback. It's registered only in production builds (`src/lib/web-app.web.ts`). Web Push handling is added to it in M5. We chose a hand-written worker over Workbox: it's about 70 lines, easy to audit, and needs no build plugin.
+- `npm run build:web` exports the app and writes `dist/_headers` with the security headers (SECURITY.md §8a).
+- Deployed to Cloudflare Pages. There is no top-level `404.html`, so Pages serves `index.html` for unknown paths and deep links work without a rewrite rule.
 
 **Platform differences (feature parity table):**
 

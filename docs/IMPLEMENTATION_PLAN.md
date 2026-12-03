@@ -92,7 +92,7 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 ### M1: Foundation
 - [ ] Expo app (latest stable SDK), TypeScript strict, Expo Router with `src/app`, ESLint + Prettier
 - [ ] `app.config.ts` + `eas.json` (development / preview / production profiles), Android dev client build
-- [ ] Web target: `expo export -p web` (single-page output), `manifest.json`, app icons + Apple touch icons/splash, Workbox service worker (app shell only)
+- [x] Web target: `expo export -p web` (single-page output), manifest, app icons + Apple touch icon, service worker (app shell only)
 - [ ] Cloudflare Pages project, `_headers` with CSP and security headers (SECURITY.md §8a), deploy from GitHub Actions (staging preview URL)
 - [ ] Platform service split (`*.native.ts` / `*.web.ts`) for session storage and image processing
 - [ ] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP, web build, header check on the deployed preview

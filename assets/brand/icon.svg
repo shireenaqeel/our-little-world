@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#F7F1E8"/>
+  <g transform="rotate(-7 256 266)">
+    <rect x="140" y="118" width="232" height="282" rx="10" fill="#3E2C1E" opacity="0.10" transform="translate(6 10)"/>
+    <rect x="140" y="118" width="232" height="282" rx="10" fill="#FFFDF8" stroke="#E2D3BF" stroke-width="3"/>
+    <clipPath id="photo"><rect x="162" y="140" width="188" height="188" rx="4"/></clipPath>
+    <g clip-path="url(#photo)">
+      <rect x="162" y="140" width="188" height="188" fill="#CBBCE3"/>
+      <circle cx="300" cy="198" r="24" fill="#FFFDF8" opacity="0.9"/>
+      <ellipse cx="200" cy="350" rx="120" ry="80" fill="#E8B4BC"/>
+      <ellipse cx="330" cy="365" rx="110" ry="75" fill="#AFCBE2"/>
+    </g>
+    <circle cx="238" cy="364" r="9" fill="#8E4E5E"/>
+    <circle cx="258" cy="364" r="9" fill="#8E4E5E" opacity="0.6"/>
+  </g>
+  <rect x="206" y="96" width="104" height="34" rx="3" fill="#E8B4BC" opacity="0.85" transform="rotate(4 258 113)"/>
+</svg>

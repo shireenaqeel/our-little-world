@@ -14,14 +14,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'our-little-world',
   version: '0.1.0',
   orientation: 'portrait',
+  icon: './assets/images/icon.png',
   scheme: 'ourlittleworld',
   userInterfaceStyle: 'automatic',
   android: {
     package: `${ANDROID_PACKAGE}${packageSuffix}`,
     predictiveBackGestureEnabled: false,
+    adaptiveIcon: {
+      foregroundImage: './assets/images/adaptive-icon.png',
+      backgroundColor: '#F7F1E8',
+    },
   },
   web: {
     output: 'single',
+    favicon: './assets/images/favicon.png',
     bundler: 'metro',
     name: 'Our Little World',
     shortName: 'Our World',
@@ -29,7 +35,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     themeColor: '#F7F1E8',
     backgroundColor: '#F7F1E8',
   },
-  plugins: ['expo-router', 'expo-font', ['expo-splash-screen', { backgroundColor: '#F7F1E8' }]],
+  plugins: ['expo-router', 'expo-font', [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#F7F1E8',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 160,
+        dark: { backgroundColor: '#1D1916', image: './assets/images/splash-icon.png' },
+      },
+    ]],
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
