@@ -1,0 +1,368 @@
+# Database Schema
+
+Status: **Proposed (Phase 0)**. Tables are created incrementally by migrations as each phase starts; this document is the target design and is updated as migrations land.
+
+## 1. Conventions
+
+| Rule | Detail |
+| --- | --- |
+| Primary keys | `id uuid primary key default gen_random_uuid()`. Pure join tables use a composite key. `profiles.id` equals `auth.users.id`. |
+| Ownership | Every workspace-owned row has `couple_id uuid not null references couples(id) on delete cascade`. |
+| Creator | `created_by uuid references profiles(id) on delete set null default auth.uid()`. RLS checks `created_by = auth.uid()` on insert. Letters/gifts use `sender_id` / `recipient_id`. |
+| Timestamps | `created_at timestamptz not null default now()`, `updated_at timestamptz not null default now()` maintained by a shared `set_updated_at()` trigger. |
+| Time | All instants are `timestamptz` (stored UTC). Calendar-ish rows also store an IANA `timezone text`, validated by trigger against `pg_timezone_names`. Pure dates (birthdays, "happened on") are `date`. |
+| Visibility | `visibility visibility_t not null default 'shared'` where content can be personal. `visibility_t = ('private','shared')`. |
+| Text limits | `check (char_length(x) between 1 and N)` on user text (titles 120, bodies 10 000, notes 2 000). |
+| URLs | `check (url ~ '^https://')`, length ≤ 2048. |
+| Indexes | `(couple_id, created_at desc)` on every list-style table, plus the query-specific ones listed below. Every foreign key is indexed. |
+| Schemas | Tables in `public` (exposed through the API, RLS on). Helper functions and internal tables (rate limits, job state) in `private` (not exposed). |
+| Changes | Only through files in `supabase/migrations/`. Never edited in the dashboard. |
+
+## 2. Security helpers (schema `private`)
+
+All are `security definer`, `stable`, `set search_path = ''`, and owned by a non-API role.
+
+| Function | Returns |
+| --- | --- |
+| `private.current_couple_id()` | The caller's active couple id (or null). |
+| `private.is_member(couple uuid)` | `true` if `auth.uid()` is an active member of `couple`. |
+| `private.partner_id()` | The other active member's user id. |
+| `private.can_read_object(bucket text, name text)` | `security invoker`. Parses `<couple_id>/<feature>/<row_id>/…` and returns whether the caller can `select` the owning row (so storage access inherits the table's RLS, including time-locks). |
+| `private.can_write_object(bucket text, name text)` | Same idea for uploads: caller must own the referenced row. |
+
+### Standard RLS templates
+
+```sql
+-- Shared-or-own content (memories, updates, events, lists, ...)
+select: private.is_member(couple_id) and (visibility = 'shared' or created_by = auth.uid())
+insert: private.is_member(couple_id) and created_by = auth.uid()
+update: private.is_member(couple_id) and (visibility = 'shared' or created_by = auth.uid())
+delete: private.is_member(couple_id) and (visibility = 'shared' or created_by = auth.uid())
+-- A trigger prevents anyone except the author from changing `visibility` or `created_by`.
+
+-- Sender/recipient content (letters, gifts, bouquets, boxes)
+select (metadata): private.is_member(couple_id) and auth.uid() in (sender_id, recipient_id)
+insert:            private.is_member(couple_id) and sender_id = auth.uid() and recipient_id = private.partner_id()
+update/delete:     sender_id = auth.uid()
+```
+
+Every policy targets the `authenticated` role only. `anon` has no access to any table. No `public` table is left without RLS. A CI check fails the build if one is.
+
+## 3. Enumerated types
+
+```sql
+visibility_t        ('private','shared')
+member_role_t       ('owner','member')
+media_kind_t        ('image','video','audio')
+memory_kind_t       ('moment','keepsake')            -- keepsake = Memory Museum item
+letter_kind_t       ('letter','open_when','scheduled','appreciation','audio')
+gift_kind_t         ('postcard','gift_box','scratch_card')
+event_kind_t        ('general','date_night','together_time','anniversary','birthday','trip','ritual')
+rsvp_t              ('pending','accepted','declined')
+inspiration_status_t('saved','want_to_try','planned','in_progress','completed')
+link_provider_t     ('instagram','pinterest','youtube','spotify','web')
+location_kind_t     ('visited','want_to_visit','date_spot','travel')
+mood_t              ('joyful','calm','grateful','tired','stressed','sad','excited','loved','meh')
+reaction_t          ('heart','hug','laugh','wow','proud','sparkle')
+theme_mode_t        ('light','dark','system')
+notification_kind_t ('shared_update','new_letter','surprise_unlocked','event_upcoming','countdown',
+                     'daily_question','task_update','new_memory','ritual_reminder','capsule_unlocked')
+notification_status_t ('pending','sent','failed','suppressed')
+```
+
+Open-when categories, list categories and question categories are `text` with check constraints (easier to extend than enums).
+
+---
+
+## 4. Tables by domain
+
+### 4.1 Identity and workspace
+
+```mermaid
+erDiagram
+  auth_users ||--|| profiles : "1:1"
+  profiles ||--o{ couple_members : joins
+  couples ||--|{ couple_members : "max 2 active"
+  couples ||--o{ invitations : issues
+  profiles ||--o{ user_devices : registers
+  profiles ||--|| notification_preferences : has
+```
+
+**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, timestamps.
+RLS: read self + current partner; update self only. Row is created by a trigger on `auth.users` insert.
+
+**couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `created_by`, timestamps.
+RLS: read/update if member. Insert only via `rpc('create_workspace')`.
+
+**couple_members**: `id`, `couple_id`, `user_id`, `role member_role_t`, `joined_at`, `left_at`.
+- `unique (couple_id, user_id)`
+- partial unique `(user_id) where left_at is null`: a user belongs to at most one active workspace
+- constraint trigger: rejects insert/update that would make > 2 active members (locks the `couples` row `for update` first)
+- No direct insert/update grants. Changes only via RPCs.
+
+**invitations**: `id`, `couple_id`, `created_by`, `token_hash bytea unique` (SHA-256 of a 128-bit random token; the plaintext is shown once and never stored), `expires_at` (default now() + 72h), `accepted_by`, `accepted_at`, `revoked_at`, `created_at`.
+- partial unique `(couple_id) where accepted_at is null and revoked_at is null`: one live invite at a time
+- Acceptance only via the `accept-invitation` Edge Function → `private.accept_invitation(token)` in one transaction: lock couple → verify hash, not expired/revoked/accepted → check member count < 2 → insert member → mark accepted.
+- Failed attempts are rate-limited per user (`private.rate_limit_events`).
+
+**user_devices**: `id`, `user_id`, `expo_push_token unique`, `platform`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`. RLS: own rows only.
+
+### 4.2 Memories
+
+```mermaid
+erDiagram
+  couples ||--o{ memories : owns
+  couples ||--o{ memory_albums : owns
+  memory_albums |o--o{ memories : groups
+  memories ||--o{ memory_media : has
+  memories ||--o{ memory_tag_links : tagged
+  memory_tags ||--o{ memory_tag_links : ""
+  memories ||--o{ memory_favourites : "per user"
+  memories |o--o{ milestones : "optional link"
+  couples ||--o{ scrapbook_pages : owns
+```
+
+**memory_albums**: `id`, `couple_id`, `created_by`, `title`, `description`, `cover_media_id`, timestamps.
+
+**memories**: `id`, `couple_id`, `created_by`, `album_id` (set null), `kind memory_kind_t`, `title`, `caption`, `happened_on date`, `location_name`, `latitude`, `longitude` (range checks), `category`, `visibility`, `search tsvector generated` (title + caption), timestamps.
+Indexes: `(couple_id, happened_on desc)`, GIN on `search`, expression index on `to_char(happened_on,'MM-DD')` for *On This Day*.
+
+**memory_media**: `id`, `memory_id` (cascade), `couple_id`, `created_by`, `kind media_kind_t`, `storage_path unique`, `width`, `height`, `duration_ms`, `byte_size`, `sort_order`, `created_at`. Readable iff the parent memory is readable.
+
+**memory_tags**: `id`, `couple_id`, `name citext`, `unique (couple_id, name)`.
+**memory_tag_links**: `(memory_id, tag_id)` PK.
+**memory_favourites**: `(memory_id, user_id)` PK, `created_at`. Own rows only.
+
+**milestones**: `id`, `couple_id`, `created_by`, `title`, `description`, `kind` (`first`, `anniversary`, `achievement`, `other`), `occurred_on date`, `memory_id`, timestamps. Feeds the Relationship Timeline.
+
+**scrapbook_pages** (Phase 5): `id`, `couple_id`, `created_by`, `title`, `year int` (for the Yearbook), `layout jsonb` (versioned, validated by a check function: element list with type, media ref, position, rotation, z-index), timestamps.
+
+Computed (RPCs, no tables): `memory_of_the_day()` is deterministic per couple per day among shared memories older than 30 days. `on_this_day()`, `random_memory()` and `year_in_review(year)` aggregate memories, milestones, events, letters and lists.
+
+### 4.3 Letters, gifts and surprises
+
+The pattern for anything time-locked: **metadata row** (always visible to sender and recipient, so "a letter is waiting" can be shown) + **content row** in a separate table whose RLS hides it until unlock. Postgres RLS works per row, so splitting the content into its own table is what makes the lock real.
+
+```mermaid
+erDiagram
+  letters ||--|| letter_contents : "body (time-locked)"
+  letters ||--o| letter_unlocks : "opened"
+  digital_gifts ||--|| gift_contents : "payload (time-locked)"
+  bouquets ||--o{ bouquet_flowers : arranges
+  surprise_boxes ||--o{ surprise_items : "contains (time-locked)"
+  time_capsules ||--o{ time_capsule_items : "contains (time-locked)"
+  gratitude_rounds ||--o{ gratitude_entries : "max 1 per person"
+```
+
+**letters**: `id`, `couple_id`, `sender_id`, `recipient_id`, `kind letter_kind_t`, `open_when_category` (`miss_me`, `sad`, `encouragement`, `celebrating`, `appreciation`, `custom`), `title`, `unlock_at timestamptz` (null = immediately), `envelope_style`, timestamps.
+Checks: `sender_id <> recipient_id`; `(kind = 'open_when') = (open_when_category is not null)`; `kind = 'scheduled'` requires `unlock_at`.
+Index: `(recipient_id, unlock_at)`.
+
+**letter_contents**: `letter_id` PK/FK (cascade), `body`, `audio_path`.
+RLS select: sender always; recipient only when `unlock_at is null or unlock_at <= now()`. "Open when" letters have no time lock; they're opened by choice.
+
+**letter_unlocks**: `letter_id` PK, `opened_by`, `opened_at`. Written only by `rpc('mark_letter_opened')`, which re-checks the lock.
+
+**digital_gifts**: `id`, `couple_id`, `sender_id`, `recipient_id`, `kind gift_kind_t`, `title`, `teaser`, `reveal_at`, `opened_at`, timestamps.
+**gift_contents**: `gift_id` PK, `payload jsonb` (validated per kind: postcard background/text/photo, gift-box items, scratch-card hidden message), media paths. Same lock policy as `letter_contents`.
+
+**bouquets**: `id`, `couple_id`, `sender_id`, `recipient_id`, `title`, `note`, `wrap_style`, `reveal_at`, `opened_at`, timestamps.
+**bouquet_flowers**: `id`, `bouquet_id`, `flower_key` (from the bundled original flower set), `colour_key`, `position jsonb {x,y,rotation,scale}`, `sort_order`. Readable iff the bouquet is.
+
+**surprise_boxes**: `id`, `couple_id`, `sender_id`, `recipient_id`, `title`, `teaser`, `reveal_at not null`, `opened_at`, timestamps.
+**surprise_items**: `id`, `box_id`, `couple_id`, `kind` (`note`, `photo`, `link`, `illustration`, `audio`), `body`, `media_path`, `url`, `sort_order`. Recipient can read only after `reveal_at`.
+
+**time_capsules**: `id`, `couple_id`, `created_by`, `capsule_kind` (`capsule`, `predictions`), `title`, `description`, `unlock_at not null`, timestamps. Check `unlock_at > created_at`. *Future Predictions* are capsules of kind `predictions`.
+**time_capsule_items**: `id`, `capsule_id`, `couple_id`, `created_by`, `kind` (`letter`, `photo`, `prediction`, `audio`, `note`), `body`, `media_path`, `created_at`.
+RLS: select own items any time; everyone's items once `now() >= unlock_at`. Insert only while locked. No update after unlock.
+
+**gratitude_rounds**: `id`, `couple_id`, `created_by`, `title`, `reveal_mode` (`both_submitted`, `scheduled`), `reveal_at`, timestamps.
+**gratitude_entries**: `id`, `round_id`, `couple_id`, `author_id`, `body`, timestamps; `unique (round_id, author_id)`.
+RLS: own entry always; partner's entry when (`both_submitted` and both entries exist) or (`scheduled` and `now() >= reveal_at`).
+
+**jar_notes** (Jar of Little Things): `id`, `couple_id`, `created_by`, `body`, `last_drawn_at`, timestamps.
+
+Appreciation notes are `letters` with `kind = 'appreciation'`. Audio letters are `letters` with `kind = 'audio'` and an `audio_path`.
+
+### 4.4 Calendar, countdowns and rituals
+
+```mermaid
+erDiagram
+  calendar_events ||--o{ event_participants : "invite / RSVP"
+  calendar_events ||--o{ event_reminders : "per user"
+  calendar_events ||--o{ event_reflections : "after the event"
+  calendar_events |o--o{ countdowns : "optional link"
+  couples ||--o{ rituals : owns
+```
+
+**calendar_events**: `id`, `couple_id`, `created_by`, `kind event_kind_t`, `title`, `description`, `starts_at`, `ends_at`, `all_day bool`, `timezone` (the event's reference zone, shown next to times when the partners' zones differ), `location_name`, `latitude`, `longitude`, `recurrence_rule` (RFC 5545 RRULE subset, validated), `cover_path`, `visibility`, timestamps.
+Checks: `ends_at >= starts_at`. Index `(couple_id, starts_at)`.
+Recurrences are expanded in the client for display and in the notification job for reminders. Single-occurrence exceptions are a later addition.
+
+**event_participants**: `(event_id, user_id)` PK, `rsvp rsvp_t`, `responded_at`. The invitee can update only their own RSVP.
+**event_reminders**: `id`, `event_id`, `user_id`, `minutes_before` (0–40320), `unique (event_id, user_id, minutes_before)`.
+**event_reflections**: `id`, `event_id`, `couple_id`, `created_by`, `body`, `memory_id`, `visibility`, timestamps. Allowed only after `ends_at`.
+
+**countdowns**: `id`, `couple_id`, `created_by`, `kind` (`next_meet`, `date`, `anniversary`, `birthday`, `holiday`, `custom`), `title`, `target_at`, `timezone`, `event_id`, `icon_key`, `is_pinned`, `repeats_yearly bool`, timestamps.
+
+**rituals**: `id`, `couple_id`, `created_by`, `title`, `description`, `recurrence_rule`, `timezone`, `reminder_time time`, `is_active`, timestamps. There are no completion counters or streaks.
+
+### 4.5 Lists, reading and fandom
+
+```mermaid
+erDiagram
+  shared_lists ||--o{ list_items : contains
+  reading_lists ||--o{ reading_list_items : contains
+  reading_list_items ||--o{ book_passages : "favourite passages"
+  fandom_collections ||--o{ fandom_items : contains
+```
+
+**shared_lists**: `id`, `couple_id`, `created_by`, `title`, `category` (`bucket_list`, `movies`, `shows`, `restaurants`, `places`, `food`, `to_buy`, `activities`, `travel`, `goals`, `ideas`, `books`, `games`, `custom`), `icon_key`, `is_archived`, `sort_order`, timestamps. Default lists are created by `rpc('create_workspace')`.
+
+**list_items**: `id`, `list_id`, `couple_id`, `created_by`, `title`, `description`, `notes` (context, not chat), `owner_id` (optional assignee), `due_on`, `priority smallint check 0–3`, `cover_path`, `completed_at`, `completed_by`, `source_inspiration_id`, `sort_order`, timestamps. Index `(list_id, completed_at, sort_order)`.
+
+**reading_lists**: `id`, `couple_id`, `created_by`, `title`, `owner_id` (null = shared list), `year`, `goal_count`, timestamps.
+**reading_list_items**: `id`, `reading_list_id`, `couple_id`, `created_by`, `title`, `author_name`, `status` (`want_to_read`, `reading`, `finished`, `dnf`), `started_on`, `finished_on`, `notes`, timestamps.
+**book_passages**: `id`, `item_id`, `couple_id`, `created_by`, `body` (user-entered, max 1 000 chars), `page_ref`, `created_at`.
+
+**fandom_collections**: `id`, `couple_id`, `created_by`, `title`, `world_name`, `kind` (`world`, `watchlist`, `readlist`, `prompts`), `description`, `visibility`, timestamps.
+**fandom_items**: `id`, `collection_id`, `couple_id`, `created_by`, `title`, `notes`, `url`, `status`, `sort_order`, timestamps.
+
+### 4.6 Inspiration and soundtrack
+
+**inspiration_collections**: `id`, `couple_id`, `created_by`, `title`, `description`, `cover_path`, timestamps.
+
+**inspiration_items**: `id`, `couple_id`, `created_by`, `collection_id`, `url`, `provider link_provider_t`, `title`, `description`, `personal_note`, `category`, `tags text[]` (max 20), `status inspiration_status_t`, `preview_id`, `reference_photo_path`, `converted_event_id`, `converted_list_item_id`, timestamps.
+
+**link_previews**: `id`, `couple_id`, `url_hash` (`unique (couple_id, url_hash)`), `url`, `provider`, `title`, `author_name`, `thumbnail_url`, `status` (`ok`, `unavailable`), `fetched_at`. Written only by the `link-preview` Edge Function. **Raw embed HTML is never stored or rendered.**
+
+**soundtrack_items** (Our Soundtrack): `id`, `couple_id`, `created_by`, `url`, `provider`, `title`, `artist`, `memory_id`, `note`, `preview_id`, timestamps.
+
+### 4.7 Daily updates and questions
+
+```mermaid
+erDiagram
+  daily_updates ||--o{ update_reactions : "partner reacts"
+  questions ||--o{ daily_question_assignments : "featured on a date"
+  daily_question_assignments ||--o{ question_responses : "1 per person"
+  questions ||--o{ question_favourites : "per user"
+```
+
+**daily_updates**: `id`, `couple_id`, `created_by`, `for_date date` (author's local date), `body`, `mood mood_t`, `highlight`, `achievement`, `interesting`, `looking_forward`, `photo_path`, `audio_path`, `visibility`, timestamps. `unique (created_by, for_date)`.
+**update_reactions**: `(update_id, user_id, reaction)` PK, `created_at`. Only the non-author, only on shared updates.
+
+**questions**: `id`, `couple_id` (null = built-in bank, read-only), `created_by`, `category` (`funny`, `romantic`, `childhood`, `memories`, `dreams`, `future`, `growth`, `reflection`, `random`, `books`, `fandom`), `body`, `is_active`, timestamps. Couples can add, edit and hide (via `question_overrides`) their own questions.
+
+**daily_question_assignments**: `id`, `couple_id`, `question_id`, `for_date` (in `couples.home_timezone`), `is_featured bool`, `created_at`. Partial unique `(couple_id, for_date) where is_featured`. Created lazily by `rpc('todays_question')` or by the daily job.
+
+**question_responses**: `id`, `assignment_id`, `couple_id`, `created_by`, `body`, timestamps; `unique (assignment_id, created_by)`.
+RLS: own response always; partner's response only if the caller has also answered the same assignment.
+
+**question_favourites**: `(question_id, user_id)` PK.
+
+### 4.8 Map
+
+**saved_locations**: `id`, `couple_id`, `created_by`, `name`, `description`, `kind location_kind_t`, `category`, `latitude`, `longitude` (range checks), `address`, `is_visited`, `visited_on`, `memory_id`, `cover_path`, timestamps. Index `(couple_id, kind)`.
+
+### 4.9 Experiences
+
+**virtual_garden**: `id`, `couple_id unique`, `name`, timestamps.
+**garden_items**: `id`, `garden_id`, `couple_id`, `plant_key` (bundled original asset), `unlocked_by` (e.g. `first_memory`, `ten_list_items_done`, `capsule_opened`), `unlocked_at`, `position jsonb`. Inserted only by triggers/RPCs when shared activities happen. Plants never wilt and there is no "progress lost".
+
+**challenges**: `id`, `couple_id`, `created_by`, `kind` (`photo`, `reading`, `cooking`, `custom`), `title`, `description`, `starts_on`, `ends_on`, timestamps.
+**challenge_participants**: `(challenge_id, user_id)` PK, `joined_at`, `completed_at`, `note`.
+
+**decision_wheels**: `id`, `couple_id`, `created_by`, `title`, `options text[]` (2–24 entries), timestamps.
+
+**date_ideas**: `id`, `couple_id` (null = built-in), `created_by`, `title`, `description`, `budget` (`free`, `low`, `medium`, `high`), `duration_minutes`, `setting` (`together`, `apart`, `either`), `interests text[]`, `theme_tags text[]` (drives the Themed Date Generator), timestamps.
+
+### 4.10 Themes
+
+```mermaid
+erDiagram
+  themes ||--o{ theme_assets : "bundled assets"
+  couples ||--o{ theme_assets : "user uploads"
+  themes ||--o{ theme_favourites : "per user"
+  couples ||--|| workspace_theme_preferences : "shared look"
+  profiles ||--|| personal_theme_preferences : "personal display"
+```
+
+**themes** (global catalogue): `id`, `slug unique` (e.g. `classic-scrapbook`), `name`, `description`, `version int`, `is_premium bool default false`, `is_bundled bool`, `min_app_version`, `tokens jsonb` (only for non-bundled/remote themes; bundled themes' tokens ship in the app), `preview_path`, timestamps. Read-only for clients; seeded by migrations.
+
+**theme_assets**: `id`, `theme_id`, `couple_id`, `source` (`bundled`, `user_upload`), `kind` (`background`, `sticker`, `illustration`, `pattern`), `storage_path`, `uploaded_by`, `rights_confirmed_at`, `created_at`.
+Check: bundled ⇒ `couple_id is null`; user_upload ⇒ `couple_id is not null and rights_confirmed_at is not null`. User uploads live in the couple's private storage folder. A theme can't point at another couple's asset (FK + check).
+
+**theme_favourites**: `(user_id, theme_id)` PK.
+
+**workspace_theme_preferences**: `couple_id` PK, `theme_id`, `mode theme_mode_t`, `variant` (e.g. house-colour variant), `custom_tokens jsonb` (custom theme only, validated: allowed keys, hex colours, contrast ≥ 4.5:1 checked client-side and re-checked in a DB function), `updated_by`, `updated_at`. Either member may update.
+
+**personal_theme_preferences**: `user_id` PK, `override_theme_id` (null = follow workspace), `mode`, `text_scale`, `reduce_motion`, `haptics_enabled`, `updated_at`. Own row only.
+
+### 4.11 Notifications
+
+**notification_preferences**: `user_id` PK, `enabled`, `quiet_start time`, `quiet_end time`, one boolean per `notification_kind_t`, `daily_question_time time`, `updated_at`.
+
+**notification_logs**: `id`, `user_id`, `couple_id`, `kind`, `title`, `body`, `route` (deep-link path), `source_table`, `source_id`, `scheduled_for`, `status`, `attempts`, `last_error`, `sent_at`, `read_at`, `created_at`.
+`unique (user_id, kind, source_id, scheduled_for)` makes sending idempotent. Users can read and mark-read their own rows. Only the service role writes.
+Index `(status, scheduled_for)`.
+
+### 4.12 Internal (schema `private`, not exposed)
+
+- `private.rate_limit_events (user_id, action, created_at)`: sliding-window limiter for invitations, link previews and exports.
+- `private.job_runs (job, started_at, finished_at, status, detail)`: scheduled job audit.
+
+---
+
+## 5. Storage
+
+| Bucket | Public? | Max size | Allowed types |
+| --- | --- | --- | --- |
+| `avatars` | no | 5 MB | image/jpeg, image/png, image/webp |
+| `media` | no | 50 MB* | image/jpeg, image/png, image/webp, image/heic, video/mp4, video/quicktime, audio/m4a, audio/aac, audio/mpeg |
+| `theme-uploads` | no | 10 MB | image/png, image/webp, image/jpeg |
+
+\* The Supabase Free plan caps uploads at 50 MB per file. Videos are limited in length in the app (proposed: 60 s) and compressed before upload.
+
+Paths: `<couple_id>/<feature>/<row_id>/<uuid>.<ext>` (avatars: `<couple_id>/<user_id>/<uuid>.<ext>`).
+
+Policies on `storage.objects`:
+- **select**: `private.can_read_object(bucket_id, name)`. Readable only if the caller can read the owning row, so private updates stay private and locked letters' audio stays locked.
+- **insert**: `private.can_write_object(bucket_id, name)`. Caller is a member of the path's couple and owns the referenced row.
+- **update**: none. Files are immutable; replace = upload new + delete old.
+- **delete**: owner of the referenced row.
+
+Media is served via `createSignedUrl` with a 1-hour expiry, cached in memory on the device.
+
+## 6. Key RPCs
+
+| Function | Purpose |
+| --- | --- |
+| `create_workspace(name, home_timezone)` | Creates couple, owner membership, default lists, garden, theme preference. |
+| `create_invitation()` | Revokes any live invite, returns a new one-time token (plaintext returned once). |
+| `accept_invitation(token)` | Called by Edge Function; transactional join with 2-member enforcement. |
+| `leave_workspace()` | Marks membership `left_at`; content retention per SECURITY.md §7. |
+| `mark_letter_opened(id)` / `open_gift(id)` / `open_box(id)` | Re-check locks, record opening. |
+| `todays_question()` | Returns (and lazily assigns) today's featured question. |
+| `memory_of_the_day()`, `on_this_day()`, `random_memory()`, `year_in_review(year)` | Read-only aggregates. |
+| `apply_workspace_theme(theme_id, mode, variant, custom_tokens)` | Validates and saves the shared theme. |
+
+## 7. Migration plan
+
+Migrations are added per phase. Each one is reversible in spirit (a follow-up migration rather than editing history once pushed).
+
+| # | Migration | Phase |
+| --- | --- | --- |
+| 0001 | extensions (`pgcrypto`, `citext`, `pg_cron`, `pg_net`), enums, `set_updated_at()`, `private` schema | 1 |
+| 0002 | profiles, couples, couple_members, invitations, helpers, workspace RPCs | 1 |
+| 0003 | themes catalogue, workspace/personal theme preferences, theme_favourites | 1 |
+| 0004 | storage buckets + policies, `can_read_object` / `can_write_object` | 1–2 |
+| 0005 | memories, albums, media, tags, favourites, milestones | 2 |
+| 0006 | daily_updates, update_reactions | 2 |
+| 0007 | shared_lists, list_items | 2 |
+| 0008 | calendar_events, participants, reminders, reflections, countdowns | 2 |
+| 0009 | letters, letter_contents, letter_unlocks, digital_gifts, gift_contents, bouquets | 3 |
+| 0010 | questions, assignments, responses, favourites + seed bank | 3 |
+| 0011 | gratitude, jar_notes, surprise boxes | 3 |
+| 0012 | inspiration, link_previews | 4 |
+| 0013 | user_devices, notification_preferences, notification_logs, cron jobs | 7 (pulled into release 1, see plan) |
+| 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |
