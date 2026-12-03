@@ -90,21 +90,21 @@ Each milestone ends with: app runs on a real device, tests pass, RLS tests pass,
 Sizes are relative effort (S < M < L < XL), not calendar promises.
 
 ### M1: Foundation
-- [ ] Expo app (latest stable SDK), TypeScript strict, Expo Router with `src/app`, ESLint + Prettier
-- [ ] `app.config.ts` + `eas.json` (development / preview / production profiles), Android dev client build
+- [x] Expo app (SDK 58), TypeScript strict, Expo Router with `src/app`, ESLint + Prettier
+- [ ] `app.config.ts` ✅ + `eas.json` (development / preview / production profiles), Android dev client build: *needs an Expo account*
 - [x] Web target: `expo export -p web` (single-page output), manifest, app icons + Apple touch icon, service worker (app shell only)
-- [ ] Cloudflare Pages project, `_headers` with CSP and security headers (SECURITY.md §8a), deploy from GitHub Actions (staging preview URL)
-- [ ] Platform service split (`*.native.ts` / `*.web.ts`) for session storage and image processing
-- [ ] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP, web build, header check on the deployed preview
-- [ ] Supabase local setup, migrations 0001–0004, generated types
-- [ ] Encrypted session storage adapter
-- [ ] Design system: tokens, typography, spacing, Button, Card, Input, Modal/Sheet, EmptyState, ErrorState, Skeleton, Toast, Screen, TabBar
-- [ ] ThemeProvider + Classic Scrapbook theme (light + dark), theme registry
-- [ ] Sign up / sign in / confirm email / reset password, with the sign-up email allowlist hook
-- [ ] Profile setup (name, photo, timezone auto-detected and editable)
-- [ ] Create workspace / invite (code + share link) / join / leave
-- [ ] Tab navigation shell with empty states
-- [ ] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation
+- [ ] Cloudflare Pages project, `_headers` with CSP and security headers (SECURITY.md §8a) ✅ generated at build, deploy from GitHub Actions (staging preview URL): *needs a Cloudflare account and a staging Supabase project*
+- [x] Platform service split (`*.native.ts` / `*.web.ts`) for session storage (image processing uses `expo-image-manipulator`, which has its own web implementation)
+- [x] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP, integration check, web build, header check on the build output (check against the deployed preview comes with hosting)
+- [x] Supabase local setup, migrations 0001–0004, generated types
+- [x] Encrypted session storage adapter (Android); browser storage on web (SECURITY.md §5)
+- [x] Design system: tokens, typography, spacing, Button, Card, Input, EmptyState, ErrorState, Skeleton, Toast, Screen, Avatar, ListRow, themed TabBar (Modal/Sheet moves to M2, where the first one is needed)
+- [x] ThemeProvider + Classic Scrapbook theme (light + dark), theme registry
+- [x] Sign up / sign in / confirm email / reset password (6-digit email codes), with the sign-up email allowlist hook
+- [x] Profile setup (name, photo, timezone auto-detected and editable)
+- [x] Create workspace / invite (code, shared through the system share sheet) / join / leave
+- [x] Tab navigation shell with empty states
+- [x] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation (35 tests)
 - **Exit:** a test account on the Android dev build and a test account in the iPhone Home Screen web app pair with each other; a third account can't join; a non-allowlisted email can't sign up; security headers verified on the deployed site.
 
 ### M2: Core shared features

@@ -95,8 +95,14 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Fixed along the way: tab labels clipped at the bottom edge; autocorrect on password fields; `connect-src` missing `blob:` (photo uploads would have failed on the web); Home not refreshing after a photo or name change.
 - Uploaded a photo tagged with GPS and camera make/model: the stored avatar is 512×512 with only size and colour-space tags left.
 
+**CI** (`.github/workflows/ci.yml`, actions pinned to commit SHAs, read-only token)
+- App: typecheck, lint, format check, unit tests, web build, check that security headers were generated and `index.html` has no inline scripts, `npm audit` (fails on high/critical).
+- Database: starts the local Supabase stack, `db lint`, the pgTAP suite and the integration check.
+- Secret scan: gitleaks over the full history (no leaks in the 15 commits so far).
+- Dependabot: weekly npm and Actions updates; Expo/React Native majors are excluded because SDK upgrades are done with `expo install --fix`.
+- `npm audit` today: 0 high/critical, 20 moderate in `glob`/`minimatch` reached only through Jest and Expo's build-time fingerprinting, not shipped in the app. The suggested fix would downgrade Expo to SDK 52, so we wait for upstream releases.
+
 **Not done yet / blockers**
-- CI workflow (next).
 - EAS config and an Android dev build: needs an Expo account.
 - Hosting: needs a Cloudflare account and a staging Supabase project. Nothing is deployed yet; everything above ran locally.
 - The Android app hasn't been run on a device or emulator yet, so the native session storage is untested on a phone.

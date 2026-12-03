@@ -35,7 +35,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     themeColor: '#F7F1E8',
     backgroundColor: '#F7F1E8',
   },
-  plugins: ['expo-router', 'expo-font', [
+  plugins: [
+    'expo-router',
+    'expo-font',
+    [
       'expo-splash-screen',
       {
         backgroundColor: '#F7F1E8',
@@ -43,7 +46,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         imageWidth: 160,
         dark: { backgroundColor: '#1D1916', image: './assets/images/splash-icon.png' },
       },
-    ]],
+    ],
+  ],
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
