@@ -31,6 +31,7 @@ The local stack only allows sign-up for the test addresses in `supabase/seed.sql
 | `npm run test:integration` | Resets the local database, then signs up, pairs and uploads against the local stack |
 | `npm run build:web` | Production web build in `dist/`, including the hosting security headers |
 | `npm run preview` | Serves that build at http://localhost:8080 with the same headers and deep links as hosting |
+| `bash scripts/setup-email.sh` | One-time: sends auth emails through Gmail (asks for the address and app password) |
 | `npm run deploy:web` | Builds against the hosted project (values from the git-ignored `.env.deploy`) and deploys to Cloudflare Pages |
 
 ### Installing on a phone

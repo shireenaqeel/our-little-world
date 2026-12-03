@@ -522,7 +522,24 @@
       "project_id": "iieliwmnsjcponqfphpw",
       "auth": {
         "site_url": "https://our-little-world-em1.pages.dev",
-        "additional_redirect_urls": ["https://our-little-world-em1.pages.dev/**"]
+        "additional_redirect_urls": ["https://our-little-world-em1.pages.dev/**"],
+        // Emails go out through Gmail. The address and app password come from
+        // the environment (scripts/setup-email.sh asks for them); never commit them.
+        "email": {
+          "smtp": {
+            "enabled": true,
+            "host": "smtp.gmail.com",
+            "port": 465,
+            "user": "env(SMTP_USER)",
+            "pass": "env(SMTP_PASS)",
+            "admin_email": "env(SMTP_USER)",
+            "sender_name": "Our Little World"
+          }
+        },
+        // Whole-project limit; each person can still only request a code once a minute.
+        "rate_limit": {
+          "email_sent": 30
+        }
       }
     }
   }
