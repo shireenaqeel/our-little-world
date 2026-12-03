@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { Form } from '@/components/form/Form';
 import { FormTextField } from '@/components/form/FormTextField';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
@@ -33,46 +34,46 @@ export default function SignUpScreen() {
     <Screen>
       <Text variant="title">Create your account</Text>
       <Text tone="muted">This space is private. Only invited emails can sign up.</Text>
-      <Card style={{ gap: 16 }}>
-        <FormTextField
-          control={control}
-          name="displayName"
-          label="Your name"
-          autoComplete="name"
-          textContentType="givenName"
-        />
-        <FormTextField
-          control={control}
-          name="email"
-          label="Email"
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-        />
-        <FormTextField
-          control={control}
-          name="password"
-          label="Password"
-          hint="At least 10 characters, with letters and numbers."
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          onSubmitEditing={() => onSubmit()}
-        />
-        {error ? (
-          <Text tone="danger" accessibilityLiveRegion="polite">
-            {error}
-          </Text>
-        ) : null}
-        <Button
-          label="Create account"
-          onPress={() => onSubmit()}
-          loading={formState.isSubmitting}
-        />
-      </Card>
+      <Form onSubmit={onSubmit}>
+        {(submit) => (
+          <Card style={{ gap: 16 }}>
+            <FormTextField
+              control={control}
+              name="displayName"
+              label="Your name"
+              autoComplete="name"
+              textContentType="givenName"
+            />
+            <FormTextField
+              control={control}
+              name="email"
+              label="Email"
+              autoCapitalize="none"
+              autoComplete="username"
+              keyboardType="email-address"
+              textContentType="username"
+            />
+            <FormTextField
+              control={control}
+              name="password"
+              label="Password"
+              hint="At least 10 characters, with letters and numbers."
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              onSubmitEditing={submit}
+            />
+            {error ? (
+              <Text tone="danger" accessibilityLiveRegion="polite">
+                {error}
+              </Text>
+            ) : null}
+            <Button label="Create account" onPress={submit} loading={formState.isSubmitting} />
+          </Card>
+        )}
+      </Form>
       <Button label="I already have an account" variant="ghost" onPress={() => router.back()} />
     </Screen>
   );

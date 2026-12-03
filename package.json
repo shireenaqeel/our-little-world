@@ -14,7 +14,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.{cjs,js}\" \"public/*.js\" app.config.ts jest.setup.ts eslint.config.js",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"scripts/**/*.{cjs,js}\" \"public/*.js\" app.config.ts jest.setup.ts eslint.config.js",
     "test:db": "supabase test db",
-    "test:integration": "bash scripts/integration/run.sh"
+    "test:integration": "bash scripts/integration/run.sh",
+    "preview": "node scripts/web/preview.cjs"
   },
   "dependencies": {
     "@expo-google-fonts/caveat": "^0.4.2",

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { Form } from '@/components/form/Form';
 import { FormTextField } from '@/components/form/FormTextField';
 import { InstallCard } from '@/components/install/InstallCard';
 import { Screen } from '@/components/layout/Screen';
@@ -46,37 +47,41 @@ export default function SignInScreen() {
         </Text>
       </View>
 
-      <Card taped style={{ gap: 16, paddingTop: 28 }}>
-        <FormTextField
-          control={control}
-          name="email"
-          label="Email"
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-        />
-        <FormTextField
-          control={control}
-          name="password"
-          label="Password"
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="current-password"
-          textContentType="password"
-          onSubmitEditing={() => onSubmit()}
-        />
-        {error ? (
-          <Text tone="danger" accessibilityLiveRegion="polite">
-            {error}
-          </Text>
-        ) : null}
-        <Button label="Sign in" onPress={() => onSubmit()} loading={formState.isSubmitting} />
-        <Link href="/forgot-password" asChild>
-          <Button label="Forgot password?" variant="ghost" />
-        </Link>
-      </Card>
+      <Form onSubmit={onSubmit}>
+        {(submit) => (
+          <Card taped style={{ gap: 16, paddingTop: 28 }}>
+            <FormTextField
+              control={control}
+              name="email"
+              label="Email"
+              autoCapitalize="none"
+              autoComplete="username"
+              keyboardType="email-address"
+              textContentType="username"
+            />
+            <FormTextField
+              control={control}
+              name="password"
+              label="Password"
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              textContentType="password"
+              onSubmitEditing={submit}
+            />
+            {error ? (
+              <Text tone="danger" accessibilityLiveRegion="polite">
+                {error}
+              </Text>
+            ) : null}
+            <Button label="Sign in" onPress={submit} loading={formState.isSubmitting} />
+            <Link href="/forgot-password" asChild>
+              <Button label="Forgot password?" variant="ghost" />
+            </Link>
+          </Card>
+        )}
+      </Form>
 
       <Link href="/sign-up" asChild>
         <Button label="Create an account" variant="secondary" />

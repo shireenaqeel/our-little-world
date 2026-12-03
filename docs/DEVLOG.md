@@ -126,3 +126,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Deploying is the only thing between this and installing it on our phones. It needs a Supabase project (free) and a Cloudflare account (free). Easiest: run `npx supabase login` and `npx wrangler login` once, and I can create and deploy the rest.
 - Pick the address (D8) before installing: a free `*.pages.dev` address is fine to start, but changing it later means reinstalling the icon.
 
+---
+
+## 2026-12-03: Sign-up page, saved passwords, staying signed in
+
+**Reported:** the page wasn't working and the sign-up page showed nothing.
+- Couldn't reproduce in the build: sign-up renders and works on both phone profiles. Likely causes: the throwaway test server I used earlier returned a 404 for `/sign-up` on reload, and was later stopped; and a phone opening the Mac's dev server can't reach the database at `127.0.0.1`. Phones need the deployed site.
+- Added `npm run preview`, which serves the production build like the hosting will (headers + any path opens the app).
+
+**Saved passwords and staying signed in**
+- New `Form` component: a real `<form>` on web (nothing on native). The submit button and the Enter key go through `requestSubmit()`, which is what Chrome and Safari watch for to offer "Save password". The submit is cancelled, so nothing is posted.
+- Email fields are marked `username`; the reset screen includes a hidden username so a new password is saved against the right account.
+- Staying signed in already worked: no session time limit, quiet token renewal. Now covered by a test.
+
+**Tested** (production build, Playwright): on iPhone/WebKit, a brand-new sign-up through the screens → emailed code → profile setup. On Android/Chromium: fields marked for the password manager, real form submit, sign-in with Enter, reopening goes straight to Home, an expired access token is renewed without signing out. No page errors or CSP violations. 12/12 passed. Saving to a real password manager can't be automated; to confirm on the phones once deployed.
+
+**Google sign-in:** possible (Supabase supports it with a Google OAuth client), but set aside for now at the owner's request. Email + password with saved passwords covers the same need.
+
