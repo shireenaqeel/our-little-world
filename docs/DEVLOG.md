@@ -18,3 +18,28 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next**
 - Phase 0 planning: architecture, repo structure, database schema + ERD, API integration plan, security/privacy model, feature dependency map, milestones, cost estimate, initial release scope.
+
+---
+
+## 2026-12-03: Phase 0 planning
+
+**Done**
+- `docs/ARCHITECTURE.md`: system diagram, stack choices, layering rules, repo structure (`src/` + `supabase/`), navigation map, data-flow examples, environments.
+- `docs/DATABASE_SCHEMA.md`: conventions, RLS helper functions and policy templates, enums, every table by domain with ERDs, storage buckets/policies, RPCs, migration order.
+- `docs/SECURITY.md`: asset/actor list, 21-item threat model with mitigations, key handling, session storage, privacy model, deletion/retention proposal, known limitations, required security tests.
+- `docs/API_INTEGRATIONS.md`: every external service with credentials, where they live, cost and approvals; link-preview adapter design; owner account checklist.
+- `docs/IMPLEMENTATION_PLAN.md`: v1.0 scope, dependency map, milestones M1–M7 with checklists and exit criteria, post-1.0 roadmap, costs, assumptions, blockers, open decisions.
+- `.env.example` now uses `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+**Decisions**
+- **Time-locked content is enforced by RLS, not by a job.** Locked content (letter bodies, gift payloads, capsule items) lives in separate tables whose policies compare `unlock_at` with `now()`. Cron only sends notifications, so a late job can't leak or withhold anything.
+- **Storage access inherits table RLS.** `can_read_object()` checks whether the caller can select the row that owns a file, so private and locked media follow the same rules as their rows.
+- **Supabase publishable/secret keys from day one.** Legacy anon/service_role keys are being deprecated by end of 2026.
+- **react-native-maps over Mapbox** for cost (no per-user billing, no key on iOS). It sits behind a `MapProvider` interface.
+- **Notifications and Theme Store pulled before the other experience features**, because both are part of the v1.0 definition of done.
+- **Fan-inspired themes get original, trademark-free names** in the app.
+- Checked current versions before planning: Expo SDK 57 stable (RN 0.86), SDK 58 in beta. Meta oEmbed became tokenless for public content in June 2026.
+
+**Next**
+- Review and sign-off on the plan and decisions D1–D7 (IMPLEMENTATION_PLAN.md §8).
+- Then M1: Foundation.

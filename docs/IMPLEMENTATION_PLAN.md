@@ -1,0 +1,221 @@
+# Implementation Plan
+
+Status: **Phase 0 complete, awaiting approval.** Nothing in Phase 1+ starts until the open decisions below are answered.
+
+Related: [ARCHITECTURE](ARCHITECTURE.md) · [DATABASE_SCHEMA](DATABASE_SCHEMA.md) · [SECURITY](SECURITY.md) · [API_INTEGRATIONS](API_INTEGRATIONS.md) · [DEVLOG](DEVLOG.md)
+
+## 1. Initial release scope (v1.0)
+
+v1.0 is the smallest release that meets the definition of done: two people can, on real Android and iOS devices:
+
+1. Create individual accounts (email + password, confirmed).
+2. Create / join one private workspace via a one-time invite.
+3. Upload and view shared photos (albums, captions, dates, tags, favourites, search, timeline, Memory of the Day, On This Day).
+4. Publish daily updates (mood, highlight, photo; private or shared) and react to the partner's.
+5. Create collaborative lists (default categories + custom), assign, prioritise, complete, archive.
+6. Schedule shared calendar events (month/week/agenda, invite + RSVP, reminders, timezone display).
+7. Create countdowns (pinned on Home).
+8. Write digital letters: standard, Open When, scheduled unlock, appreciation notes.
+9. Save inspiration URLs with previews and fallbacks; convert to an event or list item.
+10. Send and receive digital bouquets.
+11. Answer the daily question, with reveal-after-both-answer and history.
+12. Receive push notifications (with preferences and quiet hours) that deep-link into the app.
+13. Browse, preview, apply and favourite the initial themes in the Theme Store.
+14. See the workspace theme change on both phones.
+
+Also in v1.0: gratitude exchange, Jar of Little Things, the Home dashboard, light/dark mode, data export, account deletion.
+
+**Not in v1.0** (planned for later, §4): map, video and voice memories, audio letters, surprise boxes, scratch cards, postcards, gift boxes, time capsules, predictions, garden, museum, scrapbook pages, yearbook / annual recap, rituals, challenges, reading and fandom corners, soundtrack, decision wheel, date generators, custom theme builder, remaining themes, calendar sync, share-sheet extension, biometric lock, web companion.
+
+The tables for later features are designed now (DATABASE_SCHEMA.md) so they slot in without reworking v1.0.
+
+## 2. Feature dependency map
+
+```mermaid
+flowchart TD
+  F[Foundation<br/>Expo, TS, CI, Supabase client] --> DS[Design system + ThemeProvider + default theme]
+  F --> AUTH[Auth + profiles]
+  AUTH --> WS[Workspace + invitations]
+  WS --> RLS[RLS helpers + storage policies]
+  RLS --> UP[Upload pipeline<br/>compress, strip EXIF, signed URLs]
+
+  UP --> MEM[Memories]
+  RLS --> UPD[Daily updates]
+  UP --> UPD
+  RLS --> LIST[Lists]
+  RLS --> CAL[Calendar]
+  CAL --> CD[Countdowns]
+  RLS --> LET[Letters + time-lock pattern]
+  LET --> BOU[Bouquets]
+  LET --> GRAT[Gratitude exchange]
+  RLS --> Q[Daily questions]
+  RLS --> JAR[Jar of Little Things]
+  RLS --> INS[Inspiration board]
+  INS --> LP[link-preview function]
+  INS -.convert.-> CAL
+  INS -.convert.-> LIST
+
+  MEM & UPD & LIST & CAL & CD & LET & Q --> HOME[Home dashboard]
+  WS --> NOTIF[Push notifications + cron]
+  NOTIF --> LET & CAL & Q & UPD
+  DS --> TS[Theme Store v1]
+  WS --> TS
+
+  LET --> CAP[Time capsules / predictions / surprise boxes]
+  UP --> AUD[Voice memories, audio letters]
+  MEM --> SCR[Scrapbook, museum, yearbook, recap]
+  RLS --> MAP[Shared map]
+  LIST & MEM & CAP --> GARDEN[Growing garden]
+  TS --> THEMED[Themed date generator, custom theme]
+```
+
+## 3. Milestones to v1.0
+
+Each milestone ends with: app runs on a real device, tests pass, RLS tests pass, docs + DEVLOG updated, and a summary of done/remaining. A feature counts as done only when its backend, frontend, permissions and tests all work.
+
+| # | Milestone | Covers (requirement phase) | Size |
+| --- | --- | --- | --- |
+| M1 | Foundation | Phase 1 | L |
+| M2 | Core shared features | Phase 2 | XL |
+| M3 | Letters, bouquets, questions | Phase 3 (part) | L |
+| M4 | Inspiration board | Phase 4 (part) | M |
+| M5 | Notifications | Phase 7 (part, pulled forward) | M |
+| M6 | Theme Store v1 | Phase 6 (part, pulled forward) | L |
+| M7 | Hardening and release | Phase 8 | L |
+
+Sizes are relative effort (S < M < L < XL), not calendar promises.
+
+### M1: Foundation
+- [ ] Expo app (latest stable SDK), TypeScript strict, Expo Router with `src/app`, ESLint + Prettier
+- [ ] `app.config.ts` + `eas.json` (development / preview / production profiles), dev client build on both platforms
+- [ ] GitHub Actions: typecheck, lint, unit tests, gitleaks, `supabase db lint`, pgTAP
+- [ ] Supabase local setup, migrations 0001–0004, generated types
+- [ ] Encrypted session storage adapter
+- [ ] Design system: tokens, typography, spacing, Button, Card, Input, Modal/Sheet, EmptyState, ErrorState, Skeleton, Toast, Screen, TabBar
+- [ ] ThemeProvider + Classic Scrapbook theme (light + dark), theme registry
+- [ ] Sign up / sign in / confirm email / reset password
+- [ ] Profile setup (name, photo, timezone auto-detected and editable)
+- [ ] Create workspace / invite (code + share link) / join / leave
+- [ ] Tab navigation shell with empty states
+- [ ] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation
+- **Exit:** two test accounts pair on two physical devices; a third can't join.
+
+### M2: Core shared features
+- [ ] Upload pipeline (picker/camera → resize → strip EXIF → upload → signed URL cache)
+- [ ] Memories: library grid, detail, albums, captions, dates, tags, favourites, search, filters, timeline, pagination
+- [ ] Memory of the Day, On This Day, Random Memory
+- [ ] Milestones + Relationship Timeline
+- [ ] Daily updates: compose, private/shared, reactions, history
+- [ ] Lists: default lists on workspace creation, custom lists, items (owner, due date, priority, notes, photo), complete, archive, random pick
+- [ ] Calendar: month / week / agenda views, create/edit/delete, partner invite + RSVP, reminders, event kinds, timezone labels, post-event reflections
+- [ ] Countdowns + Home pinning
+- [ ] Home dashboard v1 (all of the above + quick actions)
+- [ ] Realtime sync → query invalidation
+- [ ] Offline read cache
+- **Exit:** every item above syncs between two devices; private items verified invisible to the partner.
+
+### M3: Letters, bouquets, questions
+- [ ] Letters: compose, Open When categories, scheduled unlock, appreciation notes, envelope styles, open animation, mark opened
+- [ ] Bouquets: original flower set, arrange, send, optional reveal time
+- [ ] Daily questions: seeded bank (all categories), today's question, answer, reveal-after-both, history, favourites, random question, add own questions
+- [ ] Gratitude exchange (reveal on both submitted / on date)
+- [ ] Jar of Little Things
+- [ ] pgTAP: locked content inaccessible early via API; answer reveal rule
+- **Exit:** a scheduled letter is unreadable by direct API call until its time, then readable.
+
+### M4: Inspiration board
+- [ ] Collections, save URL, title/description/notes/category/tags/status, reference photo
+- [ ] `link-preview` Edge Function with YouTube, Spotify, Meta oEmbed and SSRF-guarded Open Graph adapters + fallback card
+- [ ] Convert to calendar event / list item
+- **Exit:** previews work for each provider; private/broken links show the fallback.
+
+### M5: Notifications
+- [ ] Push permission flow, token registration, device management
+- [ ] `send-notifications` Edge Function + `pg_cron` schedule; idempotent logs; receipts
+- [ ] Triggers for: new shared update, new letter, letter unlocked, event reminder, countdown, daily question, list item assigned/completed, new memory
+- [ ] Preferences per module, quiet hours (timezone-aware), notification history screen
+- [ ] Deep links from notifications
+- **Exit:** each notification type delivered on both physical devices, respects quiet hours, opens the right screen.
+
+### M6: Theme Store v1
+- [ ] Theme Store catalogue + full-screen preview (sample dashboard rendered in the theme)
+- [ ] Apply to workspace (syncs to partner live), personal override, restore default, favourites
+- [ ] Initial theme set (see decision D1), each with light + dark, original assets, WCAG AA contrast checked by a unit test
+- [ ] Themes work offline (bundled)
+- [ ] Theme rendering snapshot tests; theme persistence tests
+- **Exit:** applying a theme on one phone changes the other within seconds; every theme passes contrast tests.
+
+### M7: Hardening and release
+- [ ] Security review against SECURITY.md (every threat → test or documented acceptance)
+- [ ] Data export + account deletion flows
+- [ ] Accessibility pass (labels, dynamic type, contrast, touch targets)
+- [ ] Performance pass (image sizes, list virtualisation, startup)
+- [ ] Maestro E2E flows on Android + iOS devices
+- [ ] Production Supabase project, migrations pushed, cron enabled, SMTP configured
+- [ ] EAS production builds → TestFlight (iOS) + APK or Play internal testing (Android)
+- [ ] `docs/RELEASE.md`: deployment + rollback process
+- **Exit:** v1.0 installed on both real phones from release builds.
+
+## 4. After v1.0
+
+| Release | Contents |
+| --- | --- |
+| v1.1 | Shared map, video memories, voice memories, audio letters, surprise boxes, scratch cards, postcards, gift boxes, decision wheel, date night generator |
+| v1.2 | Time capsules, future predictions, Little Museum, growing garden, rituals, shared challenges |
+| v1.3 | Reading Corner, Fandom Corner, Our Soundtrack, scrapbook pages, yearbook, annual recap, themed date generator, remaining themes, custom theme builder, user-uploaded theme art |
+| v1.4 | Share-sheet extension, Google/Apple calendar sync, biometric app lock, dashboard widget reordering, web companion |
+
+## 5. Costs
+
+| Item | Cost | Needed when |
+| --- | --- | --- |
+| Supabase (Free) | $0 | M1 onwards. Fine while storage < 1 GB and the app is used at least weekly |
+| Supabase Pro | $25/month (+ usage beyond quotas) | When photo storage approaches 1 GB, or before relying on daily backups |
+| Expo / EAS (Free) | $0 | Limited low-priority builds per month; enough with careful use. Starter is $19/mo if faster builds are wanted |
+| Apple Developer Program | $99/year | Before installing on a real iPhone (end of M1) |
+| Google Play Console | $25 one-time (optional) | Only if using Play internal testing instead of APK sideloading |
+| Domain (for auth email sender) | ~$10–15/year | Before M7 (staging can use test inboxes) |
+| SMTP provider | $0 (free tier) | Before M7 |
+| Maps, oEmbed, Expo push, FCM, APNs, GitHub private repo + Actions | $0 at this scale | n/a |
+
+**Realistic total:** ~$110/year to start (Apple + domain), rising to ~$410/year once Supabase Pro is needed. **Android-only minimum:** $0.
+
+Quotas worth watching: Supabase storage/egress (media), EAS free build count, GitHub Actions minutes for private repos.
+
+## 6. Assumptions
+
+- Exactly two users, English-only UI at launch, one workspace per user.
+- Both partners have recent phones supported by the chosen Expo SDK.
+- Builds happen in EAS cloud, so no local Xcode/Android Studio is strictly required (they help for debugging).
+- No payments, subscriptions, ads or analytics in v1.0.
+- Supabase region: closest to where the two users live (to confirm).
+- Fan-inspired themes use **original** art, palettes and typography and are **named without trademarks** in the app (e.g. "Spellbound Library" rather than the franchise name). The franchise names stay as internal design references only.
+
+## 7. Blockers (need the owner)
+
+| Blocker | Blocks | Action |
+| --- | --- | --- |
+| Supabase staging project | M1 backend on devices (local dev works without it) | Create project, put URL + publishable key in local `.env` |
+| Expo account | First dev build | Create account, run `eas login` locally |
+| Apple Developer enrollment | iOS device testing | Enroll ($99/yr); approval can take a day or two |
+| Firebase project (FCM) | Android push (M5) | Create project, upload service account to EAS |
+| Google Maps Android key | Map (v1.1) | Not needed for v1.0 |
+| Domain + SMTP | Production auth emails (M7) | Pick a provider and domain |
+
+## 8. Decisions needed before M1
+
+| # | Decision | Proposal |
+| --- | --- | --- |
+| D1 | Initial theme set for v1.0 | Classic Scrapbook (default), Dreamy Pastel, Minimal Editorial, Bookish, plus **one** fan-inspired theme of your choice (Courtside / Spellbound Library / Constellation Reader / Meadow & Sky). The others come in v1.3. |
+| D2 | Shared content when an account is deleted | Keep shared content for the partner, delete private content, with an "also delete what I shared" option (SECURITY.md §7). |
+| D3 | Who can delete shared items | Both partners, with confirmation + undo toast. |
+| D4 | Phones | Which platforms do you each use? (Decides whether Apple enrollment is needed now.) |
+| D5 | Video in v1.0 | Photos only in v1.0; short videos (≤ 60 s) in v1.1. |
+| D6 | App identity | Display name "Our Little World"; bundle/package ID such as `com.<yourname>.ourlittleworld` (permanent once published). |
+| D7 | Supabase region | Nearest to both of you. |
+
+## 9. Working agreement
+
+- One milestone at a time, on a `phase-N/<topic>` branch, merged into `main` after its exit criteria pass.
+- Schema changes only through migrations, with RLS and pgTAP tests in the same PR.
+- DEVLOG updated every session; the other docs updated alongside the code they describe.

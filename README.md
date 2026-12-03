@@ -6,7 +6,7 @@ It is deliberately **not** a messaging app. It's for shared experiences rather t
 
 ## Status
 
-Planning (Phase 0). See [`docs/DEVLOG.md`](docs/DEVLOG.md) for progress.
+Planning (Phase 0) is done and waiting for sign-off. Start with [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); progress is tracked in [`docs/DEVLOG.md`](docs/DEVLOG.md).
 
 ## Planned stack
 
@@ -25,8 +25,8 @@ Planning (Phase 0). See [`docs/DEVLOG.md`](docs/DEVLOG.md) for progress.
 | Doc | Purpose |
 | --- | --- |
 | `docs/DEVLOG.md` | Running log of work, decisions and next steps |
-| `docs/ARCHITECTURE.md` | System architecture *(Phase 0)* |
-| `docs/DATABASE_SCHEMA.md` | Schema and relationships *(Phase 0)* |
-| `docs/API_INTEGRATIONS.md` | External services, keys needed, quotas *(Phase 0)* |
-| `docs/SECURITY.md` | Threat model and privacy model *(Phase 0)* |
-| `docs/IMPLEMENTATION_PLAN.md` | Phases and milestones *(Phase 0)* |
+| `docs/ARCHITECTURE.md` | System architecture |
+| `docs/DATABASE_SCHEMA.md` | Schema and relationships |
+| `docs/API_INTEGRATIONS.md` | External services, keys needed, quotas |
+| `docs/SECURITY.md` | Threat model and privacy model |
+| `docs/IMPLEMENTATION_PLAN.md` | Phases and milestones |
