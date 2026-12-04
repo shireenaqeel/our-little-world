@@ -162,3 +162,5 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Blocked: sign-up emails.** On the free plan, custom email templates (the ones with the 6-digit code) are only allowed with a custom SMTP sender, and Supabase's own sender only delivers to members of the organisation, with a low hourly limit. Plan: send through Gmail SMTP with an app password that the owner enters in the Supabase dashboard; then push the templates. Until then, codes won't arrive as designed.
 - Prepared the fix: a `remotes.production` SMTP block (Gmail, credentials from environment variables only) and `scripts/setup-email.sh`, which asks for the address and app password with hidden input and runs the config push. Also raised the hosted email limit from 2 to 30 per hour (2 would block a second sign-up within the hour). Waiting on the owner to create the Gmail app password and run the script.
 
+
+- Sign-up: the "not on the invite list" message now shows the address that was refused, so a typo is easy to spot (the first real sign-up attempt was refused and the allowlist itself was correct).

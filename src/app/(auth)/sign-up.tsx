@@ -26,7 +26,13 @@ export default function SignUpScreen() {
       await signUp(values);
       router.replace({ pathname: '/verify', params: { email: values.email } });
     } catch (e) {
-      setError(friendlyError(e));
+      const message = friendlyError(e);
+      // Show the address that was refused, so a typo is easy to spot.
+      setError(
+        /invite-only/i.test(e instanceof Error ? e.message : '')
+          ? `“${values.email.trim()}” isn’t on the invite list. Check the spelling, or ask the owner to add it.`
+          : message,
+      );
     }
   });
 
