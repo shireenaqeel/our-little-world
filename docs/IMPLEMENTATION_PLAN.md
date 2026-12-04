@@ -101,10 +101,11 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [x] Design system: tokens, typography, spacing, Button, Card, Input, EmptyState, ErrorState, Skeleton, Toast, Screen, Avatar, ListRow, themed TabBar (Modal/Sheet moves to M2, where the first one is needed)
 - [x] ThemeProvider + Classic Scrapbook theme (light + dark), theme registry
 - [x] Sign up / sign in / confirm email / reset password (6-digit email codes), with the sign-up email allowlist hook
+- [x] Show/hide password button; recovery codes for getting back in without email (offered during onboarding, managed in Settings)
 - [x] Profile setup (name, photo, timezone auto-detected and editable)
 - [x] Create workspace / invite (code, shared through the system share sheet) / join / leave
 - [x] Tab navigation shell with empty states
-- [x] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation (35 tests)
+- [x] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation (35 tests); recovery codes (22 tests)
 - **Exit:** two test accounts, one in the web app installed on an Android phone and one installed on an iPhone, pair with each other; a third account can't join; a non-allowlisted email can't sign up; security headers verified on the deployed site.
 
 ### M2: Core shared features

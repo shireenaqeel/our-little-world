@@ -29,7 +29,7 @@ export default function ProfileSetupScreen() {
   });
 
   if (!profile) return null;
-  if (profile.onboarded_at) return <Redirect href="/start" />;
+  if (profile.onboarded_at) return <Redirect href="/recovery-code" />;
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
@@ -39,7 +39,7 @@ export default function ProfileSetupScreen() {
         timezone: values.timezone,
         onboarded_at: new Date().toISOString(),
       });
-      router.replace('/start');
+      router.replace('/recovery-code');
     } catch (e) {
       setError(friendlyError(e));
     }

@@ -57,6 +57,11 @@ export default function SettingsScreen() {
       </Text>
       <Card style={{ paddingVertical: 4 }}>
         <ListRow
+          icon="key-outline"
+          label="Recovery code"
+          onPress={() => router.push('/settings/recovery-code')}
+        />
+        <ListRow
           icon="log-out-outline"
           label="Sign out"
           onPress={() => signOut().catch((e) => toast(friendlyError(e), 'error'))}

@@ -38,6 +38,11 @@ export default function ForgotPasswordScreen() {
         />
         <Button label="Send code" onPress={() => onSubmit()} loading={formState.isSubmitting} />
       </Card>
+      <Button
+        label="Can’t open your email? Use your recovery code"
+        variant="secondary"
+        onPress={() => router.push('/recover')}
+      />
       <Button label="Back to sign in" variant="ghost" onPress={() => router.back()} />
     </Screen>
   );

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import { CoupleCard } from '@/components/workspace/CoupleCard';
+import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
 import { useMyProfile } from '@/features/profile/api';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -23,6 +24,7 @@ export default function HomeScreen() {
   const theme = useTheme();
   const { data: profile } = useMyProfile();
   const { data: workspace } = useMyWorkspace();
+  const recovery = useRecoveryCodeCreatedAt();
   const now = new Date();
 
   return (
@@ -38,6 +40,17 @@ export default function HomeScreen() {
       </View>
 
       {workspace ? <CoupleCard workspace={workspace} /> : null}
+
+      {recovery.isSuccess && !recovery.data ? (
+        <Card tone="alt">
+          <ListRow
+            icon="key-outline"
+            label="Save a recovery code"
+            detail="A backup way in if you lose your password and email"
+            onPress={() => router.push('/settings/recovery-code')}
+          />
+        </Card>
+      ) : null}
 
       <InstallCard />
 

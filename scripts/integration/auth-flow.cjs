@@ -1,5 +1,5 @@
 // End-to-end check of sign-up, email codes, pairing, shared theme, avatar
-// storage and password reset against a local Supabase stack (supabase start).
+// storage, password reset and recovery codes against a local Supabase stack (supabase start).
 // Usage: npm run test:integration (reads URLs and keys from `supabase status`).
 const { createClient } = require('@supabase/supabase-js');
 const { API_URL, PUBLISHABLE_KEY, MAILPIT_URL } = process.env;
@@ -149,6 +149,42 @@ async function latestCode(email, subjectPart) {
     password: 'newpassword77',
   });
   check(!!old.error && !neu.error, 'old password stops working, new one works');
+
+  // Recovery code: no email needed
+  const RC = mk();
+  await RC.auth.signInWithPassword({ email: 'partner.a@example.com', password: 'newpassword77' });
+  const wrongPw = await RC.rpc('create_recovery_code', { p_current_password: 'nope' });
+  check(wrongPw.data?.error === 'wrong_password', 'making a recovery code needs the password');
+  const made = await RC.rpc('create_recovery_code', { p_current_password: 'newpassword77' });
+  const rcode = made.data?.code;
+  check(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(rcode || ''), 'recovery code created');
+  const wrongCode = await mk().rpc('reset_password_with_recovery_code', {
+    p_email: 'partner.a@example.com',
+    p_code: 'AAAA-AAAA-AAAA',
+    p_new_password: 'recovered123',
+  });
+  check(wrongCode.data?.error === 'invalid', 'a wrong recovery code is refused');
+  const used = await mk().rpc('reset_password_with_recovery_code', {
+    p_email: 'partner.a@example.com',
+    p_code: rcode.toLowerCase(),
+    p_new_password: 'recovered123',
+  });
+  check(
+    !!used.data?.code && used.data.code !== rcode,
+    'recovery code resets the password and gives a new code',
+  );
+  const viaAuth = await mk().auth.signInWithPassword({
+    email: 'partner.a@example.com',
+    password: 'recovered123',
+  });
+  check(!viaAuth.error, 'Auth accepts the password set with the recovery code');
+  const previousPw = await mk().auth.signInWithPassword({
+    email: 'partner.a@example.com',
+    password: 'newpassword77',
+  });
+  check(!!previousPw.error, 'the previous password no longer works');
+  const stale = await RC.auth.refreshSession();
+  check(!!stale.error, 'sessions from before the reset are signed out');
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

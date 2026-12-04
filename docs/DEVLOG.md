@@ -166,3 +166,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Sign-up: the "not on the invite list" message now shows the address that was refused, so a typo is easy to spot (the first real sign-up attempt was refused and the allowlist itself was correct).
 - Gmail refused the first app password (535, bad credentials), so sign-ups were created but no code email went out and the app showed its generic error. The setup script now tests the Gmail login before saving anything, and the app says when an email couldn't be sent.
 - Password fields have a show/hide button (eye icon, labelled for screen readers). Verified on Pixel 7 and iPhone 15 emulation: toggles the field type, keeps the value and the autocomplete hints, so saving passwords still works.
+
+---
+
+## 2026-12-04: Show password, recovery codes
+
+**Done**
+- Show/hide button on every password field (see the entry above).
+- The "Forgot password?" flow already existed (6-digit code by email). Added a way in for when the email itself is out of reach.
+- **Decision: recovery codes, not security questions.** Asked the owner; the reasoning: in a couples app the partner usually knows the answers ("first pet", "where we met"), so security questions would let one partner reset the other's password. A random 12-character code (60 bits, no look-alike characters) can't be guessed even by someone close.
+- Migration `20261204000001_recovery_codes.sql`: `private.recovery_codes` (bcrypt hash only), `create_recovery_code(current_password)`, `recovery_code_created_at()`, `reset_password_with_recovery_code(email, code, new_password)`. Errors are returned as data rather than raised so the failed-attempt counter isn't rolled back. Five wrong tries lock for an hour. A successful reset signs out every device and issues a new code.
+- App: an optional onboarding step after the profile ("A backup way in"), Settings → Recovery code, a reminder on Home until one exists, and "Use your recovery code" links from the forgot/reset screens.
+- Caught by the UI test: refreshing the "has a code" status as soon as the code was created made the onboarding step move on before showing the code. The status now refreshes when the user taps "I've saved it".
+
+**Tested**
+- pgTAP: 22 new tests (57 total). Integration: 7 new steps (32 total), including that Supabase Auth accepts a password set by the database function and that old sessions are revoked.
+- Playwright, Pixel 7 + iPhone 15 against a local build: onboarding step, wrong password, code shown, continue to pairing, signed-out recovery with a wrong then a right code (lower case, spaces), new code shown, signed in with the new password. No errors.
+
+**Next:** an email notice when a recovery code is used (needs the transactional email work).
+

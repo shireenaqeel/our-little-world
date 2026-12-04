@@ -72,6 +72,11 @@ export default function ResetPasswordScreen() {
           </Card>
         )}
       </Form>
+      <Button
+        label="No email? Use your recovery code"
+        variant="ghost"
+        onPress={() => router.push({ pathname: '/recover', params: { email } })}
+      />
     </Screen>
   );
 }

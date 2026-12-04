@@ -373,8 +373,14 @@ export type Database = {
           token: string;
         }[];
       };
+      create_recovery_code: { Args: { p_current_password: string }; Returns: Json };
       create_workspace: { Args: { p_home_timezone: string; p_name: string }; Returns: string };
       leave_workspace: { Args: Record<PropertyKey, never>; Returns: undefined };
+      recovery_code_created_at: { Args: Record<PropertyKey, never>; Returns: string };
+      reset_password_with_recovery_code: {
+        Args: { p_code: string; p_email: string; p_new_password: string };
+        Returns: Json;
+      };
       revoke_invitation: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {

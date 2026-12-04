@@ -1,6 +1,10 @@
 // Turns backend errors into short, human messages. Never shows raw error text
 // that could leak internals.
 const known: [RegExp, string][] = [
+  [/recovery code: wrong_password/, 'That password isn’t right.'],
+  [/recovery code: locked/, 'Too many wrong tries. Please wait an hour and try again.'],
+  [/recovery code: invalid/, 'That email and recovery code don’t match.'],
+  [/recovery code: weak_password/, 'Use at least 10 characters with letters and numbers.'],
   [/invalid login credentials/i, 'That email and password don’t match.'],
   [/email not confirmed/i, 'Please confirm your email first.'],
   [

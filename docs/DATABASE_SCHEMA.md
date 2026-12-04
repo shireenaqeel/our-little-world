@@ -311,6 +311,7 @@ Index `(status, scheduled_for)`.
 ### 4.12 Internal (schema `private`, not exposed)
 
 - `private.allowed_signup_emails (email citext primary key, added_at)`: the only addresses allowed to create accounts. Checked by the Auth "before user created" hook (SECURITY.md T22).
+- `private.recovery_codes (user_id pk → auth.users, code_hash, created_at, failed_attempts, locked_until)`: one recovery code per user, bcrypt-hashed. Also counts failed attempts for the lockout (SECURITY.md T29).
 - `private.rate_limit_events (user_id, action, created_at)`: sliding-window limiter for invitations, link previews and exports.
 - `private.job_runs (job, started_at, finished_at, status, detail)`: scheduled job audit.
 
@@ -343,6 +344,9 @@ Media is served via `createSignedUrl` with a 1-hour expiry, cached in memory on 
 | `create_workspace(name, home_timezone)` | Creates couple, owner membership, default lists, garden, theme preference. |
 | `create_invitation()` | Revokes any live invite, returns a new one-time token (plaintext returned once). |
 | `accept_invitation(token)` | Called directly by the app; rate-limited, transactional join with 2-member enforcement. |
+| `create_recovery_code(current_password)` | Signed in. Checks the password, stores a new code's hash and returns the code once. Errors come back as `{error}` so failed attempts are counted. |
+| `recovery_code_created_at()` | Signed in. When the current code was made, or null. |
+| `reset_password_with_recovery_code(email, code, new_password)` | Signed out. Sets the new password, ends every session, returns a fresh code. Same `invalid` answer for unknown emails and wrong codes. |
 | `leave_workspace()` | Marks membership `left_at`; content retention per SECURITY.md §7. |
 | `mark_letter_opened(id)` / `open_gift(id)` / `open_box(id)` | Re-check locks, record opening. |
 | `todays_question()` | Returns (and lazily assigns) today's featured question. |

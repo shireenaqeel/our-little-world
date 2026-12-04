@@ -56,6 +56,7 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T25 | Service worker caches private data that outlives sign-out | The service worker caches only the static app shell and bundled theme assets. API responses and signed media URLs are never cached by it. The IndexedDB query cache is wiped on sign-out. |
 | T26 | Malicious or stale service worker | Served from our origin only, `no-cache`, versioned caches cleared on activate, network-first for pages so a new deploy is picked up on the next open, and a kill-switch: deploying a no-op worker replaces a broken one. |
 | T27 | Web Push subscription hijack or spoofed pushes | VAPID private key exists only in Edge Function secrets. Subscriptions are stored per user under RLS. Payloads are generic (T20) and carry only a route. |
+| T29 | Locked out with no access to email, or someone abusing the backup way in | **Recovery codes** instead of security questions: in a couples app the partner usually knows the answers to "first pet" questions, so those would let one partner take over the other's account. A recovery code is 12 random characters (60 bits), shown once, stored only as a bcrypt hash, and works once. Making one needs the current password, so a borrowed unlocked phone isn't enough. Using one sets a new password (same rules as Auth), signs out every device and issues a new code. Unknown emails, unconfirmed accounts and wrong codes get the same answer. Five wrong tries lock code use and the password check for an hour. Known gap: no email is sent when a code is used yet. |
 | T28 | Hosting account or deploy token compromise | Deploy token is scoped to the one Pages project, stored only in GitHub Actions secrets, and 2FA is on for the hosting, GitHub and Supabase accounts. |
 
 ## 4. Keys and secrets
@@ -184,6 +185,7 @@ pgTAP suites in `supabase/tests/` run locally and in CI with three users (A, B i
 6. Deleting A keeps B's shared content and A's shared content per §7.
 7. C cannot change A & B's workspace theme. B can.
 8. A theme asset row can't reference another couple's storage path.
+9. Recovery codes: unreadable by every client role, need the password to create, work once, sign out every device, lock after five wrong tries, and don't reveal which emails have accounts.
 9. A cannot read B's answer before answering.
 10. Every `public` table has RLS enabled (catalogue query).
 11. Sign-up with an email not on the allowlist is rejected.
