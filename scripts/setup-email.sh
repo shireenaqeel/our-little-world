@@ -24,6 +24,28 @@ fi
 
 export SMTP_USER SMTP_PASS
 echo
+echo "Checking the login with Gmail..."
+if ! python3 - <<'PY'
+import os, smtplib, ssl, sys
+try:
+    s = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=20)
+except Exception as e:
+    print(f"Couldn't reach Gmail: {type(e).__name__}", file=sys.stderr)
+    sys.exit(2)
+try:
+    s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
+except Exception:
+    sys.exit(1)  # Gmail either says 535 or just hangs up on a bad login
+s.quit()
+PY
+then
+  echo "Gmail didn't accept that address and app password." >&2
+  echo "Make sure the app password was created while signed in as $SMTP_USER," >&2
+  echo "at myaccount.google.com/apppasswords, then run this again." >&2
+  exit 1
+fi
+echo "Gmail accepted the login."
+echo
 echo "Saving the email settings to Supabase..."
 npx supabase config push --remote --yes > /tmp/olw-email-setup.log 2>&1 || {
   echo "Something went wrong. Details: /tmp/olw-email-setup.log" >&2

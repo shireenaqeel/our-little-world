@@ -3,6 +3,10 @@
 const known: [RegExp, string][] = [
   [/invalid login credentials/i, 'That email and password don’t match.'],
   [/email not confirmed/i, 'Please confirm your email first.'],
+  [
+    /error sending .*email|sending.*(confirmation|recovery)/i,
+    'We couldn’t send the email just now. Please try again in a few minutes.',
+  ],
   [/invite-only/i, 'This app is private. Ask the owner to add your email.'],
   [/user already registered/i, 'An account with this email already exists.'],
   [/token has expired|otp.*(expired|invalid)|invalid.*otp/i, 'That code is wrong or has expired.'],
