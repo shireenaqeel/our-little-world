@@ -165,3 +165,4 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 - Sign-up: the "not on the invite list" message now shows the address that was refused, so a typo is easy to spot (the first real sign-up attempt was refused and the allowlist itself was correct).
 - Gmail refused the first app password (535, bad credentials), so sign-ups were created but no code email went out and the app showed its generic error. The setup script now tests the Gmail login before saving anything, and the app says when an email couldn't be sent.
+- Password fields have a show/hide button (eye icon, labelled for screen readers). Verified on Pixel 7 and iPhone 15 emulation: toggles the field type, keeps the value and the autocomplete hints, so saving passwords still works.
