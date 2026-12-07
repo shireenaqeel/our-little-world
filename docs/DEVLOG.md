@@ -225,6 +225,14 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Decision: walking uses React Native's own `Animated` rather than adding Reanimated. It's two values per avatar, and the native driver handles it on phones.
 - Checked in a phone-sized browser, light and dark, against the local stack with a seeded couple: tapping the floor walks, tapping the date deck while an avatar stands in front of it opens the deck, the place buttons open cards, no console errors.
 
+**Mood weather (M1.5)**
+- Six moods drawn as small weather icons (`components/world/WeatherIcon.tsx`): sunny, a bit cloudy, rainy, stormy, rainbow, sleepy. A test checks the list matches the database enum.
+- Each avatar wears its mood in a bubble above its head. Under the room, a chip shows yours (tap to pick or clear) and one shows your partner's, with spoken labels for screen readers.
+- `currentMood()` drops a mood set on an earlier day, so last night's storm doesn't hang around.
+- The room's cards now open straight away when there's no walk to wait for (reduced motion), which also keeps the component tests free of timers.
+- Checked in the browser with both partners signed in: Sam sets Rainy, Alex sees "Sam: Rainy" and the cloud over Sam's head.
+
 **Next**
-- M1.5: mood weather.
+- M2: the Plans tab (lists, calendar, chores), which the fridge, calendar and chore board in the room will open directly.
+- Realtime for the room so a partner's walk and mood show up without a reload.
 

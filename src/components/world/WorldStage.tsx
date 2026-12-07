@@ -25,13 +25,22 @@ import {
   roomToPixel,
   type ObjectId,
 } from '@/features/world/geometry';
+import { MOODS, moodLabel, type Mood } from '@/features/world/mood';
 import { OBJECT_INFO, OBJECT_ORDER, TAG_LABELS } from '@/features/world/objects';
 import { ROOM_PALETTES } from '@/features/world/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { RoomDrawing } from './RoomDrawing';
+import { WeatherIcon } from './WeatherIcon';
 
-export type RoomPerson = { id: string; name: string; look: AvatarLook; isMe: boolean };
+export type RoomPerson = {
+  id: string;
+  name: string;
+  look: AvatarLook;
+  isMe: boolean;
+  /** Today's mood, already checked with currentMood(). */
+  mood: Mood | null;
+};
 type Spot = { u: number; v: number };
 
 const START: Record<'me' | 'partner', Spot> = {
@@ -145,6 +154,23 @@ function RoomAvatar({
       <View style={{ transform: [{ scaleX: facingLeft ? -1 : 1 }] }}>
         <AvatarFigure look={person.look} size={h} />
       </View>
+      {person.mood ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: -h * 0.36,
+            left: w / 2 - h * 0.17,
+            width: h * 0.34,
+            height: h * 0.34,
+            borderRadius: 999,
+            backgroundColor: 'rgba(255,255,255,0.92)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <WeatherIcon mood={person.mood} size={h * 0.28} />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -153,7 +179,15 @@ function RoomAvatar({
  * The shared room on Home. Tap the floor to walk; tap an object to see what it
  * holds. Objects always win over avatars, so an avatar never blocks a tap.
  */
-export function WorldStage({ people }: { people: RoomPerson[] }) {
+export function WorldStage({
+  people,
+  onSetMood,
+  savingMood = false,
+}: {
+  people: RoomPerson[];
+  onSetMood?: (mood: Mood | null) => Promise<unknown>;
+  savingMood?: boolean;
+}) {
   const { scheme, spacing, radii } = useTheme();
   const palette = ROOM_PALETTES[scheme];
   const reduced = useReducedMotion();
@@ -179,7 +213,8 @@ export function WorldStage({ people }: { people: RoomPerson[] }) {
     const stand = OBJECTS.find((o) => o.id === id)!.stand;
     const wait = walkMeTo(stand);
     if (openTimer.current) clearTimeout(openTimer.current);
-    openTimer.current = setTimeout(() => setOpen(id), wait);
+    if (wait === 0) setOpen(id);
+    else openTimer.current = setTimeout(() => setOpen(id), wait);
   };
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -214,6 +249,18 @@ export function WorldStage({ people }: { people: RoomPerson[] }) {
     (a, b) => P(spotOf(a).u, spotOf(a).v)[1] - P(spotOf(b).u, spotOf(b).v)[1],
   );
   const info = open ? OBJECT_INFO[open] : null;
+  const partner = people.find((p) => !p.isMe);
+  const [picking, setPicking] = useState(false);
+
+  const chooseMood = async (m: Mood | null) => {
+    if (!onSetMood) return;
+    try {
+      await onSetMood(m);
+      setPicking(false);
+    } catch {
+      // The caller shows the error; keep the picker open so they can retry.
+    }
+  };
 
   return (
     <View style={{ backgroundColor: palette.stage, borderRadius: radii.xl, overflow: 'hidden' }}>
@@ -240,6 +287,125 @@ export function WorldStage({ people }: { people: RoomPerson[] }) {
           </>
         ) : null}
       </Pressable>
+
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: spacing.sm,
+          paddingHorizontal: spacing.md,
+          paddingBottom: spacing.md,
+        }}
+      >
+        {me ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              me.mood
+                ? `Your weather today: ${moodLabel(me.mood)}. Change it`
+                : 'Set your weather for today'
+            }
+            accessibilityState={{ expanded: picking }}
+            disabled={!onSetMood}
+            onPress={() => setPicking((v) => !v)}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.xs,
+              minHeight: 44,
+              paddingHorizontal: spacing.md,
+              borderRadius: radii.pill,
+              backgroundColor: '#fffdf7',
+              opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            {me.mood ? <WeatherIcon mood={me.mood} size={26} /> : null}
+            <Text variant="small" strong style={{ color: '#1d1535' }}>
+              {me.mood ? `You: ${moodLabel(me.mood)}` : "How's your weather?"}
+            </Text>
+          </Pressable>
+        ) : null}
+        {partner ? (
+          <View
+            accessible
+            accessibilityLabel={
+              partner.mood
+                ? `${partner.name}'s weather today: ${moodLabel(partner.mood)}`
+                : `${partner.name} hasn't set their weather today`
+            }
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: spacing.xs,
+              minHeight: 44,
+              paddingHorizontal: spacing.md,
+              borderRadius: radii.pill,
+              backgroundColor: palette.chip,
+            }}
+          >
+            {partner.mood ? <WeatherIcon mood={partner.mood} size={26} /> : null}
+            <Text variant="small" strong style={{ color: palette.onStage }}>
+              {partner.mood
+                ? `${partner.name}: ${moodLabel(partner.mood)}`
+                : `${partner.name}: not set yet`}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      {picking && me ? (
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Your weather today"
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: spacing.sm,
+            marginHorizontal: spacing.md,
+            marginBottom: spacing.md,
+            padding: spacing.md,
+            borderRadius: radii.lg,
+            backgroundColor: '#fffdf7',
+          }}
+        >
+          {MOODS.map((m) => {
+            const selected = me.mood === m.id;
+            return (
+              <Pressable
+                key={m.id}
+                accessibilityRole="radio"
+                accessibilityLabel={m.label}
+                accessibilityState={{ checked: selected, disabled: savingMood }}
+                disabled={savingMood}
+                onPress={() => chooseMood(m.id)}
+                style={{
+                  width: 72,
+                  alignItems: 'center',
+                  gap: 2,
+                  paddingVertical: spacing.sm,
+                  borderRadius: radii.md,
+                  borderWidth: 2,
+                  borderColor: selected ? '#1d1535' : 'transparent',
+                  backgroundColor: selected ? '#ffe9a8' : 'transparent',
+                }}
+              >
+                <WeatherIcon mood={m.id} size={36} />
+                <Text variant="small" center style={{ color: '#1d1535' }}>
+                  {m.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+          {me.mood ? (
+            <Button
+              label="Clear"
+              variant="secondary"
+              disabled={savingMood}
+              onPress={() => chooseMood(null)}
+            />
+          ) : null}
+        </View>
+      ) : null}
 
       {info ? (
         <View

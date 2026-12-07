@@ -295,7 +295,7 @@ Until a feature exists, its object says which milestone brings it.
 
 **Avatars.** Each person designs a 2D avatar in the avatar studio. An avatar is a small JSON description (`profiles.avatar_look`): skin tone, face shape, hair style and colour, eyes, brows, mouth, facial hair, glasses, top and colour, accessory. The app draws it from layered vector parts, so there are no image files to host and it stays sharp at any size. The database checks every key and value against the allowed options (SECURITY.md), so a look can't carry markup or arbitrary data. Options are deliberately broad: a wide range of skin tones, hair textures (curls, coils, braids, buzz, long), facial hair and accessories, with nothing tied to a gender. Pronouns are optional free text.
 
-**Mood weather.** Each person can set today's mood as weather (sunny, a bit cloudy, rainy, stormy, rainbow, sleepy). It's shown above their avatar and to their partner. A mood set on an earlier day is shown as unset.
+**Mood weather.** Each person can set today's mood as weather (sunny, a bit cloudy, rainy, stormy, rainbow, sleepy). It's shown above their avatar and to their partner. A mood set on an earlier day is shown as unset (judged on the viewer's own calendar). The server stamps the time a mood was set, so a client can't backdate or extend one. Your partner's mood refreshes when Home reloads its data; live updates come with realtime later.
 
 **Interaction rules.**
 - Tapping the floor walks your avatar there. Tapping an object always opens that object, even when an avatar is standing in front of it: hit-testing checks objects first and avatars never capture taps.

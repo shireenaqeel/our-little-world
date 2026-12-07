@@ -11,7 +11,10 @@ import { WorldStage, type RoomPerson } from '@/components/world/WorldStage';
 import { useUserId } from '@/features/auth/auth-store';
 import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
 import { resolveLook } from '@/features/avatar/look';
-import { useMyProfile } from '@/features/profile/api';
+import { currentMood, type Mood } from '@/features/world/mood';
+import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
+import { useToast } from '@/components/feedback/Toast';
+import { friendlyError } from '@/lib/errors';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -34,7 +37,15 @@ export default function HomeScreen() {
     name: m.displayName,
     look: resolveLook(m.avatarLook, m.userId),
     isMe: m.userId === userId,
+    mood: currentMood(m.mood, m.moodSetAt),
   }));
+  const updateProfile = useUpdateProfile();
+  const toast = useToast((s) => s.show);
+  const setMood = (mood: Mood | null) =>
+    updateProfile.mutateAsync({ mood }).catch((e: unknown) => {
+      toast(friendlyError(e), 'error');
+      throw e;
+    });
   const hasOwnLook = !!profile?.avatar_look;
   const now = new Date();
 
@@ -50,7 +61,9 @@ export default function HomeScreen() {
         </Text>
       </View>
 
-      {workspace ? <WorldStage people={people} /> : null}
+      {workspace ? (
+        <WorldStage people={people} onSetMood={setMood} savingMood={updateProfile.isPending} />
+      ) : null}
 
       {profile && !hasOwnLook ? (
         <Card tone="alt">
