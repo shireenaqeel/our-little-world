@@ -232,6 +232,10 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - The room's cards now open straight away when there's no walk to wait for (reduced motion), which also keeps the component tests free of timers.
 - Checked in the browser with both partners signed in: Sam sets Rainy, Alex sees "Sam: Rainy" and the cloud over Sam's head.
 
+**Checks (M1.5)**
+- Type check, lint, format, 66 unit and component tests, 77 database tests, the 32-step integration flow and the web build all pass.
+- `npm audit`: 22 moderate, 0 high or critical. The two new ones since M1 are fresh advisories in `glob` and `minimatch`, which arrive through jest and the Expo CLI. They're build and test tooling, not part of the app, and the only offered fix is a breaking downgrade, so they stay until upstream updates.
+
 **Next**
 - M2: the Plans tab (lists, calendar, chores), which the fridge, calendar and chore board in the room will open directly.
 - Realtime for the room so a partner's walk and mood show up without a reload.
