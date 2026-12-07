@@ -273,4 +273,10 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Checked in the browser: one avatar with green hair, one with red, both saved and drawn in the room.
 
 **Found**
-- The live database is missing the avatar and mood migration (20261207000001), and now this one too. The native Android build reads those columns, so its Home won't load against the live project until `supabase db push` is run. Both migrations are additive (new columns, an enum, a function, a trigger).
+- The live database was missing the avatar and mood migration (20261207000001) as well as this one. The native Android build reads those columns, so its Home couldn't load against the live project.
+
+**Live database**
+- Pushed 20261207000001 and 20261208000001 to the hosted project with `supabase db push` (a dry run first listed exactly those two). Both only add things.
+- Ran the 79 security tests against it: all pass, and afterwards there were no test users and no pgTAP left on the project.
+- The CLI now reaches the hosted database through a temporary login role that can't see the `extensions` schema, so pgTAP's functions were "missing" and `reset role` fell back to that login role. `scripts/test-db-hosted.sh` (`npm run test:db:hosted`) runs temporary copies of the test files that switch to `postgres` inside each transaction. It refuses any file without a top-level BEGIN and ROLLBACK. The repo's test files are unchanged.
+- Started a new Android build (versionCode 3) with the new hair colours.
