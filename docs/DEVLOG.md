@@ -185,3 +185,19 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next:** an email notice when a recovery code is used (needs the transactional email work).
 
+---
+
+## 2026-12-07: Demo recording, new visual direction, our world
+
+**Done**
+- Recorded a two-phone walkthrough of M1 (iPhone and Android emulation side by side) against the local stack, for sharing what's built so far. Not stored in the repo.
+- Built a clickable prototype of a game-like Home: an isometric room where objects open features, two custom avatars that walk and show their mood as weather, and an avatar studio. Used it to agree the direction before building it into the app.
+
+**Decisions**
+- **D9: the app becomes a small game for two.** Home is the room, each of us has a custom 2D avatar. 2D vector art rather than 3D: it loads fast, runs on older Android phones, and adding outfits is cheap. The earlier "avoid decorative animation" guidance no longer applies; reduced motion is still respected.
+- **New milestone M1.5 (Our world)** before M2, so the M2 screens are built in the new style from the start rather than restyled later.
+- **Objects beat avatars on tap.** In the prototype an avatar standing in front of the date deck swallowed the tap. In the app, hit-testing checks objects first and avatars never take taps.
+
+**Next**
+- M1.5: avatar look, pronouns and mood on the profile; avatar drawing; avatar studio; the room on Home; mood weather.
+
