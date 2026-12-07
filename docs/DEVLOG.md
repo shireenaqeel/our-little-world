@@ -204,6 +204,11 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - **Decision: mood lives on the profile, not in its own table.** Only today's mood matters for now, and profile RLS (self + partner) already fits. A trigger stamps `mood_set_at`, and clients can't write it. A mood history can come later with daily updates.
 - 20 new pgTAP tests (77 total), all passing; `db lint` clean.
 
+**Avatar drawing (M1.5)**
+- Added `react-native-svg` (15.16, the version Expo pins for SDK 58). `npm audit`: still 0 high/critical; the same 20 moderate build-time findings as before.
+- `src/features/avatar/look.ts` holds the allowed parts, a zod schema, a seeded default look per person and a random look. `src/components/avatar/AvatarFigure.tsx` draws a look as layered shapes on a 120 × 170 canvas, full body or head only.
+- A unit test reads the migration and checks that the app's option lists match the database's exactly, so the two can't drift apart.
+
 **Next**
 - M1.5: avatar look, pronouns and mood on the profile; avatar drawing; avatar studio; the room on Home; mood weather.
 

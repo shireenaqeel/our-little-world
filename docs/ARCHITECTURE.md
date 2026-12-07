@@ -70,6 +70,7 @@ Versions are pinned to the latest mutually compatible stable releases. M1 starte
 | Forms / validation | react-hook-form + zod | The same zod schemas are reused by Edge Functions. |
 | Dates / timezones | date-fns + `@date-fns/tz` | All timestamps are stored as `timestamptz` (UTC); events also store an IANA timezone. |
 | Images | `expo-image`, `expo-image-picker`, `expo-image-manipulator` | Resize/compress and strip EXIF before upload. |
+| Illustration | `react-native-svg` | The room and avatars are drawn as vector shapes (§9). No image files to host, sharp at any size. |
 | Video / audio | `expo-video`, `expo-audio` | `expo-av` is deprecated and not used. |
 | Session storage | Browser storage (web); `expo-secure-store` adapter kept for native | See SECURITY.md §5. |
 | Local cache | IndexedDB | Query cache and preferences. |
