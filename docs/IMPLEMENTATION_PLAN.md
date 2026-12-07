@@ -110,7 +110,7 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - **Exit:** two test accounts, one in the web app installed on an Android phone and one installed on an iPhone, pair with each other; a third account can't join; a non-allowlisted email can't sign up; security headers verified on the deployed site.
 
 ### M1.5: Our world (avatars and the room)
-- [ ] Avatar look stored on the profile (validated server-side), pronouns (optional), daily mood as weather
+- [x] Avatar look stored on the profile (validated server-side), pronouns (optional), daily mood as weather (20 pgTAP tests)
 - [ ] Avatar drawing: layered vector parts (skin tones, face shapes, hair styles and colours, eyes, brows, mouths, facial hair, glasses, tops, accessories)
 - [ ] Avatar studio: edit your own look, random look, pronouns
 - [ ] Home becomes the room: isometric illustration, both avatars, tap the floor to walk, objects open their features (or say which milestone brings them), day and night versions

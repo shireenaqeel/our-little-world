@@ -198,6 +198,12 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - **New milestone M1.5 (Our world)** before M2, so the M2 screens are built in the new style from the start rather than restyled later.
 - **Objects beat avatars on tap.** In the prototype an avatar standing in front of the date deck swallowed the tap. In the app, hit-testing checks objects first and avatars never take taps.
 
+**Database (M1.5)**
+- Migration `20261207000001_avatars_and_mood.sql`: `avatar_look`, `pronouns`, `mood`, `mood_set_at` on `profiles`.
+- **Decision: the avatar is data, checked by the database.** It's a 12-key JSON object, and a check constraint compares every key and value with the allowed options. Nothing a client sends can end up as markup or arbitrary data, and the app can draw any stored look. Adding a new hairstyle means a small migration, which is an acceptable price.
+- **Decision: mood lives on the profile, not in its own table.** Only today's mood matters for now, and profile RLS (self + partner) already fits. A trigger stamps `mood_set_at`, and clients can't write it. A mood history can come later with daily updates.
+- 20 new pgTAP tests (77 total), all passing; `db lint` clean.
+
 **Next**
 - M1.5: avatar look, pronouns and mood on the profile; avatar drawing; avatar studio; the room on Home; mood weather.
 
