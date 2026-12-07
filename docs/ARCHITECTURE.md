@@ -303,6 +303,7 @@ Until a feature exists, its object says which milestone brings it.
 - Every object is also reachable from a row of ordinary buttons under the room, for screen readers and keyboards.
 - Walking and other motion is skipped when the phone asks for reduced motion.
 - The room has a day and a night palette that follow the app's light/dark mode.
+- Until a feature is built, its object opens a small card that says what will live there and, where one exists, links to the tab that holds it today.
 
-**Performance.** The room is one SVG with a few hundred simple shapes and no filters or blend modes, which keeps it smooth on older Android phones. Avatars animate with transforms only.
+**Performance.** The room is one SVG with a few hundred simple shapes and no filters or blend modes, which keeps it smooth on older Android phones. Avatars animate with transforms only, using React Native's built-in `Animated` (native driver on phones), so the room adds no animation library.
 

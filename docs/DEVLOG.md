@@ -215,6 +215,16 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Bug found in the browser check: the round backdrop painted over the avatar on the web (a positioned element paints above an unpositioned one). The avatar now sits in its own layer.
 - Checked in a phone-sized browser against the local stack: change hair, colour and extras, add pronouns, save, reload. The saved look and pronouns come back.
 
+**The room on Home (M1.5)**
+- `features/world/geometry.ts` holds the room's coordinates: the floor-to-screen mapping and its inverse, furniture boxes, wall placement, object tap areas and where your avatar stands for each one. The drawing and the hit-testing read the same numbers. `hitTest` checks objects (and their label tags) before the floor, and the jar wins over the fridge it sits on. Unit-tested, including round trips at different screen sizes.
+- `components/world/RoomDrawing.tsx` draws the room as one static SVG (walls, window, photo wall, calendar showing today's date, chore board, door, doormat letters, rug, plant, sofa, lamp, fridge, jar, coffee table with the date deck, label tags). It is memoised and ignores touches.
+- `components/world/WorldStage.tsx` puts both avatars on top and takes every tap on the room in one place: tap the floor and your avatar walks there; tap an object and your avatar walks over, then its card opens. Avatars never receive touches. Nearer avatars are drawn in front. Under reduced motion the avatar moves straight to the spot.
+- A row of place buttons under the room opens the same cards for screen readers and keyboards.
+- Day and night palettes follow the app's light/dark mode (moon and stars in the window, lamp glow at night).
+- Home shows the room above the couple card, plus a "Make your avatar" card until you've saved one. People who haven't designed an avatar get a stable default look based on their id.
+- Decision: walking uses React Native's own `Animated` rather than adding Reanimated. It's two values per avatar, and the native driver handles it on phones.
+- Checked in a phone-sized browser, light and dark, against the local stack with a seeded couple: tapping the floor walks, tapping the date deck while an avatar stands in front of it opens the deck, the place buttons open cards, no console errors.
+
 **Next**
-- M1.5: avatar look, pronouns and mood on the profile; avatar drawing; avatar studio; the room on Home; mood weather.
+- M1.5: mood weather.
 

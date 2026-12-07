@@ -1,0 +1,301 @@
+import { router } from 'expo-router';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+} from 'react-native';
+
+import { AVATAR_H, AVATAR_W, AvatarFigure } from '@/components/avatar/AvatarFigure';
+import { Button } from '@/components/ui/Button';
+import { Text } from '@/components/ui/Text';
+import type { AvatarLook } from '@/features/avatar/look';
+import {
+  OBJECTS,
+  P,
+  VIEW,
+  hitTest,
+  pixelToRoom,
+  roomToPixel,
+  type ObjectId,
+} from '@/features/world/geometry';
+import { OBJECT_INFO, OBJECT_ORDER, TAG_LABELS } from '@/features/world/objects';
+import { ROOM_PALETTES } from '@/features/world/palette';
+import { useTheme } from '@/theme/ThemeProvider';
+
+import { RoomDrawing } from './RoomDrawing';
+
+export type RoomPerson = { id: string; name: string; look: AvatarLook; isMe: boolean };
+type Spot = { u: number; v: number };
+
+const START: Record<'me' | 'partner', Spot> = {
+  me: { u: 0.22, v: 0.78 },
+  partner: { u: 0.7, v: 0.62 },
+};
+// Avatar height in room units (feet to the top of the hair).
+const FIGURE_H = 113;
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduced)
+      .catch(() => undefined);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
+    return () => sub.remove();
+  }, []);
+  return reduced;
+}
+
+/** Milliseconds to walk between two spots. */
+const walkTime = (a: Spot, b: Spot) => {
+  const [ax, ay] = P(a.u, a.v);
+  const [bx, by] = P(b.u, b.v);
+  return Math.min(1600, Math.max(250, (Math.hypot(bx - ax, by - ay) / 240) * 1000));
+};
+
+function RoomAvatar({
+  person,
+  spot,
+  size,
+  reduced,
+}: {
+  person: RoomPerson;
+  spot: Spot;
+  size: { w: number; h: number };
+  reduced: boolean;
+}) {
+  const scale = Math.min(size.w / VIEW.w, size.h / VIEW.h);
+  const h = FIGURE_H * scale;
+  const w = (h * AVATAR_W) / AVATAR_H;
+  const target = () => {
+    const [x, y] = P(spot.u, spot.v);
+    const px = roomToPixel(x, y, size.w, size.h);
+    return { x: px.x - w / 2, y: px.y - h };
+  };
+  const [pos] = useState(() => new Animated.ValueXY(target()));
+  const [bob] = useState(() => new Animated.Value(0));
+  const [y] = useState(() => Animated.add(pos.y, bob));
+  const [facingLeft, setFacingLeft] = useState(false);
+  const last = useRef(spot);
+  const lastSize = useRef(size);
+
+  useEffect(() => {
+    const to = target();
+    const resized = lastSize.current.w !== size.w || lastSize.current.h !== size.h;
+    lastSize.current = size;
+    if (resized || reduced) {
+      pos.setValue(to);
+      last.current = spot;
+      return;
+    }
+    const duration = walkTime(last.current, spot);
+    setFacingLeft(P(spot.u, spot.v)[0] < P(last.current.u, last.current.v)[0]);
+    last.current = spot;
+    const native = Platform.OS !== 'web';
+    const steps = Math.max(1, Math.round(duration / 280));
+    Animated.parallel([
+      Animated.timing(pos, {
+        toValue: to,
+        duration,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: native,
+      }),
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(bob, { toValue: -4 * scale * 2, duration: 140, useNativeDriver: native }),
+          Animated.timing(bob, { toValue: 0, duration: 140, useNativeDriver: native }),
+        ]),
+        { iterations: steps },
+      ),
+    ]).start();
+    // Size changes are handled above; only a new spot should start a walk.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spot.u, spot.v, size.w, size.h, reduced]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: w,
+        height: h,
+        transform: [{ translateX: pos.x }, { translateY: y }],
+      }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          bottom: -h * 0.04,
+          left: w * 0.15,
+          width: w * 0.7,
+          height: h * 0.12,
+          borderRadius: 999,
+          backgroundColor: 'rgba(0,0,0,0.18)',
+        }}
+      />
+      <View style={{ transform: [{ scaleX: facingLeft ? -1 : 1 }] }}>
+        <AvatarFigure look={person.look} size={h} />
+      </View>
+    </Animated.View>
+  );
+}
+
+/**
+ * The shared room on Home. Tap the floor to walk; tap an object to see what it
+ * holds. Objects always win over avatars, so an avatar never blocks a tap.
+ */
+export function WorldStage({ people }: { people: RoomPerson[] }) {
+  const { scheme, spacing, radii } = useTheme();
+  const palette = ROOM_PALETTES[scheme];
+  const reduced = useReducedMotion();
+  const box = useRef<ComponentRef<typeof Pressable>>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [spots, setSpots] = useState<Record<string, Spot>>({});
+  const [open, setOpen] = useState<ObjectId | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const me = people.find((p) => p.isMe);
+
+  useEffect(() => () => void (openTimer.current && clearTimeout(openTimer.current)), []);
+
+  const spotOf = (p: RoomPerson) => spots[p.id] ?? (p.isMe ? START.me : START.partner);
+
+  const walkMeTo = (to: Spot) => {
+    if (!me) return 0;
+    const from = spotOf(me);
+    setSpots((s) => ({ ...s, [me.id]: to }));
+    return reduced ? 0 : walkTime(from, to);
+  };
+
+  const openObject = (id: ObjectId) => {
+    const stand = OBJECTS.find((o) => o.id === id)!.stand;
+    const wait = walkMeTo(stand);
+    if (openTimer.current) clearTimeout(openTimer.current);
+    openTimer.current = setTimeout(() => setOpen(id), wait);
+  };
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setSize({ w: width, h: height });
+  };
+
+  const onPress = (e: GestureResponderEvent) => {
+    if (!size) return;
+    let x = e.nativeEvent.locationX;
+    let y = e.nativeEvent.locationY;
+    if (Platform.OS === 'web') {
+      // On the web the event target can be an inner shape; measure from the room's own box.
+      const el = box.current as unknown as HTMLElement | null;
+      const rect = el?.getBoundingClientRect();
+      const ev = e.nativeEvent as unknown as { clientX?: number; pageX: number; pageY: number };
+      if (rect) {
+        x = (ev.clientX ?? ev.pageX) - rect.left;
+        y =
+          ((e.nativeEvent as unknown as { clientY?: number }).clientY ?? e.nativeEvent.pageY) -
+          rect.top;
+      }
+    }
+    const [rx, ry] = pixelToRoom(x, y, size.w, size.h);
+    const hit = hitTest(rx, ry, TAG_LABELS);
+    if (hit.kind === 'object') openObject(hit.id);
+    else if (hit.kind === 'floor') walkMeTo({ u: hit.u, v: hit.v });
+  };
+
+  // Nearer people (further down the screen) are drawn last.
+  const ordered = [...people].sort(
+    (a, b) => P(spotOf(a).u, spotOf(a).v)[1] - P(spotOf(b).u, spotOf(b).v)[1],
+  );
+  const info = open ? OBJECT_INFO[open] : null;
+
+  return (
+    <View style={{ backgroundColor: palette.stage, borderRadius: radii.xl, overflow: 'hidden' }}>
+      <Pressable
+        ref={box}
+        onPress={onPress}
+        onLayout={onLayout}
+        accessible={false}
+        style={{ width: '100%', aspectRatio: VIEW.w / VIEW.h }}
+      >
+        {size ? (
+          <>
+            <RoomDrawing
+              width={size.w}
+              height={size.h}
+              palette={palette}
+              calendarNumber={new Date().getDate()}
+              leaves={5}
+              showTags
+            />
+            {ordered.map((p) => (
+              <RoomAvatar key={p.id} person={p} spot={spotOf(p)} size={size} reduced={reduced} />
+            ))}
+          </>
+        ) : null}
+      </Pressable>
+
+      {info ? (
+        <View
+          style={{
+            margin: spacing.md,
+            marginTop: 0,
+            padding: spacing.lg,
+            borderRadius: radii.lg,
+            backgroundColor: '#fffdf7',
+            gap: spacing.sm,
+          }}
+          accessibilityLiveRegion="polite"
+        >
+          <Text variant="heading" style={{ color: '#1d1535' }}>
+            {info.label}
+          </Text>
+          <Text style={{ color: '#4a3d40' }}>{info.description}</Text>
+          <Text variant="small" style={{ color: '#6b5f70' }}>
+            Coming soon.{info.tab ? ` For now, ${info.tab.name} has room for it.` : ''}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
+            {info.tab ? (
+              <Button label={`Open ${info.tab.name}`} onPress={() => router.push(info.tab!.href)} />
+            ) : null}
+            <Button label="Close" variant="secondary" onPress={() => setOpen(null)} />
+          </View>
+        </View>
+      ) : null}
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: spacing.sm, padding: spacing.md, paddingTop: 0 }}
+        accessibilityLabel="Places in your room"
+      >
+        {OBJECT_ORDER.map((id) => (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityLabel={`${OBJECT_INFO[id].label}: ${OBJECT_INFO[id].description}`}
+            onPress={() => openObject(id)}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              justifyContent: 'center',
+              paddingHorizontal: spacing.lg,
+              borderRadius: radii.pill,
+              backgroundColor: palette.chip,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <Text variant="small" strong style={{ color: palette.onStage }}>
+              {OBJECT_INFO[id].label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}

@@ -113,10 +113,10 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [x] Avatar look stored on the profile (validated server-side), pronouns (optional), daily mood as weather (20 pgTAP tests)
 - [x] Avatar drawing: layered vector parts (skin tones, face shapes, hair styles and colours, eyes, brows, mouths, facial hair, glasses, tops, accessories)
 - [x] Avatar studio: edit your own look, random look, pronouns (Us → Your avatar, Settings → Your avatar)
-- [ ] Home becomes the room: isometric illustration, both avatars, tap the floor to walk, objects open their features (or say which milestone brings them), day and night versions
+- [x] Home becomes the room: isometric illustration, both avatars, tap the floor to walk, objects open their features (or say which milestone brings them), day and night versions
 - [ ] Mood weather: set yours, see your partner's on their avatar
-- [ ] Objects take priority over avatars when tapped, so an avatar never blocks one
-- [ ] Accessible fallback: every object is also a plain button; reduced motion respected
+- [x] Objects take priority over avatars when tapped, so an avatar never blocks one
+- [x] Accessible fallback: every object is also a plain button; reduced motion respected
 - **Exit:** both avatars show in the room on both phones; a look or mood set on one phone shows on the other after refresh; a malformed look is rejected by the database.
 
 ### M2: Core shared features

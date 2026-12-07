@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useUserId } from '@/features/auth/auth-store';
 import { profileKeys, workspaceKeys } from '@/lib/query-keys';
 import { supabase } from '@/services/supabase/client';
+import type { Database } from '@/types/database';
 
 export { workspaceKeys };
 
@@ -16,6 +17,11 @@ export type Workspace = {
     role: 'owner' | 'member';
     displayName: string;
     avatarPath: string | null;
+    /** Raw stored look; use resolveLook() to draw it. */
+    avatarLook: unknown;
+    pronouns: string | null;
+    mood: Database['public']['Enums']['mood_weather_t'] | null;
+    moodSetAt: string | null;
   }[];
 };
 
@@ -50,7 +56,7 @@ export function useMyWorkspace() {
       const ids = members.map((m) => m.user_id);
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('id, display_name, avatar_path')
+        .select('id, display_name, avatar_path, avatar_look, pronouns, mood, mood_set_at')
         .in('id', ids);
       if (profilesError) throw profilesError;
 
@@ -66,6 +72,10 @@ export function useMyWorkspace() {
             role: m.role,
             displayName: p?.display_name || 'Partner',
             avatarPath: p?.avatar_path ?? null,
+            avatarLook: p?.avatar_look ?? null,
+            pronouns: p?.pronouns ?? null,
+            mood: p?.mood ?? null,
+            moodSetAt: p?.mood_set_at ?? null,
           };
         }),
       };
