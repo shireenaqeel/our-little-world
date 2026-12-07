@@ -111,8 +111,8 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 
 ### M1.5: Our world (avatars and the room)
 - [x] Avatar look stored on the profile (validated server-side), pronouns (optional), daily mood as weather (20 pgTAP tests)
-- [ ] Avatar drawing: layered vector parts (skin tones, face shapes, hair styles and colours, eyes, brows, mouths, facial hair, glasses, tops, accessories)
-- [ ] Avatar studio: edit your own look, random look, pronouns
+- [x] Avatar drawing: layered vector parts (skin tones, face shapes, hair styles and colours, eyes, brows, mouths, facial hair, glasses, tops, accessories)
+- [x] Avatar studio: edit your own look, random look, pronouns (Us → Your avatar, Settings → Your avatar)
 - [ ] Home becomes the room: isometric illustration, both avatars, tap the floor to walk, objects open their features (or say which milestone brings them), day and night versions
 - [ ] Mood weather: set yours, see your partner's on their avatar
 - [ ] Objects take priority over avatars when tapped, so an avatar never blocks one

@@ -16,6 +16,12 @@ export default function UsScreen() {
       {workspace ? <CoupleCard workspace={workspace} /> : null}
       <Card style={{ paddingVertical: 4 }}>
         <ListRow
+          icon="happy-outline"
+          label="Your avatar"
+          detail="Hair, outfit, pronouns"
+          onPress={() => router.push('/settings/avatar')}
+        />
+        <ListRow
           icon="person-circle-outline"
           label="Your profile"
           onPress={() => router.push('/settings/profile')}

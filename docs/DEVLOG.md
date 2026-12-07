@@ -209,6 +209,12 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - `src/features/avatar/look.ts` holds the allowed parts, a zod schema, a seeded default look per person and a random look. `src/components/avatar/AvatarFigure.tsx` draws a look as layered shapes on a 120 × 170 canvas, full body or head only.
 - A unit test reads the migration and checks that the app's option lists match the database's exactly, so the two can't drift apart.
 
+**Avatar studio (M1.5)**
+- `settings/avatar`: a large preview, a row of part tabs, and option tiles that show your own avatar with that option applied (head close-ups; full figure for tops). Colour parts are swatches. "Surprise me" rolls a random look. Pronouns are optional. Reached from Us and Settings.
+- You can only edit your own avatar. RLS already limits updates to your own row, and the partner sees it read-only.
+- Bug found in the browser check: the round backdrop painted over the avatar on the web (a positioned element paints above an unpositioned one). The avatar now sits in its own layer.
+- Checked in a phone-sized browser against the local stack: change hair, colour and extras, add pronouns, save, reload. The saved look and pronouns come back.
+
 **Next**
 - M1.5: avatar look, pronouns and mood on the profile; avatar drawing; avatar studio; the room on Home; mood weather.
 

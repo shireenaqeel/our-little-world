@@ -39,6 +39,11 @@ export default function SettingsScreen() {
           onPress={() => router.push('/settings/profile')}
         />
         <ListRow
+          icon="happy-outline"
+          label="Your avatar"
+          onPress={() => router.push('/settings/avatar')}
+        />
+        <ListRow
           icon="color-palette-outline"
           label="Appearance & themes"
           onPress={() => router.push('/settings/appearance')}
