@@ -368,6 +368,7 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 0003 | themes catalogue, workspace/personal theme preferences, theme_favourites | 1 |
 | 0004 | storage buckets + policies, `can_read_object` / `can_write_object` | 1–2 |
 | 20261207000001 | `avatar_look`, `pronouns`, `mood`, `mood_set_at` on profiles; `mood_weather_t`; look validation; mood timestamp trigger | M1.5 |
+| 20261208000001 | Bright green and bright red added to the allowed hair colours | M1.5 |
 | 0005 | memories, albums, media, tags, favourites, milestones | 2 |
 | 0006 | daily_updates, update_reactions | 2 |
 | 0007 | shared_lists, list_items | 2 |

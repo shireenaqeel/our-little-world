@@ -262,3 +262,15 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Next**
 - Install the `.apk` on both Android phones and sign in. Check photo picking, staying signed in after a restart, and the room.
 - When ready: an Apple Developer account, then a `production` iOS build through TestFlight.
+
+## 2026-12-08: More hair colours
+
+**Done**
+- Bright green (`#2fbf4a`) and bright red (`#e0262f`) added to the hair colours in the avatar studio, for everyone. Hair, like every other avatar option, isn't tied to gender.
+- New migration `20261208000001_bright_hair_colours.sql` replaces the look check with the longer list. It only adds values, so every saved look stays valid. The 20261207 migration was left untouched because it had already been pushed.
+- The look test now reads the option lists from the newest migration that defines the check, so app and database can't drift apart.
+- Two pgTAP cases: green and red hair save. 79 database tests pass, the linter is clean, and the avatar tests pass.
+- Checked in the browser: one avatar with green hair, one with red, both saved and drawn in the room.
+
+**Found**
+- The live database is missing the avatar and mood migration (20261207000001), and now this one too. The native Android build reads those columns, so its Home won't load against the live project until `supabase db push` is run. Both migrations are additive (new columns, an enum, a function, a trigger).

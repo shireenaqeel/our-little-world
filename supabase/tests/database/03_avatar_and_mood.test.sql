@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, email, aud, role) values
   ('a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1', 'a1@test.local', 'authenticated', 'authenticated'),
@@ -39,6 +39,16 @@ select lives_ok(
 select is(
   (select avatar_look ->> 'hair' from public.profiles where id = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1'),
   'curly', 'the saved look reads back'
+);
+select lives_ok(
+  $$ update public.profiles set avatar_look = (select v || '{"hairColor":"#2fbf4a"}' from looks where k = 'good')
+     where id = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1' $$,
+  'bright green hair is allowed'
+);
+select lives_ok(
+  $$ update public.profiles set avatar_look = (select v || '{"hairColor":"#e0262f"}' from looks where k = 'good')
+     where id = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1' $$,
+  'bright red hair is allowed'
 );
 select throws_ok(
   $$ update public.profiles set avatar_look = (select v || '{"hair":"<script>"}' from looks where k = 'good')
