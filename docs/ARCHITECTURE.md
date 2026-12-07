@@ -272,7 +272,15 @@ Both phones run the web build of the app, installed to the Home Screen. It isn't
 
 **The URL is permanent.** The installed icon, its storage and its push subscription are tied to the site's origin. Changing the URL later means reinstalling the icon and signing in again, so the hosting URL is chosen before first install (see IMPLEMENTATION_PLAN.md decision D8).
 
-A native Android or iOS build stays possible later from the same codebase if it's ever wanted.
+## 8b. Native apps
+
+The same codebase also ships as native Android and iOS apps (decision D10). There's no separate project: files ending in `.native.ts` / `.web.ts` cover the few platform differences (session storage, the install banner, service worker), and everything else is shared.
+
+- **Builds** run on Expo's build service from `eas.json` profiles: `personal` (installable Android `.apk`), `preview` and `simulator-local` (iOS simulator), `production` (store builds, later). `android/` and `ios/` are generated at build time and git-ignored.
+- **Config** comes from Expo environments (`production`, `preview`, `development`) holding only the public Supabase URL and publishable key. `app.config.ts` sets the app ids (`com.shireenaqeel.ourlittleworld`, with a suffix for non-production builds so they install side by side), the iPhone permission texts for photos and camera, and the Expo project id.
+- **Versions:** the build number is kept by Expo and goes up on each `personal` or `production` build.
+- **Why cloud builds:** this repo sits in a folder synced by iCloud Drive, which tags new files with attributes that Apple's code signing rejects, so local iOS builds fail there. Cloud builds avoid that and need no Android SDK locally.
+- **iPhone:** installing on a real iPhone needs an Apple Developer account (TestFlight). Until then the iPhone uses the web app.
 
 ## 9. Visual direction: our world
 

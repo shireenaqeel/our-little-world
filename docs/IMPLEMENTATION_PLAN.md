@@ -234,6 +234,7 @@ Quotas worth watching: Supabase storage/egress (media), GitHub Actions minutes f
 | D7 | Supabase region | **Decided:** Mumbai (`ap-south-1`), nearest to both of us. |
 | D8 | Web app URL | **Decided:** `https://our-little-world-em1.pages.dev` (free; `our-little-world.pages.dev` was taken). Permanent once installed. |
 | D9 | Visual direction | **Decided (2026-12-07):** the app should feel like a small game rather than a plain scrapbook. Home is an illustrated isometric room where objects open features, and each of us has a custom 2D avatar. Chosen over 3D for load time, battery and older Android phones. Replaces the earlier "avoid decorative animation" guidance. See ARCHITECTURE.md §9. |
+| D10 | Native apps | **Decided (2026-12-07):** ship native Android and iOS builds from the same codebase alongside the web app, built on Expo's build service. Android installs directly from an `.apk`; iPhone waits for an Apple Developer account and uses the web app meanwhile. See ARCHITECTURE.md §8b. |
 
 ## 9. Working agreement
 

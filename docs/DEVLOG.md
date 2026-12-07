@@ -240,3 +240,25 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - M2: the Plans tab (lists, calendar, chores), which the fridge, calendar and chore board in the room will open directly.
 - Realtime for the room so a partner's walk and mood show up without a reload.
 
+
+## 2026-12-07: Native Android and iOS apps
+
+**Done**
+- The app now also builds as native Android and iOS apps from the same code (decision D10). There's no second project: the few platform differences were already split into `.native.ts` / `.web.ts` files.
+- `app.config.ts`: iOS bundle id (`com.shireenaqeel.ourlittleworld`, with a suffix for non-production builds), iPhone permission texts for photos and camera, the encryption export flag, and the Expo owner and project id (identifiers, not secrets). `expo-secure-store` and `expo-image-picker` are registered as config plugins.
+- `eas.json` profiles: `personal` (installable Android `.apk`, live backend), `preview` (iOS simulator, live backend), `simulator-local` (iOS simulator against the local Supabase stack, for testing with seeded accounts) and `production` (store builds, later). The build number lives on Expo and goes up with each `personal`/`production` build.
+- The public Supabase URL and publishable key for native builds are Expo environment variables, read straight from the git-ignored `.env.deploy`, never committed. The `development` environment holds the local stack's standard development values.
+- Expo generated the Android signing key and keeps it for the project. It must never be deleted: every update has to be signed with it.
+- `expo-doctor`: 20/20 checks pass.
+
+**Checked**
+- iOS (simulator build against the local stack, iPhone 18 Pro, iOS 27), driven with Maestro: sign in (iOS offers to save the password), the room renders, tapping the floor walks, tapping the date deck with an avatar in front of it opens the deck card, and the mood picker sets "Rainy" while the partner's "Rainbow" shows. A second simulator build against the live backend opens to the sign-in screen. I didn't sign in there, to keep test accounts off the live project.
+- Android: the `.apk` built and downloads (112 MB). Its bundle points at the hosted project, not the local one, and holds no secret key (the only `sb_secret` match is the prefix a Supabase library checks for). **Not yet run on an Android phone or emulator.**
+
+**Decisions**
+- Builds run on Expo's build service rather than this machine. The repo sits in a folder synced by iCloud Drive, which tags new files with attributes Apple's code signing rejects, so the local iOS build failed at signing. Cloud builds avoid that and need no local Android SDK.
+- iPhone stays on the web app (or the simulator) until there's an Apple Developer account for TestFlight.
+
+**Next**
+- Install the `.apk` on both Android phones and sign in. Check photo picking, staying signed in after a restart, and the room.
+- When ready: an Apple Developer account, then a `production` iOS build through TestFlight.
