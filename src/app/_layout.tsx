@@ -106,6 +106,7 @@ function AppNavigator() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="memory" />
           <Stack.Screen name="plan" />
+          <Stack.Screen name="letters" />
           <Stack.Screen name="invite" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>

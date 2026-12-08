@@ -7,8 +7,10 @@ export type ObjectInfo = {
   description: string;
   /** Short name for the label tag drawn in the room. */
   tag: string;
-  /** Where the feature lives today, until the object opens it directly. */
+  /** Where the object leads. */
   tab: { href: Href; name: string } | null;
+  /** True once the feature is built; otherwise the sheet says it's coming. */
+  live?: boolean;
 };
 
 export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
@@ -17,6 +19,7 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
     tag: 'Fridge',
     description: 'Groceries, shared lists and little notes.',
     tab: { href: { pathname: '/plans', params: { view: 'lists' } }, name: 'Lists' },
+    live: true,
   },
   deck: {
     label: 'Date deck',
@@ -28,31 +31,36 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
     label: 'Letters',
     tag: 'Letters',
     description: 'Open-when letters and letters that unlock on a date.',
-    tab: null,
+    tab: { href: '/letters', name: 'Letters' },
+    live: true,
   },
   photos: {
     label: 'Photo wall',
     tag: 'Photo wall',
     description: 'Your shared memories, pinned up as polaroids.',
     tab: { href: '/memories', name: 'Memories' },
+    live: true,
   },
   calendar: {
     label: 'Calendar',
     tag: 'Calendar',
     description: 'Plans, date nights and countdowns.',
     tab: { href: { pathname: '/plans', params: { view: 'calendar' } }, name: 'Calendar' },
+    live: true,
   },
   chores: {
     label: 'Chore board',
     tag: 'Chores',
     description: 'Who does what at home, with a thank-you sticker instead of points.',
     tab: { href: { pathname: '/plans', params: { view: 'lists' } }, name: 'Lists' },
+    live: true,
   },
   jar: {
     label: 'Little jar',
     tag: 'Jar',
     description: 'Sweet notes to pull out when you need one.',
-    tab: null,
+    tab: { href: { pathname: '/letters', params: { view: 'jar' } }, name: 'the jar' },
+    live: true,
   },
   plant: {
     label: 'Our plant',

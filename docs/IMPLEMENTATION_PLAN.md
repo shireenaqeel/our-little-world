@@ -134,12 +134,12 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - **Exit:** every item above syncs between the two installed web apps; private items verified invisible to the partner.
 
 ### M3: Letters, bouquets, questions
-- [ ] Letters: compose, Open When categories, scheduled unlock, appreciation notes, envelope styles, open animation, mark opened
+- [x] Letters: compose, Open When categories, scheduled unlock, appreciation notes, envelope styles, open screen, mark opened
 - [ ] Bouquets: original flower set, arrange, send, optional reveal time
 - [ ] Daily questions: seeded bank (all categories), today's question, answer, reveal-after-both, history, favourites, random question, add own questions
-- [ ] Gratitude exchange (reveal on both submitted / on date)
-- [ ] Jar of Little Things
-- [ ] pgTAP: locked content inaccessible early via API; answer reveal rule
+- [x] Gratitude exchange (reveal on both submitted / on date)
+- [x] Jar of Little Things
+- [x] pgTAP: locked content inaccessible early via API (letters, gratitude, jar); answer reveal rule comes with daily questions
 - **Exit:** a scheduled letter is unreadable by direct API call until its time, then readable.
 
 ### M4: Inspiration board
