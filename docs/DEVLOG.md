@@ -280,3 +280,12 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Ran the 79 security tests against it: all pass, and afterwards there were no test users and no pgTAP left on the project.
 - The CLI now reaches the hosted database through a temporary login role that can't see the `extensions` schema, so pgTAP's functions were "missing" and `reset role` fell back to that login role. `scripts/test-db-hosted.sh` (`npm run test:db:hosted`) runs temporary copies of the test files that switch to `postgres` inside each transaction. It refuses any file without a top-level BEGIN and ROLLBACK. The repo's test files are unchanged.
 - Started a new Android build (versionCode 3) with the new hair colours.
+- The Android build finished. Checked the APK: the new colours are in it and it points at the hosted project.
+- Checked the hosted sign-up allowlist with a read-only, rolled-back query: both owners' addresses are on it, and no accounts exist yet.
+
+**Web**
+- Deployed the web app with `npm run deploy:web`. The live site had still been on the M1 build, with no room, avatars or mood. Checked the live bundles: they point at the hosted project and include the room, the mood weather and the new hair colours. The sign-in page loads with no console errors, and the CSP and frame headers are still served.
+
+**Next**
+- Custom SMTP (`scripts/setup-email.sh`). Without it, the sign-up codes probably won't reach the owners, because the built-in sender only delivers to members of the Supabase organisation.
+- Install the APK on both phones and test it there.
