@@ -43,6 +43,22 @@ Once deployed (Cloudflare Pages), open the app's address:
 
 The address is permanent: changing it later means reinstalling the icon and signing in again.
 
+### Native apps (Android and iOS)
+
+The same code also builds as real Android and iOS apps, using Expo's cloud build service (EAS). Nothing native is compiled on this machine, and the generated `android/` and `ios/` folders are never committed.
+
+| Command | What it makes |
+| --- | --- |
+| `npx eas-cli build -p android --profile personal` | Android `.apk` to install directly on our phones, against the live backend |
+| `npx eas-cli build -p ios --profile preview` | iOS simulator app against the live backend |
+| `npx eas-cli build -p ios --profile simulator-local` | iOS simulator app against the local Supabase stack, for testing with seeded accounts |
+| `npx eas-cli build:run -p ios --latest` | Downloads the latest iOS simulator build and opens it in the simulator |
+| `npx eas-cli build --profile production` | Store builds (Play Store bundle, App Store), for later |
+
+Installing the Android app: open the build's download link on the phone (or scan its QR code on the build page), download the `.apk`, and allow installing from that browser when Android asks. Later builds install over the top and keep you signed in.
+
+Real iPhones need an Apple Developer account before an iOS build can be installed (TestFlight). Until then iPhone uses the web app or the simulator build.
+
 ## Stack
 
 - **App:** React Native, Expo, TypeScript, Expo Router, TanStack Query, Zustand

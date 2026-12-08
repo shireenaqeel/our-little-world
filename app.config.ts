@@ -4,6 +4,10 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 // Never inline keys or secrets in this file.
 const APP_ENV = process.env.APP_ENV ?? 'development';
 const ANDROID_PACKAGE = process.env.ANDROID_PACKAGE ?? 'com.shireenaqeel.ourlittleworld';
+const IOS_BUNDLE_ID = process.env.IOS_BUNDLE_ID ?? 'com.shireenaqeel.ourlittleworld';
+// Expo project the native builds belong to. Identifiers only, not secrets.
+const EAS_OWNER = process.env.EAS_OWNER ?? 'shireenansari';
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? '29108c84-7d2d-45d2-880c-081b854af651';
 
 const nameSuffix = APP_ENV === 'production' ? '' : APP_ENV === 'preview' ? ' (Preview)' : ' (Dev)';
 const packageSuffix = APP_ENV === 'production' ? '' : `.${APP_ENV}`;
@@ -12,11 +16,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: `Our Little World${nameSuffix}`,
   slug: 'our-little-world',
+  owner: EAS_OWNER,
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'ourlittleworld',
   userInterfaceStyle: 'automatic',
+  ios: {
+    bundleIdentifier: `${IOS_BUNDLE_ID}${packageSuffix}`,
+    supportsTablet: false,
+    config: { usesNonExemptEncryption: false },
+  },
   android: {
     package: `${ANDROID_PACKAGE}${packageSuffix}`,
     predictiveBackGestureEnabled: false,
@@ -38,6 +48,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-font',
+    'expo-secure-store',
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Our Little World uses your photos so you can choose a profile picture.',
+        cameraPermission: 'Our Little World uses the camera so you can take a profile picture.',
+        microphonePermission: false,
+      },
+    ],
     [
       'expo-splash-screen',
       {
@@ -54,6 +73,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     appEnv: APP_ENV,
-    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });

@@ -70,6 +70,8 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | Web Push VAPID **private** key | Edge Function secret only | **Never** |
 | Cloudflare Pages deploy token | GitHub Actions secret only | **Never** |
 | SMTP credentials (custom email) | Supabase Auth settings (dashboard) | **Never** |
+| Native build config (Supabase URL + publishable key) | Expo project environment variables (`production`, `preview`); the key is marked sensitive so build logs hide it | Yes (same public values as the web app) |
+| Android signing key (upload keystore) | Generated and held by Expo's credential store for the project. Every update must be signed with it, so it is never deleted; `eas credentials` can download a backup. | **Never** |
 
 Rules:
 - `.env*` files are git-ignored (except `.env.example`, which holds placeholders only).
@@ -90,7 +92,7 @@ Rules:
 ## 5. Sessions on device
 
 - **Both phones (web app):** the session is kept in origin-scoped browser storage. Browsers have no equivalent of a hardware keystore, and encrypting the session with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main trade-off of shipping a web app instead of native apps, and it's acceptable for two users on their own phones.
-- **Native (kept for later, not shipped):** a custom storage adapter is already written. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
+- **Native apps (Android `.apk`, iOS simulator builds):** a custom storage adapter is used. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore / iOS Keychain), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
 - `autoRefreshToken` is on while the app is in the foreground and paused in the background.
 - **Staying signed in:** sessions have no time limit or inactivity timeout, so you stay signed in until you sign out. Access tokens last an hour and are renewed quietly from the rotating refresh token, including when the app is reopened after a long gap (tested by expiring the token and reopening).
 - **Saved passwords:** the sign-in, sign-up and reset forms are real `<form>` elements with `username` / `current-password` / `new-password` autocomplete, so Chrome and Safari offer to save and fill the password. The form's submit event is always cancelled, so nothing is posted (and `form-action 'none'` stays in the CSP).
