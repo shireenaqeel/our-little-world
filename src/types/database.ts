@@ -144,6 +144,347 @@ export type Database = {
           },
         ];
       };
+      memories: {
+        Row: {
+          album_id: string | null;
+          caption: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          happened_on: string;
+          id: string;
+          kind: Database['public']['Enums']['memory_kind_t'];
+          location_name: string | null;
+          search: unknown;
+          title: string;
+          updated_at: string;
+          visibility: Database['public']['Enums']['visibility_t'];
+        };
+        ComputedFields: never;
+        Insert: {
+          album_id?: string | null;
+          caption?: string;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          happened_on?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['memory_kind_t'];
+          location_name?: string | null;
+          search?: never;
+          title?: string;
+          updated_at?: string;
+          visibility?: Database['public']['Enums']['visibility_t'];
+        };
+        Update: {
+          album_id?: string | null;
+          caption?: string;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          happened_on?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['memory_kind_t'];
+          location_name?: string | null;
+          search?: never;
+          title?: string;
+          updated_at?: string;
+          visibility?: Database['public']['Enums']['visibility_t'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'memories_album_id_couple_id_fkey';
+            columns: ['album_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'memory_albums';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'memories_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'memories_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      memory_albums: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'memory_albums_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'memory_albums_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      memory_favourites: {
+        Row: {
+          created_at: string;
+          memory_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          memory_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          memory_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'memory_favourites_memory_id_fkey';
+            columns: ['memory_id'];
+            isOneToOne: false;
+            referencedRelation: 'memories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'memory_favourites_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      memory_media: {
+        Row: {
+          byte_size: number | null;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          duration_ms: number | null;
+          height: number | null;
+          id: string;
+          kind: Database['public']['Enums']['media_kind_t'];
+          memory_id: string;
+          sort_order: number;
+          storage_path: string;
+          thumb_path: string | null;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          byte_size?: number | null;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_ms?: number | null;
+          height?: number | null;
+          id?: string;
+          kind: Database['public']['Enums']['media_kind_t'];
+          memory_id: string;
+          sort_order?: number;
+          storage_path: string;
+          thumb_path?: string | null;
+          width?: number | null;
+        };
+        Update: {
+          byte_size?: number | null;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_ms?: number | null;
+          height?: number | null;
+          id?: string;
+          kind?: Database['public']['Enums']['media_kind_t'];
+          memory_id?: string;
+          sort_order?: number;
+          storage_path?: string;
+          thumb_path?: string | null;
+          width?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'memory_media_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'memory_media_memory_id_couple_id_fkey';
+            columns: ['memory_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'memories';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
+      memory_tag_links: {
+        Row: {
+          couple_id: string;
+          memory_id: string;
+          tag_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          memory_id: string;
+          tag_id: string;
+        };
+        Update: {
+          couple_id?: string;
+          memory_id?: string;
+          tag_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'memory_tag_links_memory_id_couple_id_fkey';
+            columns: ['memory_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'memories';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'memory_tag_links_tag_id_couple_id_fkey';
+            columns: ['tag_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'memory_tags';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
+      memory_tags: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'memory_tags_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      milestones: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          kind: Database['public']['Enums']['milestone_kind_t'];
+          memory_id: string | null;
+          occurred_on: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['milestone_kind_t'];
+          memory_id?: string | null;
+          occurred_on: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['milestone_kind_t'];
+          memory_id?: string | null;
+          occurred_on?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'milestones_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'milestones_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'milestones_memory_id_couple_id_fkey';
+            columns: ['memory_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'memories';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
       personal_theme_preferences: {
         Row: {
           haptics_enabled: boolean;
@@ -388,6 +729,79 @@ export type Database = {
       create_recovery_code: { Args: { p_current_password: string }; Returns: Json };
       create_workspace: { Args: { p_home_timezone: string; p_name: string }; Returns: string };
       leave_workspace: { Args: Record<PropertyKey, never>; Returns: undefined };
+      memory_of_the_day: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          album_id: string | null;
+          caption: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          happened_on: string;
+          id: string;
+          kind: Database['public']['Enums']['memory_kind_t'];
+          location_name: string | null;
+          search: unknown;
+          title: string;
+          updated_at: string;
+          visibility: Database['public']['Enums']['visibility_t'];
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'memories';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      memory_years: { Args: Record<PropertyKey, never>; Returns: number[] };
+      on_this_day: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          album_id: string | null;
+          caption: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          happened_on: string;
+          id: string;
+          kind: Database['public']['Enums']['memory_kind_t'];
+          location_name: string | null;
+          search: unknown;
+          title: string;
+          updated_at: string;
+          visibility: Database['public']['Enums']['visibility_t'];
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'memories';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      random_memory: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          album_id: string | null;
+          caption: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          happened_on: string;
+          id: string;
+          kind: Database['public']['Enums']['memory_kind_t'];
+          location_name: string | null;
+          search: unknown;
+          title: string;
+          updated_at: string;
+          visibility: Database['public']['Enums']['visibility_t'];
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'memories';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       recovery_code_created_at: { Args: Record<PropertyKey, never>; Returns: string };
       reset_password_with_recovery_code: {
         Args: { p_code: string; p_email: string; p_new_password: string };
@@ -396,7 +810,10 @@ export type Database = {
       revoke_invitation: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
+      media_kind_t: 'image' | 'video';
       member_role_t: 'owner' | 'member';
+      memory_kind_t: 'moment' | 'keepsake';
+      milestone_kind_t: 'first' | 'anniversary' | 'achievement' | 'other';
       mood_weather_t: 'sun' | 'part' | 'rain' | 'storm' | 'rainbow' | 'sleepy';
       theme_mode_t: 'light' | 'dark' | 'system';
       visibility_t: 'private' | 'shared';
@@ -511,7 +928,10 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      media_kind_t: ['image', 'video'],
       member_role_t: ['owner', 'member'],
+      memory_kind_t: ['moment', 'keepsake'],
+      milestone_kind_t: ['first', 'anniversary', 'achievement', 'other'],
       mood_weather_t: ['sun', 'part', 'rain', 'storm', 'rainbow', 'sleepy'],
       theme_mode_t: ['light', 'dark', 'system'],
       visibility_t: ['private', 'shared'],

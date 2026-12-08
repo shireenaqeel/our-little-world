@@ -219,11 +219,11 @@ Deep links use the scheme `ourlittleworld://` (e.g. `ourlittleworld://letters/<i
 ## 6. Data flow examples
 
 **Upload a memory photo**
-1. User picks a photo. It's resized to at most 2048px, re-encoded (JPEG/WebP), and EXIF (including GPS) is stripped.
+1. User picks photos or videos (`MediaPicker`). Photos are resized to at most 2048px plus a 480px thumbnail and re-encoded as JPEG, which drops EXIF (including GPS); HEIC becomes JPEG. Videos are checked (MP4/MOV, up to a minute and 50 MB) and uploaded as they are.
 2. The app inserts a `memories` row (RLS checks couple membership) and receives the `id`.
-3. The app uploads to the private `memories` bucket at `<couple_id>/<memory_id>/<uuid>.jpg`. The storage policy checks membership via the path.
-4. The app inserts a `memory_media` row with the storage path.
-5. Realtime notifies the partner's app, which invalidates its memories query and fetches a short-lived signed URL.
+3. The app uploads to the private `media` bucket at `<couple_id>/memories/<memory_id>/<uuid>.jpg`. The storage policy (`private.can_write_object`) only allows it if the caller wrote that memory.
+4. The app inserts `memory_media` rows with both paths. If anything fails, the uploaded files and the memory are removed again.
+5. Lists sign every thumbnail on a page in one `createSignedUrls` request (1-hour URLs). The partner sees the memory on their next refresh; live updates come with realtime sync.
 
 **Open a scheduled letter**
 1. The recipient's app lists `letters` (metadata: title, sender, `unlock_at`).

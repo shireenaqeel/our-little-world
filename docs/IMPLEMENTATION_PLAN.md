@@ -120,10 +120,10 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - **Exit:** both avatars show in the room on both phones; a look or mood set on one phone shows on the other after refresh; a malformed look is rejected by the database.
 
 ### M2: Core shared features
-- [ ] Upload pipeline (picker/camera → resize → strip EXIF → upload → signed URL cache), tested with photos from both phones (iPhone HEIC → JPEG)
-- [ ] Memories: library grid, detail, albums, captions, dates, tags, favourites, search, filters, timeline, pagination
-- [ ] Memory of the Day, On This Day, Random Memory
-- [ ] Milestones + Relationship Timeline
+- [x] Upload pipeline (picker/camera → resize to 2048px + 480px thumbnail → re-encode as JPEG, which drops EXIF → upload → signed URLs, signed in batches). Videos: MP4/MOV, up to a minute and 50 MB. Still to check with real photos from both phones (iPhone HEIC → JPEG)
+- [x] Memories: library grid, detail, albums, captions, dates, tags, favourites, search, filters (favourites, keepsakes, year, tag), by-month view, pagination, private memories
+- [x] Memory of the Day, On This Day, Random Memory
+- [x] Milestones + Relationship Timeline
 - [ ] Daily updates: compose, private/shared, reactions, history
 - [ ] Lists: default lists on workspace creation, custom lists, items (owner, due date, priority, notes, photo), complete, archive, random pick
 - [ ] Calendar: month / week / agenda views, create/edit/delete, partner invite + RSVP, reminders, event kinds, timezone labels, post-event reflections

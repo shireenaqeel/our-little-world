@@ -52,8 +52,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-image-picker',
       {
-        photosPermission: 'Our Little World uses your photos so you can choose a profile picture.',
-        cameraPermission: 'Our Little World uses the camera so you can take a profile picture.',
+        photosPermission:
+          'Our Little World uses your photos so you can add them to your memories and profile.',
+        cameraPermission:
+          'Our Little World uses the camera so you can take photos for your memories and profile.',
         microphonePermission: false,
       },
     ],
