@@ -10,10 +10,15 @@ import {
   shade,
 } from '../look';
 
-const migration = fs.readFileSync(
-  path.join(__dirname, '../../../../supabase/migrations/20261207000001_avatars_and_mood.sql'),
-  'utf8',
-);
+// The newest migration that (re)defines the check is the one in force.
+const migrationsDir = path.join(__dirname, '../../../../supabase/migrations');
+const migration = fs
+  .readdirSync(migrationsDir)
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .map((f) => fs.readFileSync(path.join(migrationsDir, f), 'utf8'))
+  .filter((sql) => /function private\.is_valid_avatar_look\(look jsonb\)/.test(sql))
+  .at(-1)!;
 
 /** Reads the allowed values for one key out of private.is_valid_avatar_look(). */
 function sqlOptions(key: string): string[] {

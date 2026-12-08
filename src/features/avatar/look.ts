@@ -16,6 +16,8 @@ export const AVATAR_OPTIONS = {
     '#ff6fa8',
     '#4f7bff',
     '#8a5cf6',
+    '#2fbf4a',
+    '#e0262f',
   ],
   eyes: ['round', 'happy', 'lashes', 'sleepy'],
   brows: ['soft', 'straight', 'bold', 'raised'],

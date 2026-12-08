@@ -262,3 +262,30 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Next**
 - Install the `.apk` on both Android phones and sign in. Check photo picking, staying signed in after a restart, and the room.
 - When ready: an Apple Developer account, then a `production` iOS build through TestFlight.
+
+## 2026-12-08: More hair colours
+
+**Done**
+- Bright green (`#2fbf4a`) and bright red (`#e0262f`) added to the hair colours in the avatar studio, for everyone. Hair, like every other avatar option, isn't tied to gender.
+- New migration `20261208000001_bright_hair_colours.sql` replaces the look check with the longer list. It only adds values, so every saved look stays valid. The 20261207 migration was left untouched because it had already been pushed.
+- The look test now reads the option lists from the newest migration that defines the check, so app and database can't drift apart.
+- Two pgTAP cases: green and red hair save. 79 database tests pass, the linter is clean, and the avatar tests pass.
+- Checked in the browser: one avatar with green hair, one with red, both saved and drawn in the room.
+
+**Found**
+- The live database was missing the avatar and mood migration (20261207000001) as well as this one. The native Android build reads those columns, so its Home couldn't load against the live project.
+
+**Live database**
+- Pushed 20261207000001 and 20261208000001 to the hosted project with `supabase db push` (a dry run first listed exactly those two). Both only add things.
+- Ran the 79 security tests against it: all pass, and afterwards there were no test users and no pgTAP left on the project.
+- The CLI now reaches the hosted database through a temporary login role that can't see the `extensions` schema, so pgTAP's functions were "missing" and `reset role` fell back to that login role. `scripts/test-db-hosted.sh` (`npm run test:db:hosted`) runs temporary copies of the test files that switch to `postgres` inside each transaction. It refuses any file without a top-level BEGIN and ROLLBACK. The repo's test files are unchanged.
+- Started a new Android build (versionCode 3) with the new hair colours.
+- The Android build finished. Checked the APK: the new colours are in it and it points at the hosted project.
+- Checked the hosted sign-up allowlist with a read-only, rolled-back query: both owners' addresses are on it, and no accounts exist yet.
+
+**Web**
+- Deployed the web app with `npm run deploy:web`. The live site had still been on the M1 build, with no room, avatars or mood. Checked the live bundles: they point at the hosted project and include the room, the mood weather and the new hair colours. The sign-in page loads with no console errors, and the CSP and frame headers are still served.
+
+**Next**
+- Custom SMTP (`scripts/setup-email.sh`). Without it, the sign-up codes probably won't reach the owners, because the built-in sender only delivers to members of the Supabase organisation.
+- Install the APK on both phones and test it there.

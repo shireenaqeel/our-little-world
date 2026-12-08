@@ -86,7 +86,7 @@ Rules:
 - The database password was generated randomly and is kept only in the owner's macOS Keychain; it isn't in any file or chat.
 - Auth settings are applied from `supabase/config.jsonc` (`remotes.production`) with `supabase config push`, so the hosted settings are reviewable in git. The allowlist hook was verified on the live project: a sign-up from an unlisted address gets "Sign-ups are invite-only".
 - The two owners' addresses are in the hosted `private.allowed_signup_emails` table only, never in the repo.
-- The 35 pgTAP security tests were run against the hosted database (inside a rolled-back transaction) and pass.
+- The pgTAP security tests run against the hosted database with `npm run test:db:hosted`, each file inside a transaction that is rolled back. 79 pass as of 2026-12-08; afterwards no test users or pgTAP remain on the project.
 - Supabase's free plan won't apply custom email templates while using its built-in sender, and that sender only delivers to members of the organisation. Custom SMTP fixes both: `scripts/setup-email.sh` asks for the Gmail address and app password with hidden input and pushes them straight to Supabase, so they're never written to disk, committed or pasted anywhere.
 
 ## 5. Sessions on device
