@@ -15,7 +15,7 @@ import { friendlyError } from '@/lib/errors';
 import { zonedToUtc } from '@/lib/zoned';
 import { useTheme } from '@/theme/ThemeProvider';
 
-const PROMPTS = [
+const IDEAS = [
   'Three things I’m grateful for this week',
   'Something you did that I didn’t say thank you for',
   'What I love about our life right now',
@@ -26,7 +26,7 @@ export default function NewRoundScreen() {
   const { spacing } = useTheme();
   const start = useStartRound();
   const toast = useToast((s) => s.show);
-  const [title, setTitle] = useState(PROMPTS[0]!);
+  const [title, setTitle] = useState(IDEAS[0]!);
   const [scheduled, setScheduled] = useState(false);
   const [date, setDate] = useState<string | null>(addDays(toISODate(), 7));
 
@@ -34,15 +34,15 @@ export default function NewRoundScreen() {
     <Screen edges={['bottom']}>
       <View style={{ gap: spacing.sm }}>
         <Text variant="small" strong>
-          Pick a prompt or write your own
+          Pick one or write your own
         </Text>
-        <ChipRow label="Prompts" wrap>
-          {PROMPTS.map((p) => (
+        <ChipRow label="Ideas" wrap>
+          {IDEAS.map((p) => (
             <Chip key={p} label={p} selected={title === p} onPress={() => setTitle(p)} />
           ))}
         </ChipRow>
       </View>
-      <TextField label="Prompt" value={title} onChangeText={setTitle} maxLength={120} />
+      <TextField label="Topic" value={title} onChangeText={setTitle} maxLength={120} />
       <View style={{ gap: spacing.sm }}>
         <Text variant="small" strong>
           Reveal
