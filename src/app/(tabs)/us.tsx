@@ -1,0 +1,36 @@
+import { router } from 'expo-router';
+
+import { Screen } from '@/components/layout/Screen';
+import { Card } from '@/components/ui/Card';
+import { ListRow } from '@/components/ui/ListRow';
+import { Text } from '@/components/ui/Text';
+import { CoupleCard } from '@/components/workspace/CoupleCard';
+import { useMyWorkspace } from '@/features/workspace/api';
+
+export default function UsScreen() {
+  const { data: workspace } = useMyWorkspace();
+
+  return (
+    <Screen edges={['top']}>
+      <Text variant="title">Us</Text>
+      {workspace ? <CoupleCard workspace={workspace} /> : null}
+      <Card style={{ paddingVertical: 4 }}>
+        <ListRow
+          icon="person-circle-outline"
+          label="Your profile"
+          onPress={() => router.push('/settings/profile')}
+        />
+        <ListRow
+          icon="color-palette-outline"
+          label="Appearance & themes"
+          onPress={() => router.push('/settings/appearance')}
+        />
+        <ListRow
+          icon="settings-outline"
+          label="Settings"
+          onPress={() => router.push('/settings')}
+        />
+      </Card>
+    </Screen>
+  );
+}

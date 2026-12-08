@@ -102,11 +102,12 @@ RLS: read/update if member. Insert only via `rpc('create_workspace')`.
 
 **invitations**: `id`, `couple_id`, `created_by`, `token_hash bytea unique` (SHA-256 of a 128-bit random token; the plaintext is shown once and never stored), `expires_at` (default now() + 72h), `accepted_by`, `accepted_at`, `revoked_at`, `created_at`.
 - partial unique `(couple_id) where accepted_at is null and revoked_at is null`: one live invite at a time
-- Acceptance only via the `accept-invitation` Edge Function → `private.accept_invitation(token)` in one transaction: lock couple → verify hash, not expired/revoked/accepted → check member count < 2 → insert member → mark accepted.
+- Acceptance only via the `public.accept_invitation(token)` RPC (security definer, fixed `search_path`), in one transaction: rate-limit check → verify hash, not expired/revoked/accepted → lock couple → check member count < 2 → insert member → mark accepted. Failures come back as `{ "error": "invalid_or_expired" | "workspace_full" | "already_member" | "rate_limited" }` instead of raising, so the attempt record isn't rolled back. A database function does everything an Edge Function would here, with one less moving part and no secret key involved.
+- Tokens are 22-character base64url strings (128 random bits), shown once and stored only as a SHA-256 hash.
 - Failed attempts are rate-limited per user (`private.rate_limit_events`).
 
-**user_devices**: `id`, `user_id`, `channel` (`expo` for the Android app, `webpush` for the iPhone web app), `expo_push_token` (unique, expo only), `webpush_endpoint` (unique, webpush only), `webpush_p256dh`, `webpush_auth`, `platform`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`.
-Check: exactly the fields for its `channel` are set. RLS: own rows only. Endpoints that return 404/410 are disabled automatically.
+**user_devices**: `id`, `user_id`, `webpush_endpoint` (unique), `webpush_p256dh`, `webpush_auth`, `platform` (`android` / `ios`, for display), `user_agent`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`.
+RLS: own rows only. Endpoints that return 404/410 are disabled automatically.
 
 ### 4.2 Memories
 
@@ -310,6 +311,7 @@ Index `(status, scheduled_for)`.
 ### 4.12 Internal (schema `private`, not exposed)
 
 - `private.allowed_signup_emails (email citext primary key, added_at)`: the only addresses allowed to create accounts. Checked by the Auth "before user created" hook (SECURITY.md T22).
+- `private.recovery_codes (user_id pk → auth.users, code_hash, created_at, failed_attempts, locked_until)`: one recovery code per user, bcrypt-hashed. Also counts failed attempts for the lockout (SECURITY.md T29).
 - `private.rate_limit_events (user_id, action, created_at)`: sliding-window limiter for invitations, link previews and exports.
 - `private.job_runs (job, started_at, finished_at, status, detail)`: scheduled job audit.
 
@@ -341,7 +343,10 @@ Media is served via `createSignedUrl` with a 1-hour expiry, cached in memory on 
 | --- | --- |
 | `create_workspace(name, home_timezone)` | Creates couple, owner membership, default lists, garden, theme preference. |
 | `create_invitation()` | Revokes any live invite, returns a new one-time token (plaintext returned once). |
-| `accept_invitation(token)` | Called by Edge Function; transactional join with 2-member enforcement. |
+| `accept_invitation(token)` | Called directly by the app; rate-limited, transactional join with 2-member enforcement. |
+| `create_recovery_code(current_password)` | Signed in. Checks the password, stores a new code's hash and returns the code once. Errors come back as `{error}` so failed attempts are counted. |
+| `recovery_code_created_at()` | Signed in. When the current code was made, or null. |
+| `reset_password_with_recovery_code(email, code, new_password)` | Signed out. Sets the new password, ends every session, returns a fresh code. Same `invalid` answer for unknown emails and wrong codes. |
 | `leave_workspace()` | Marks membership `left_at`; content retention per SECURITY.md §7. |
 | `mark_letter_opened(id)` / `open_gift(id)` / `open_box(id)` | Re-check locks, record opening. |
 | `todays_question()` | Returns (and lazily assigns) today's featured question. |

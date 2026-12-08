@@ -21,7 +21,7 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | Partner A / Partner B | Trusted with *shared* content only. Each must not see the other's *private* content or content that is still *locked*. |
 | Any other signed-up account | Untrusted. Must see nothing. |
 | Anonymous internet user | Untrusted. Must see nothing. |
-| Someone holding the Android APK or reading the web app's JavaScript | Gets the Supabase URL, publishable key and VAPID public key. That must be harmless. |
+| Someone reading the web app's JavaScript | Gets the Supabase URL, publishable key and VAPID public key. That must be harmless. |
 | Someone with a stolen, unlocked phone | Partially mitigated (§5). |
 | Supabase / Expo / Apple / Google (processors) | Trusted infrastructure. Content isn't end-to-end encrypted (see §8). |
 
@@ -44,9 +44,9 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T13 | XSS / script injection via link previews or user text | Embed HTML is never stored or rendered. Only title/author/thumbnail text is saved. All user text renders as plain text (no HTML/Markdown injection). No WebView renders untrusted HTML. |
 | T14 | Abuse of Edge Functions (spam invites, preview flooding, export spam) | Per-user sliding-window rate limits in `private.rate_limit_events`, plus JWT verification on every function. |
 | T15 | Malicious deep link triggers an action | Deep links only navigate; they never perform a mutation without a user tap. Routes are resolved after the auth gate. |
-| T16 | Location leaks through photo EXIF | EXIF (including GPS) is stripped client-side before upload. Location is attached only when the user explicitly adds it. |
+| T16 | Location leaks through photo EXIF | Photos are re-encoded client-side before upload, which drops the original metadata. Verified for avatars on the web build: a photo tagged with GPS coordinates and camera make/model came out with only size and colour-space tags. Location is attached only when the user explicitly adds it. |
 | T17 | Session theft from device storage | Session encrypted at rest (§5). Supabase Auth refresh-token rotation and reuse detection are on. |
-| T18 | Weak passwords / credential stuffing | Supabase Auth minimum length 10, leaked-password protection when available on the plan, Auth's built-in rate limits, email confirmation required. |
+| T18 | Weak passwords / credential stuffing | Supabase Auth minimum length 10 with letters and digits, leaked-password protection when available on the plan, Auth's built-in rate limits, email confirmation required, password changes need a recent sign-in. Confirmation and reset emails carry a 6-digit code rather than a link: a Home Screen web app on iPhone can't receive links from Mail, and a code can't be opened by an email scanner. Codes expire and resends are limited to one a minute. |
 | T19 | Account deletion destroys the partner's shared memories | Explicit retention model (§7), confirmed in the UI before deletion. |
 | T20 | Notification content visible on the lock screen | Notification bodies stay generic for sensitive kinds ("A letter is waiting for you 💌") and never include letter text or private content. |
 | T21 | Vulnerable dependencies | Expo SDK kept current, `npm audit` each phase, Dependabot alerts on the repo. |
@@ -54,24 +54,22 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T23 | **XSS in the web app steals the session** (web sessions live in browser storage) | Strict Content-Security-Policy: `script-src 'self'` with no inline scripts or `eval`, `connect-src` limited to the Supabase project and push endpoints, `img-src` limited to self, Supabase storage and known thumbnail CDNs. No `dangerouslySetInnerHTML` (lint rule). All user text rendered as text. |
 | T24 | Clickjacking / framing of the web app | `frame-ancestors 'none'` and `X-Frame-Options: DENY`. |
 | T25 | Service worker caches private data that outlives sign-out | The service worker caches only the static app shell and bundled theme assets. API responses and signed media URLs are never cached by it. The IndexedDB query cache is wiped on sign-out. |
-| T26 | Malicious or stale service worker | Served from our origin only, versioned, `skipWaiting` + reload prompt on update, and a kill-switch: deploying a no-op worker unregisters a broken one. |
+| T26 | Malicious or stale service worker | Served from our origin only, `no-cache`, versioned caches cleared on activate, network-first for pages so a new deploy is picked up on the next open, and a kill-switch: deploying a no-op worker replaces a broken one. |
 | T27 | Web Push subscription hijack or spoofed pushes | VAPID private key exists only in Edge Function secrets. Subscriptions are stored per user under RLS. Payloads are generic (T20) and carry only a route. |
+| T29 | Locked out with no access to email, or someone abusing the backup way in | **Recovery codes** instead of security questions: in a couples app the partner usually knows the answers to "first pet" questions, so those would let one partner take over the other's account. A recovery code is 12 random characters (60 bits), shown once, stored only as a bcrypt hash, and works once. Making one needs the current password, so a borrowed unlocked phone isn't enough. Using one sets a new password (same rules as Auth), signs out every device and issues a new code. Unknown emails, unconfirmed accounts and wrong codes get the same answer. Five wrong tries lock code use and the password check for an hour. Known gap: no email is sent when a code is used yet. |
 | T28 | Hosting account or deploy token compromise | Deploy token is scoped to the one Pages project, stored only in GitHub Actions secrets, and 2FA is on for the hosting, GitHub and Supabase accounts. |
 
 ## 4. Keys and secrets
 
 | Value | Where it lives | Ships in app? |
 | --- | --- | --- |
-| Supabase URL | `.env` → `EXPO_PUBLIC_SUPABASE_URL`; EAS env vars | Yes (harmless) |
-| Supabase publishable key (`sb_publishable_…`) | `.env` → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; EAS env vars | Yes (RLS-limited, same as the legacy anon key) |
+| Supabase URL | `.env` → `EXPO_PUBLIC_SUPABASE_URL`; GitHub Actions for deploys | Yes (harmless) |
+| Supabase publishable key (`sb_publishable_…`) | `.env` → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; GitHub Actions for deploys | Yes (RLS-limited, same as the legacy anon key) |
 | Supabase secret key (`sb_secret_…`) | Supabase Edge Function secrets only (`SUPABASE_SECRET_KEY`, injected by the platform) | **Never** |
-| Expo push access token | Edge Function secret | **Never** |
-| Google Maps Android key *(v1.1)* | EAS env var, injected into `app.config.ts` at build time; restricted in Google Cloud to the app's package name + signing SHA-1, and to the Maps SDK for Android only | Yes (restricted) |
 | Web Push VAPID **public** key | `.env` → `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Yes (public by design) |
 | Web Push VAPID **private** key | Edge Function secret only | **Never** |
 | Cloudflare Pages deploy token | GitHub Actions secret only | **Never** |
 | SMTP credentials (custom email) | Supabase Auth settings (dashboard) | **Never** |
-| Apple / Google signing credentials, FCM service account | EAS credentials service | **Never** |
 
 Rules:
 - `.env*` files are git-ignored (except `.env.example`, which holds placeholders only).
@@ -80,13 +78,25 @@ Rules:
 - If any secret is ever committed: rotate it first, then purge it from history.
 - We use Supabase's new publishable/secret keys from the start. The legacy `anon` / `service_role` JWT keys are being deprecated by end of 2026 and will be disabled on our projects.
 
+## 4a. Hosted project setup
+
+- The production project lives in its own Supabase organisation, so access to other projects never implies access to this one.
+- The database password was generated randomly and is kept only in the owner's macOS Keychain; it isn't in any file or chat.
+- Auth settings are applied from `supabase/config.jsonc` (`remotes.production`) with `supabase config push`, so the hosted settings are reviewable in git. The allowlist hook was verified on the live project: a sign-up from an unlisted address gets "Sign-ups are invite-only".
+- The two owners' addresses are in the hosted `private.allowed_signup_emails` table only, never in the repo.
+- The 35 pgTAP security tests were run against the hosted database (inside a rolled-back transaction) and pass.
+- Supabase's free plan won't apply custom email templates while using its built-in sender, and that sender only delivers to members of the organisation. Custom SMTP fixes both: `scripts/setup-email.sh` asks for the Gmail address and app password with hidden input and pushes them straight to Supabase, so they're never written to disk, committed or pasted anywhere.
+
 ## 5. Sessions on device
 
-- **Android:** Supabase JS session persistence uses a custom storage adapter. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
-- **iPhone web app:** browsers have no equivalent of the Keystore, so the session is kept in origin-scoped browser storage. Encrypting it with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main security trade-off of using a web app instead of a native iOS app, and it's acceptable for two users on their own phones.
+- **Both phones (web app):** the session is kept in origin-scoped browser storage. Browsers have no equivalent of a hardware keystore, and encrypting the session with a key that sits in the same browser would add no real protection, so we don't pretend it does. Its protection is the same-origin policy plus the strict CSP (T23), short-lived access tokens, and refresh-token rotation. This is the main trade-off of shipping a web app instead of native apps, and it's acceptable for two users on their own phones.
+- **Native (kept for later, not shipped):** a custom storage adapter is already written. The session JSON is AES-encrypted with a random key kept in `expo-secure-store` (Android Keystore), and the ciphertext is stored in MMKV. SecureStore alone has a ~2 KB value limit, which a session can exceed.
 - `autoRefreshToken` is on while the app is in the foreground and paused in the background.
-- Optional (later): app-lock with biometrics via `expo-local-authentication`.
-- Sign-out clears the session, the query cache, signed-URL cache and push token registration.
+- **Staying signed in:** sessions have no time limit or inactivity timeout, so you stay signed in until you sign out. Access tokens last an hour and are renewed quietly from the rotating refresh token, including when the app is reopened after a long gap (tested by expiring the token and reopening).
+- **Saved passwords:** the sign-in, sign-up and reset forms are real `<form>` elements with `username` / `current-password` / `new-password` autocomplete, so Chrome and Safari offer to save and fill the password. The form's submit event is always cancelled, so nothing is posted (and `form-action 'none'` stays in the CSP).
+- On iPhone, Safari and the Home Screen app keep separate storage: sign in once inside the installed app.
+- Optional (later): app-lock with a passkey.
+- Sign-out clears the session, the query cache, signed-URL cache and the push subscription.
 
 ## 6. Privacy model
 
@@ -123,29 +133,45 @@ Deletion runs in the `delete-account` Edge Function (needs the secret key), afte
 
 - Content is **not end-to-end encrypted**. It's encrypted in transit (TLS) and at rest by Supabase, and the project owner can technically read the database. Time-locks are an *access restriction enforced by the backend*, not cryptographic secrecy, and the app will never describe them otherwise.
 - Link thumbnails load directly from the provider's CDN, which exposes the viewer's IP to that provider.
-- A stolen, unlocked phone with the app signed in exposes what that user can see. Biometric app-lock is planned as a later option on Android. On the web app a passkey-based re-lock is possible later.
-- The web app's session is less hardened than a native app's (§5).
+- A stolen, unlocked phone with the app signed in exposes what that user can see. A passkey-based re-lock is possible later.
+- The web app's session is less hardened than a native app's would be (§5).
 
 ## 8a. Web hosting headers
 
-Served for every path via Cloudflare Pages `_headers`:
+`npm run build:web` writes `dist/_headers` (Cloudflare Pages) with `scripts/web/write-headers.cjs`, using the environment's Supabase URL so each environment only allows its own project:
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
-  img-src 'self' blob: data: https://<project>.supabase.co <thumbnail CDNs>;
+  img-src 'self' data: blob: https://<project>.supabase.co;
   media-src 'self' blob: https://<project>.supabase.co;
-  connect-src 'self' https://<project>.supabase.co wss://<project>.supabase.co;
-  font-src 'self'; worker-src 'self'; manifest-src 'self';
-  frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  font-src 'self' data:;
+  connect-src 'self' blob: https://<project>.supabase.co wss://<project>.supabase.co;
+  worker-src 'self'; manifest-src 'self'; object-src 'none';
+  base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: no-referrer
-Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), interest-cohort=()
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
 Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+X-Robots-Tag: noindex, nofollow
 ```
 
-(`style-src 'unsafe-inline'` is needed by React Native Web's generated styles. Scripts stay strict.) The final CSP is tested in M1 and any relaxation is recorded here with its reason.
+`index.html`, `sw.js` and the manifest are served `no-cache`; content-hashed bundles under `/_expo/static/` are cached for a year.
+
+Relaxations and why:
+
+- `style-src 'unsafe-inline'`: React Native Web injects its generated styles at runtime. Scripts stay strict: the built `index.html` has no inline scripts.
+- `connect-src blob:`: on the web, a picked photo is read from a `blob:` URL before it's re-encoded and uploaded. Without it, uploads fail. `blob:` URLs can only refer to data already in the page.
+- Thumbnail CDNs are added to `img-src` when link previews land (M6), each one named explicitly.
+
+Kept tight until a feature needs it:
+
+- `Permissions-Policy` denies camera, microphone and location. Choosing a photo uses the file picker, which needs none of them. Voice notes (M3) and "add my location" (M3) will open `microphone=(self)` / `geolocation=(self)` in the same change.
+- HSTS has no `preload` until the production domain is final (D8).
+
+Tested (M1): the production build was served with these headers and driven in WebKit with iPhone emulation through sign-in, home, settings and an avatar upload, with zero CSP violations, and the only hosts contacted were the app's origin and the Supabase project.
 
 ## 9. Security tests (required)
 
@@ -159,6 +185,7 @@ pgTAP suites in `supabase/tests/` run locally and in CI with three users (A, B i
 6. Deleting A keeps B's shared content and A's shared content per §7.
 7. C cannot change A & B's workspace theme. B can.
 8. A theme asset row can't reference another couple's storage path.
+9. Recovery codes: unreadable by every client role, need the password to create, work once, sign out every device, lock after five wrong tries, and don't reveal which emails have accounts.
 9. A cannot read B's answer before answering.
 10. Every `public` table has RLS enabled (catalogue query).
 11. Sign-up with an email not on the allowlist is rejected.

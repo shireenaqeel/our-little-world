@@ -67,3 +67,121 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next**
 - Answers to D1–D3 and D5–D8, then M1.
+
+---
+
+## 2026-12-03: M1 Foundation: database, auth, pairing, themes, web app
+
+**Done**
+- Expo app on **SDK 58** (RN 0.88, React 19.3, TypeScript 6) with Expo Router (`src/app`), typed routes, strict TypeScript, ESLint (no `dangerouslySetInnerHTML`), Prettier and Jest.
+- Database (4 migrations): profiles, couples, members, invitations, theme catalogue and preferences, private avatars bucket. RLS on every table, default grants revoked, explicit column-level grants, `private` schema for helpers.
+- 35 pgTAP security tests (`npm run test:db`), all passing: outsiders see nothing, tokens are single-use, expire and can be revoked, a third member is blocked by the database itself, join attempts are rate-limited, avatars are only visible to the couple, the sign-up allowlist works.
+- Auth: sign-up restricted to an email allowlist (Auth hook), email confirmation and password reset with 6-digit codes. Session in browser storage on web; an encrypted native adapter (AES-256-GCM key in SecureStore, ciphertext in MMKV) is also written for a possible native build.
+- App flow: sign in / sign up / verify / reset → profile setup → create a space or join with a code → tabs (Home, Memories, Plans, Discover, Us) → profile, appearance and settings screens. Invite screen creates, copies, shares and revokes codes.
+- Theme engine with tokens, Classic Scrapbook light/dark, shared appearance synced between partners, WCAG contrast test (19 checks).
+- Installable web app: `public/index.html` with Home Screen tags, manifest, original icon (polaroid with tape; SVG sources in `assets/brand/`), app-shell service worker, and a build step that writes the hosting security headers.
+- Integration check (`npm run test:integration`, 25 steps) runs against the local stack: allowlist, sign-up with emailed code, pairing, shared theme, avatar storage rules, password reset.
+
+**Decisions**
+- **Invitation acceptance is a database function, not an Edge Function.** Everything it needs (hash check, lock, member limit, rate limit) is in Postgres, so the Edge Function would only have added a secret key and a network hop.
+- **Email codes instead of links** for confirmation and reset: the iPhone Home Screen app can't receive links from Mail.
+- **Joining is code-first**: the inviter shares a code; there's no join link route to protect.
+- **Hand-written service worker instead of Workbox**: ~70 lines, caches only same-origin static files, easy to audit.
+- **CSP generated per environment** from the Supabase URL at build time, so staging and production each allow only their own project.
+- Supabase CLI v3 uses `supabase/config.jsonc`. Removed the Studio AI settings from it since we don't use them.
+
+**Verified in a browser**
+- Production web build served with the real headers and driven in WebKit with iPhone emulation: sign-in, wrong-password message, profile setup, home, appearance (light/dark switch), settings, avatar upload and replace. No CSP violations; the only hosts contacted were the app and Supabase.
+- Fixed along the way: tab labels clipped at the bottom edge; autocorrect on password fields; `connect-src` missing `blob:` (photo uploads would have failed on the web); Home not refreshing after a photo or name change.
+- Uploaded a photo tagged with GPS and camera make/model: the stored avatar is 512×512 with only size and colour-space tags left.
+
+**CI** (`.github/workflows/ci.yml`, actions pinned to commit SHAs, read-only token)
+- App: typecheck, lint, format check, unit tests, web build, check that security headers were generated and `index.html` has no inline scripts, `npm audit` (fails on high/critical).
+- Database: starts the local Supabase stack, `db lint`, the pgTAP suite and the integration check.
+- Secret scan: gitleaks over the full history (no leaks in the 15 commits so far).
+- Dependabot: weekly npm and Actions updates; Expo/React Native majors are excluded because SDK upgrades are done with `expo install --fix`.
+- `npm audit` today: 0 high/critical, 20 moderate in `glob`/`minimatch` reached only through Jest and Expo's build-time fingerprinting, not shipped in the app. The suggested fix would downgrade Expo to SDK 52, so we wait for upstream releases.
+
+**Not done yet / blockers**
+- npm now blocks package install scripts by default. The two it skipped (`fsevents`, `@parcel/watcher`) are optional file watchers, so they stay blocked.
+- Hosting: needs a Cloudflare account and a staging Supabase project. Nothing is deployed yet; everything above ran locally.
+
+---
+
+## 2026-12-03: Platform change: one web app for both phones
+
+**Decision**
+- Both of us will use the **installable web app**: Chrome → *Install app* on Android, Safari → *Add to Home Screen* on iPhone. The Home Screen icon opens the app full-screen at its web address. No native Android app for now.
+- Why: one thing to build, test and deploy; no Expo account, build service, APK sideloading or Play Console; updates reach both phones on the next open. The cost is a less hardened session on Android (browser storage instead of a hardware-backed keystore), the same trade-off already accepted for iPhone.
+- The code stays Expo/React Native, and the native session adapter is kept, so a native build is still possible later without a rewrite. The unpushed `eas.json` / `expo-dev-client` work was dropped.
+
+**What changed**
+- Docs: IMPLEMENTATION_PLAN (platforms, M1 checklist, M5 notifications become Web Push only, M7 release, costs, blockers, D4 revised, D6), ARCHITECTURE (overview, diagram, tech choices, environments, §8 now compares Android Chrome with iPhone Safari), API_INTEGRATIONS (Expo push, FCM, EAS, Play Console and Android Maps removed), SECURITY (session model, key inventory), DATABASE_SCHEMA (`user_devices` is Web Push only), README (install steps), `.env.example`.
+- App: an install card on the sign-in and Home screens. On Android it opens Chrome's install prompt; on iPhone it explains Share → Add to Home Screen; it hides once installed or after "Not now".
+- Verified with Chrome's own installability check (Pixel 7 profile): no installability or manifest errors, service worker registered. In WebKit (iPhone 15 profile) the Safari hint appears, "Not now" persists across reloads, and the card is hidden when running as an installed app.
+- Fixed during testing: the install hook first read a module-level variable, which the React Compiler memoised, so the button never appeared. It now uses `useSyncExternalStore`.
+- CI: the gitleaks action needs `pull-requests: read` to list a pull request's commits; added for that job only, with PR comments off.
+
+**Next / needs the owner**
+- Deploying is the only thing between this and installing it on our phones. It needs a Supabase project (free) and a Cloudflare account (free). Easiest: run `npx supabase login` and `npx wrangler login` once, and I can create and deploy the rest.
+- Pick the address (D8) before installing: a free `*.pages.dev` address is fine to start, but changing it later means reinstalling the icon.
+
+---
+
+## 2026-12-03: Sign-up page, saved passwords, staying signed in
+
+**Reported:** the page wasn't working and the sign-up page showed nothing.
+- Couldn't reproduce in the build: sign-up renders and works on both phone profiles. Likely causes: the throwaway test server I used earlier returned a 404 for `/sign-up` on reload, and was later stopped; and a phone opening the Mac's dev server can't reach the database at `127.0.0.1`. Phones need the deployed site.
+- Added `npm run preview`, which serves the production build like the hosting will (headers + any path opens the app).
+
+**Saved passwords and staying signed in**
+- New `Form` component: a real `<form>` on web (nothing on native). The submit button and the Enter key go through `requestSubmit()`, which is what Chrome and Safari watch for to offer "Save password". The submit is cancelled, so nothing is posted.
+- Email fields are marked `username`; the reset screen includes a hidden username so a new password is saved against the right account.
+- Staying signed in already worked: no session time limit, quiet token renewal. Now covered by a test.
+
+**Tested** (production build, Playwright): on iPhone/WebKit, a brand-new sign-up through the screens → emailed code → profile setup. On Android/Chromium: fields marked for the password manager, real form submit, sign-in with Enter, reopening goes straight to Home, an expired access token is renewed without signing out. No page errors or CSP violations. 12/12 passed. Saving to a real password manager can't be automated; to confirm on the phones once deployed.
+
+**Google sign-in:** possible (Supabase supports it with a Google OAuth client), but set aside for now at the owner's request. Email + password with saved passwords covers the same need.
+
+---
+
+## 2026-12-03: Live: database and web app deployed
+
+**Done**
+- Supabase: new organisation "Our Little World" (separate from the owner's other projects) and project `our-little-world` in Mumbai. The DB password is random and kept only in the macOS Keychain.
+- Migrations pushed; the 35 pgTAP security tests pass against the hosted database (run in a rolled-back transaction; nothing left behind).
+- The two owners' emails were added to the hosted sign-up allowlist (not in the repo). Verified: other addresses get "Sign-ups are invite-only".
+- Auth settings pushed from `config.jsonc` via a new `remotes.production` override: site address, 6-digit codes (the hosted default was 8), 10-character passwords with letters and digits, the allowlist hook, secure password change. Turned off unused extras (authenticator-app 2FA, vector storage).
+- Cloudflare: Pages is now part of Workers, and wrangler's automatic setup rewrote `package.json` (including a `deploy` script that would have built against the local database) and wanted a `workers.dev` address. Reverted all of it and created a classic Pages project with `--force`, as wrangler documents. `our-little-world.pages.dev` was taken, so the address is **https://our-little-world-em1.pages.dev**.
+- `npm run deploy:web` builds against the hosted project (values from the git-ignored `.env.deploy`) and refuses to deploy a build that doesn't point at it.
+
+**Bug found on the live site:** fonts and icons were missing. Expo puts package assets under `dist/assets/node_modules/`, Pages skips `node_modules` folders on upload, and the app-page fallback hid the 404s (they came back as HTML with status 200). Fixed with a build step that moves them to `assets/vendor/`; CI and the deploy script now fail if anything is left under `node_modules`.
+
+**Verified live** (Playwright, Pixel 7 + iPhone 15): installable in Chrome, all fonts load, security headers present, wrong password and stranger sign-up show the right messages, only the site and the Supabase project are contacted, no errors or CSP violations.
+
+**Blocked: sign-up emails.** On the free plan, custom email templates (the ones with the 6-digit code) are only allowed with a custom SMTP sender, and Supabase's own sender only delivers to members of the organisation, with a low hourly limit. Plan: send through Gmail SMTP with an app password that the owner enters in the Supabase dashboard; then push the templates. Until then, codes won't arrive as designed.
+- Prepared the fix: a `remotes.production` SMTP block (Gmail, credentials from environment variables only) and `scripts/setup-email.sh`, which asks for the address and app password with hidden input and runs the config push. Also raised the hosted email limit from 2 to 30 per hour (2 would block a second sign-up within the hour). Waiting on the owner to create the Gmail app password and run the script.
+
+
+- Sign-up: the "not on the invite list" message now shows the address that was refused, so a typo is easy to spot (the first real sign-up attempt was refused and the allowlist itself was correct).
+- Gmail refused the first app password (535, bad credentials), so sign-ups were created but no code email went out and the app showed its generic error. The setup script now tests the Gmail login before saving anything, and the app says when an email couldn't be sent.
+- Password fields have a show/hide button (eye icon, labelled for screen readers). Verified on Pixel 7 and iPhone 15 emulation: toggles the field type, keeps the value and the autocomplete hints, so saving passwords still works.
+
+---
+
+## 2026-12-04: Show password, recovery codes
+
+**Done**
+- Show/hide button on every password field (see the entry above).
+- The "Forgot password?" flow already existed (6-digit code by email). Added a way in for when the email itself is out of reach.
+- **Decision: recovery codes, not security questions.** Asked the owner; the reasoning: in a couples app the partner usually knows the answers ("first pet", "where we met"), so security questions would let one partner reset the other's password. A random 12-character code (60 bits, no look-alike characters) can't be guessed even by someone close.
+- Migration `20261204000001_recovery_codes.sql`: `private.recovery_codes` (bcrypt hash only), `create_recovery_code(current_password)`, `recovery_code_created_at()`, `reset_password_with_recovery_code(email, code, new_password)`. Errors are returned as data rather than raised so the failed-attempt counter isn't rolled back. Five wrong tries lock for an hour. A successful reset signs out every device and issues a new code.
+- App: an optional onboarding step after the profile ("A backup way in"), Settings → Recovery code, a reminder on Home until one exists, and "Use your recovery code" links from the forgot/reset screens.
+- Caught by the UI test: refreshing the "has a code" status as soon as the code was created made the onboarding step move on before showing the code. The status now refreshes when the user taps "I've saved it".
+
+**Tested**
+- pgTAP: 22 new tests (57 total). Integration: 7 new steps (32 total), including that Supabase Auth accepts a password set by the database function and that old sessions are revoked.
+- Playwright, Pixel 7 + iPhone 15 against a local build: onboarding step, wrong password, code shown, continue to pairing, signed-out recovery with a wrong then a right code (lower case, spaces), new code shown, signed in with the new password. No errors.
+
+**Next:** an email notice when a recovery code is used (needs the transactional email work).
+
