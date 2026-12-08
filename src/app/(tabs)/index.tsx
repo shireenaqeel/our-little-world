@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { ComingUp } from '@/components/home/ComingUp';
 import { InstallCard } from '@/components/install/InstallCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
@@ -91,12 +92,7 @@ export default function HomeScreen() {
 
       <InstallCard />
 
-      <Card style={{ gap: 4 }}>
-        <Text variant="heading">Your little world</Text>
-        <Text tone="muted">
-          Memories, plans, letters and surprises will gather here as you add them.
-        </Text>
-      </Card>
+      {workspace ? <ComingUp /> : null}
 
       <Card tone="alt">
         <ListRow

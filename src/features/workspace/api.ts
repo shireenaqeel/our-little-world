@@ -20,6 +20,7 @@ export type Workspace = {
     /** Raw stored look; use resolveLook() to draw it. */
     avatarLook: unknown;
     pronouns: string | null;
+    timezone: string;
     mood: Database['public']['Enums']['mood_weather_t'] | null;
     moodSetAt: string | null;
   }[];
@@ -56,7 +57,7 @@ export function useMyWorkspace() {
       const ids = members.map((m) => m.user_id);
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('id, display_name, avatar_path, avatar_look, pronouns, mood, mood_set_at')
+        .select('id, display_name, avatar_path, avatar_look, pronouns, timezone, mood, mood_set_at')
         .in('id', ids);
       if (profilesError) throw profilesError;
 
@@ -74,6 +75,7 @@ export function useMyWorkspace() {
             avatarPath: p?.avatar_path ?? null,
             avatarLook: p?.avatar_look ?? null,
             pronouns: p?.pronouns ?? null,
+            timezone: p?.timezone ?? 'UTC',
             mood: p?.mood ?? null,
             moodSetAt: p?.mood_set_at ?? null,
           };

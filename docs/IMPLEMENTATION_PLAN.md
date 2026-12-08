@@ -125,9 +125,9 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [x] Memory of the Day, On This Day, Random Memory
 - [x] Milestones + Relationship Timeline
 - [ ] Daily updates: compose, private/shared, reactions, history
-- [ ] Lists: default lists on workspace creation, custom lists, items (owner, due date, priority, notes, photo), complete, archive, random pick
-- [ ] Calendar: month / week / agenda views, create/edit/delete, partner invite + RSVP, reminders, event kinds, timezone labels, post-event reflections
-- [ ] Countdowns + Home pinning
+- [x] Lists: default lists on workspace creation (and added to existing workspaces), custom lists, items (owner, due date, priority, notes, photo), complete, archive, random pick
+- [x] Calendar: month / week / agenda views, create/edit/delete, partner invite + RSVP, reminders (saved now, delivered with notifications), event kinds, repeats, timezone labels, post-event reflections
+- [x] Countdowns + Home pinning (Home shows a "Coming up" summary)
 - [ ] Home dashboard v1 (all of the above + quick actions)
 - [ ] Realtime sync → query invalidation
 - [ ] Offline read cache

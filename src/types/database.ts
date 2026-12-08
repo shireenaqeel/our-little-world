@@ -3,6 +3,147 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      calendar_events: {
+        Row: {
+          all_day: boolean;
+          couple_id: string;
+          cover_path: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          ends_at: string;
+          id: string;
+          kind: Database['public']['Enums']['event_kind_t'];
+          location_name: string | null;
+          repeat: Database['public']['Enums']['repeat_t'];
+          repeat_until: string | null;
+          starts_at: string;
+          timezone: string;
+          title: string;
+          updated_at: string;
+          visibility: Database['public']['Enums']['visibility_t'];
+        };
+        ComputedFields: never;
+        Insert: {
+          all_day?: boolean;
+          couple_id: string;
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          ends_at: string;
+          id?: string;
+          kind?: Database['public']['Enums']['event_kind_t'];
+          location_name?: string | null;
+          repeat?: Database['public']['Enums']['repeat_t'];
+          repeat_until?: string | null;
+          starts_at: string;
+          timezone: string;
+          title: string;
+          updated_at?: string;
+          visibility?: Database['public']['Enums']['visibility_t'];
+        };
+        Update: {
+          all_day?: boolean;
+          couple_id?: string;
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          ends_at?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['event_kind_t'];
+          location_name?: string | null;
+          repeat?: Database['public']['Enums']['repeat_t'];
+          repeat_until?: string | null;
+          starts_at?: string;
+          timezone?: string;
+          title?: string;
+          updated_at?: string;
+          visibility?: Database['public']['Enums']['visibility_t'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'calendar_events_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'calendar_events_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      countdowns: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          event_id: string | null;
+          id: string;
+          is_pinned: boolean;
+          kind: Database['public']['Enums']['countdown_kind_t'];
+          repeats_yearly: boolean;
+          target_on: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          event_id?: string | null;
+          id?: string;
+          is_pinned?: boolean;
+          kind?: Database['public']['Enums']['countdown_kind_t'];
+          repeats_yearly?: boolean;
+          target_on: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          event_id?: string | null;
+          id?: string;
+          is_pinned?: boolean;
+          kind?: Database['public']['Enums']['countdown_kind_t'];
+          repeats_yearly?: boolean;
+          target_on?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'countdowns_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'countdowns_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'countdowns_event_id_couple_id_fkey';
+            columns: ['event_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'calendar_events';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
       couple_members: {
         Row: {
           couple_id: string;
@@ -85,6 +226,135 @@ export type Database = {
           },
         ];
       };
+      event_participants: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          event_id: string;
+          responded_at: string | null;
+          rsvp: Database['public']['Enums']['rsvp_t'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          event_id: string;
+          responded_at?: string | null;
+          rsvp?: Database['public']['Enums']['rsvp_t'];
+          user_id: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          event_id?: string;
+          responded_at?: string | null;
+          rsvp?: Database['public']['Enums']['rsvp_t'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_participants_event_id_couple_id_fkey';
+            columns: ['event_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'calendar_events';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'event_participants_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      event_reflections: {
+        Row: {
+          body: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          event_id: string;
+          id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          event_id: string;
+          id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          event_id?: string;
+          id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_reflections_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_reflections_event_id_couple_id_fkey';
+            columns: ['event_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'calendar_events';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
+      event_reminders: {
+        Row: {
+          created_at: string;
+          event_id: string;
+          id: string;
+          minutes_before: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id: string;
+          id?: string;
+          minutes_before: number;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+          id?: string;
+          minutes_before?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_reminders_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'calendar_events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_reminders_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -138,6 +408,90 @@ export type Database = {
           {
             foreignKeyName: 'invitations_created_by_fkey';
             columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      list_items: {
+        Row: {
+          completed_at: string | null;
+          completed_by: string | null;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          due_on: string | null;
+          id: string;
+          list_id: string;
+          notes: string;
+          owner_id: string | null;
+          photo_path: string | null;
+          priority: number;
+          sort_order: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          completed_by?: string | null;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          due_on?: string | null;
+          id?: string;
+          list_id: string;
+          notes?: string;
+          owner_id?: string | null;
+          photo_path?: string | null;
+          priority?: number;
+          sort_order?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          completed_by?: string | null;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          due_on?: string | null;
+          id?: string;
+          list_id?: string;
+          notes?: string;
+          owner_id?: string | null;
+          photo_path?: string | null;
+          priority?: number;
+          sort_order?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'list_items_completed_by_fkey';
+            columns: ['completed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'list_items_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'list_items_list_id_couple_id_fkey';
+            columns: ['list_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'shared_lists';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'list_items_owner_id_fkey';
+            columns: ['owner_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -577,6 +931,58 @@ export type Database = {
         };
         Relationships: [];
       };
+      shared_lists: {
+        Row: {
+          category: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_archived: boolean;
+          sort_order: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          sort_order?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          category?: string;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          sort_order?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'shared_lists_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'shared_lists_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       theme_favourites: {
         Row: {
           created_at: string;
@@ -810,11 +1216,16 @@ export type Database = {
       revoke_invitation: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
+      countdown_kind_t: 'next_meet' | 'date' | 'anniversary' | 'birthday' | 'holiday' | 'custom';
+      event_kind_t:
+        'general' | 'date_night' | 'together_time' | 'anniversary' | 'birthday' | 'trip' | 'ritual';
       media_kind_t: 'image' | 'video';
       member_role_t: 'owner' | 'member';
       memory_kind_t: 'moment' | 'keepsake';
       milestone_kind_t: 'first' | 'anniversary' | 'achievement' | 'other';
       mood_weather_t: 'sun' | 'part' | 'rain' | 'storm' | 'rainbow' | 'sleepy';
+      repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+      rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
       visibility_t: 'private' | 'shared';
     };
@@ -928,11 +1339,23 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      countdown_kind_t: ['next_meet', 'date', 'anniversary', 'birthday', 'holiday', 'custom'],
+      event_kind_t: [
+        'general',
+        'date_night',
+        'together_time',
+        'anniversary',
+        'birthday',
+        'trip',
+        'ritual',
+      ],
       media_kind_t: ['image', 'video'],
       member_role_t: ['owner', 'member'],
       memory_kind_t: ['moment', 'keepsake'],
       milestone_kind_t: ['first', 'anniversary', 'achievement', 'other'],
       mood_weather_t: ['sun', 'part', 'rain', 'storm', 'rainbow', 'sleepy'],
+      repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
+      rsvp_t: ['pending', 'accepted', 'declined'],
       theme_mode_t: ['light', 'dark', 'system'],
       visibility_t: ['private', 'shared'],
     },

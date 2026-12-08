@@ -13,6 +13,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 export type ExistingMedia = {
   id: string;
   thumbUrl: string | null;
+  /** Storage path, signed on demand when there's no thumbnail URL. */
+  path?: string | null;
   kind: 'image' | 'video';
 };
 
@@ -85,6 +87,7 @@ export function MediaPicker({
             <View key={m.id}>
               <MediaImage
                 url={m.thumbUrl}
+                path={m.path}
                 video={m.kind === 'video'}
                 style={tile}
                 label={`Saved ${m.kind === 'video' ? 'video' : 'photo'} ${i + 1}`}
