@@ -379,5 +379,6 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 0010 | questions, assignments, responses, favourites + seed bank | 3 |
 | 0011 | surprise boxes | 3 |
 | 20261209000004 | inspiration_collections, inspiration_items, link_previews; storage cases for idea photos and preview thumbnails | M4 |
+| 20261210000001 | five more bundled themes in the catalogue | M6 |
 | 0013 | user_devices, notification_preferences, notification_logs, cron jobs | 7 (pulled into release 1, see plan) |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

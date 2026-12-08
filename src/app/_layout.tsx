@@ -13,7 +13,7 @@ import { ToastHost } from '@/components/feedback/Toast';
 import { useAuth } from '@/features/auth/auth-store';
 import { useAuthListener } from '@/features/auth/useAuthListener';
 import { useMyProfile } from '@/features/profile/api';
-import { useWorkspaceThemeSync } from '@/features/theme/api';
+import { usePersonalThemeSync, useWorkspaceThemeSync } from '@/features/theme/api';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { queryClient } from '@/lib/query-client';
 import { setUpWebApp } from '@/lib/web-app';
@@ -55,6 +55,7 @@ function AppNavigator() {
   const profile = useMyProfile();
   const workspace = useMyWorkspace();
   useWorkspaceThemeSync(workspace.data?.coupleId);
+  usePersonalThemeSync();
 
   if (signedIn && (profile.isPending || workspace.isPending)) {
     return (

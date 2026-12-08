@@ -1,14 +1,17 @@
+import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { useToast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
-import { useSetWorkspaceMode } from '@/features/theme/api';
+import { useSetPersonalTheme, useSetWorkspaceMode } from '@/features/theme/api';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { friendlyError } from '@/lib/errors';
 import { useThemeStore } from '@/stores/theme-store';
-import { bundledThemes } from '@/theme/registry';
+import { bundledThemes, getTheme } from '@/theme/registry';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeMode } from '@/theme/types';
 
@@ -25,6 +28,8 @@ export default function AppearanceScreen() {
   const { data: workspace } = useMyWorkspace();
   const mode = useThemeStore((s) => s.workspaceMode);
   const activeId = useThemeStore((s) => s.workspaceThemeId);
+  const personalId = useThemeStore((s) => s.personalThemeId);
+  const setPersonal = useSetPersonalTheme();
   const setMode = useSetWorkspaceMode(workspace?.coupleId);
 
   const onMode = async (value: ThemeMode) => {
@@ -37,7 +42,9 @@ export default function AppearanceScreen() {
 
   return (
     <Screen edges={['bottom']}>
-      <Text tone="muted">Appearance is shared: changes apply to both of you.</Text>
+      <Text tone="muted">
+        The mode and shared theme apply to both of you. You can also keep a theme just for yourself.
+      </Text>
 
       <Card style={{ gap: spacing.md }}>
         <Text variant="heading">Mode</Text>
@@ -71,46 +78,36 @@ export default function AppearanceScreen() {
         </View>
       </Card>
 
-      <Card style={{ gap: spacing.md }}>
-        <Text variant="heading">Themes</Text>
-        {bundledThemes.map((t) => (
-          <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <View style={{ flexDirection: 'row' }}>
-              {[
-                t.palettes[theme.scheme].background,
-                t.palettes[theme.scheme].primary,
-                t.palettes[theme.scheme].accentLavender,
-              ].map((c) => (
-                <View
-                  key={c}
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: 11,
-                    backgroundColor: c,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    marginRight: -6,
-                  }}
-                />
-              ))}
-            </View>
-            <View style={{ flex: 1, marginLeft: spacing.sm }}>
-              <Text strong>{t.name}</Text>
-              <Text variant="small" tone="muted">
-                {t.description}
-              </Text>
-            </View>
-            {t.id === activeId ? (
-              <Text variant="small" tone="primary" strong>
-                In use
-              </Text>
-            ) : null}
-          </View>
-        ))}
-        <Text variant="small" tone="muted">
-          More themes arrive with the Theme Store.
+      <Card style={{ gap: spacing.sm }}>
+        <Text variant="heading">Theme</Text>
+        <Text>
+          Shared: <Text strong>{getTheme(activeId).name}</Text>
         </Text>
+        {personalId ? (
+          <View style={{ gap: spacing.xs }}>
+            <Text>
+              Just for you: <Text strong>{getTheme(personalId).name}</Text>
+            </Text>
+            <Button
+              variant="ghost"
+              label="Go back to the shared theme"
+              loading={setPersonal.isPending}
+              onPress={async () => {
+                try {
+                  await setPersonal.mutateAsync(null);
+                } catch (e) {
+                  toast(friendlyError(e), 'error');
+                }
+              }}
+            />
+          </View>
+        ) : null}
+        <ListRow
+          icon="color-palette-outline"
+          label="Theme store"
+          detail={`${bundledThemes.length} themes, each in light and dark`}
+          onPress={() => router.push('/settings/themes')}
+        />
       </Card>
     </Screen>
   );

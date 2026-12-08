@@ -159,11 +159,11 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - **Exit:** each notification type delivered to both installed web apps (Android Chrome and iPhone Home Screen), respects quiet hours, opens the right screen.
 
 ### M6: Theme Store v1
-- [ ] Theme Store catalogue + full-screen preview (sample dashboard rendered in the theme)
-- [ ] Apply to workspace (syncs to partner live), personal override, restore default, favourites
-- [ ] Initial theme set (see decision D1), each with light + dark, original assets, WCAG AA contrast checked by a unit test
-- [ ] Themes work offline (bundled)
-- [ ] Theme rendering snapshot tests; theme persistence tests
+- [x] Theme Store catalogue + full-screen preview (sample dashboard rendered in the theme)
+- [x] Apply to workspace (reaches the partner within ~15 s by polling), personal override, restore shared, favourites
+- [x] Initial theme set: Classic Scrapbook, Sunny Picnic, Midnight Letters, Seaside Postcard, Lavender Fields, Greenhouse; light + dark, WCAG AA contrast checked by a unit test
+- [x] Themes work offline (bundled)
+- [x] Theme persistence tests (pgTAP); rendering checked in the browser
 - **Exit:** applying a theme on one phone changes the other within seconds; every theme passes contrast tests.
 
 ### M7: Hardening and release
