@@ -30,17 +30,26 @@ Status: **Proposed (Phase 0)**. Every integration sits behind an interface in `s
 
 ## B. Push notifications
 
-One `send-notifications` Edge Function decides *what* to send (preferences, quiet hours, idempotency) and sends it with Web Push to each of the user's installed devices.
+One `send-notifications` Edge Function decides *what* to send (preferences, quiet hours, idempotency) and sends it to each of the person's devices: Web Push for the installed web app, Expo's push service for the Android and iPhone apps. It's called every minute by `pg_cron` with a shared secret (`x-cron-secret`), not by the app, so JWT verification is off for it in `config.jsonc`.
+
+Secrets (Edge Function): `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (a `mailto:` contact for the push services), `NOTIFY_CRON_SECRET`. Vault (database): `notifications_function_url`, `notifications_cron_secret` (the same value as `NOTIFY_CRON_SECRET`). Until the Vault entries exist the cron job does nothing.
 
 ### B1. Web Push (both phones)
 
 - Works in Chrome on Android, and on iPhone (iOS 16.4+) **only once the web app has been added to the Home Screen**. A Safari tab can't subscribe.
 - Permission must be requested from a direct tap (required on iPhone, good manners on Android), so onboarding has an "Enable notifications" step with a button. It's never requested automatically.
-- The service worker subscribes with our VAPID public key; the subscription (endpoint + keys) is saved to `user_devices` (`channel = 'webpush'`).
-- The Edge Function signs with the VAPID private key and encrypts the payload (RFC 8291). We'll pick a Deno-compatible Web Push library in M5 and verify it on both real phones before relying on it.
+- The page subscribes with our VAPID public key; the subscription (endpoint + keys) is saved to `push_subscriptions` (`platform = 'web'`).
+- The Edge Function signs with the VAPID private key and encrypts the payload (RFC 8291) using `npm:web-push`. Verified locally against FCM (a made-up token got 404 and the device was removed); delivery to real phones still has to be checked.
 - The service worker shows the notification and, on tap, focuses the app and navigates to the payload's route.
 - Endpoints that return 404/410 (e.g. the icon was removed) are disabled.
 - App icon badges (Badging API) are available once notifications are allowed and can show unopened letters.
+
+### B2. Expo push (Android and iPhone apps)
+
+- `expo-notifications` asks for permission from a tap, gets an Expo push token and saves it to `push_subscriptions`.
+- The sender posts to `https://exp.host/--/api/v2/push/send`; Expo forwards to FCM (Android) or APNs (iPhone).
+- This needs store credentials on the Expo project: an FCM v1 service account key for Android, and an APNs key (Apple Developer Program) for iPhone. Without them the app says push isn't available yet and everything still appears in the in-app list.
+- Tapping a notification opens the `route` from its data.
 
 ### Rules
 - Quiet hours and per-module toggles are applied server-side before sending. Notification bodies never include private content.

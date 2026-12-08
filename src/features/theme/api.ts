@@ -9,7 +9,8 @@ import type { ThemeMode } from '@/theme/types';
 
 const workspaceThemeKey = (coupleId: string | undefined) =>
   ['theme', 'workspace', coupleId] as const;
-const personalThemeKey = (userId: string | null | undefined) => ['theme', 'personal', userId] as const;
+const personalThemeKey = (userId: string | null | undefined) =>
+  ['theme', 'personal', userId] as const;
 const catalogueKey = ['theme', 'catalogue'] as const;
 const favouritesKey = ['theme', 'favourites'] as const;
 

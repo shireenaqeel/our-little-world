@@ -383,3 +383,33 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Checked**
 - Browser test with both partners open: Sam applied Midnight Letters and Alex's Home switched 8 seconds later. Sam's own Greenhouse theme didn't affect Alex. Favourites filter and going back to the shared theme both worked. No console errors.
+
+## 2026-12-10: Notifications
+
+**Done**
+- Migration `20261210000002_notifications.sql`: `push_subscriptions`, `notification_preferences` and the `notifications` queue/history. Triggers queue rows for new letters (and a sealed letter's unlock time), event invitations, new shared memories, list items given to your partner and gratitude turns. `schedule_notifications()` adds event reminders (repeating events expanded in their own time zone) and countdown days at 9 am in each person's zone. Withdrawing or moving the source removes pending rows.
+- `pg_cron` runs every minute and posts to the `send-notifications` Edge Function through `pg_net`, with the function URL and a shared secret read from Vault. The function claims due rows (`for update skip locked`), applies preferences, holds anything that lands in quiet hours until they end (in the person's own time zone), and sends with Web Push (VAPID, `npm:web-push`) and Expo push. Dead subscriptions are deleted; real failures retry up to five times. A second job prunes rows older than 180 days.
+- Web: "Turn on notifications" in Settings → Notifications (only from a tap), push and tap handlers in the service worker. Phone apps: `expo-notifications` token registration and tap → screen, including from a cold start.
+- Settings → Notifications: this device, a master switch, per-area toggles, quiet hours, your devices. A bell with an unread count on Home and a history screen (tap opens the right screen and marks it read).
+- 26 pgTAP tests (240 in total) and 17 unit tests for the endpoint check, quiet hours and the send/skip/defer decision.
+
+**Decisions**
+- Notifications are written by the database, not the app, so neither of us can push arbitrary text to the other, and the text names who did something but never what they wrote. Payloads pass through Google/Apple/Mozilla.
+- Expo push for the native apps rather than talking to FCM and APNs directly: one HTTP call, and Expo holds the store credentials. It still needs an FCM key and an APNs key added to the Expo project before phones get anything; until then the app says so and the in-app list still works.
+- Quiet hours defer rather than drop, so nothing is lost overnight.
+
+**Found while testing**
+- Postgres regexes don't allow repetition counts over 255, so the endpoint length is checked separately.
+- Headless Chromium never finishes `pushManager.subscribe()` (no push service keys), which showed that a stalled browser would leave the button spinning. Added time limits with a clear message.
+
+**Checked**
+- Locally, end to end: Sam wrote Alex a letter and within a minute cron had run, the function had signed a real Web Push request to FCM (a made-up token, so FCM answered 404 and the device was removed) and the row was marked sent. Calling the function without the secret gets 403. With quiet hours covering "now", a new letter was moved to the end of the window; a muted kind was skipped.
+- Browser as Alex: bell showed 2 unread, history opened the letter and the count dropped, toggles saved. A push delivered straight to the service worker was shown, and a link to another site in the payload was reduced to `/`.
+
+**Not yet checked**
+- A real subscription from a phone (needs the hosted deploy) and Expo push on a real device (needs FCM/APNs credentials).
+
+**Release steps (hosted)**
+- `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:… NOTIFY_CRON_SECRET=…` and deploy the function.
+- Add the two Vault entries in the hosted database: `notifications_function_url` (`https://<project>.supabase.co/functions/v1/send-notifications`) and `notifications_cron_secret`.
+- `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in the web build environment and in the Expo project environment.

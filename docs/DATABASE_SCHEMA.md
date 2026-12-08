@@ -66,9 +66,9 @@ location_kind_t     ('visited','want_to_visit','date_spot','travel')
 mood_t              ('joyful','calm','grateful','tired','stressed','sad','excited','loved','meh')
 reaction_t          ('heart','hug','laugh','wow','proud','sparkle')
 theme_mode_t        ('light','dark','system')
-notification_kind_t ('shared_update','new_letter','surprise_unlocked','event_upcoming','countdown',
-                     'daily_question','task_update','new_memory','ritual_reminder','capsule_unlocked')
-notification_status_t ('pending','sent','failed','suppressed')
+notification_kind_t ('letter','letter_unlocked','event_invite','event_reminder','countdown',
+                     'memory','list_item','gratitude')
+-- notifications.status is text: 'pending','sending','sent','skipped','failed'
 ```
 
 Open-when categories, list categories and question categories are `text` with check constraints (easier to extend than enums).
@@ -110,8 +110,7 @@ RLS: read/update if member. Insert only via `rpc('create_workspace')`.
 - Tokens are 22-character base64url strings (128 random bits), shown once and stored only as a SHA-256 hash.
 - Failed attempts are rate-limited per user (`private.rate_limit_events`).
 
-**user_devices**: `id`, `user_id`, `webpush_endpoint` (unique), `webpush_p256dh`, `webpush_auth`, `platform` (`android` / `ios`, for display), `user_agent`, `app_version`, `last_seen_at`, `disabled_at`, `created_at`.
-RLS: own rows only. Endpoints that return 404/410 are disabled automatically.
+Devices that receive push are in `push_subscriptions` (§4.11).
 
 ### 4.2 Memories
 
@@ -308,11 +307,23 @@ Check: bundled ⇒ `couple_id is null`; user_upload ⇒ `couple_id is not null a
 
 ### 4.11 Notifications
 
-**notification_preferences**: `user_id` PK, `enabled`, `quiet_start time`, `quiet_end time`, one boolean per `notification_kind_t`, `daily_question_time time`, `updated_at`.
+**push_subscriptions**: `id`, `user_id` (defaults to the caller), `platform` (`web` / `ios` / `android`), for web: `endpoint`, `p256dh`, `auth_secret`; for the phone apps: `expo_token`; `label`, `last_used_at`, `created_at`. Unique per user on `endpoint` and on `expo_token`.
+Web endpoints must be on a known push service (`fcm.googleapis.com`, `updates.push.services.mozilla.com`, `web.push.apple.com`, `*.notify.windows.com`) and at most 2,000 characters, so the sender can never be pointed at an internal address. Expo tokens must look like `ExponentPushToken[…]`. RLS: own rows only. Subscriptions that the push service reports gone (404/410, `DeviceNotRegistered`) are deleted by the sender.
 
-**notification_logs**: `id`, `user_id`, `couple_id`, `kind`, `title`, `body`, `route` (deep-link path), `source_table`, `source_id`, `scheduled_for`, `status`, `attempts`, `last_error`, `sent_at`, `read_at`, `created_at`.
-`unique (user_id, kind, source_id, scheduled_for)` makes sending idempotent. Users can read and mark-read their own rows. Only the service role writes.
-Index `(status, scheduled_for)`.
+**notification_preferences**: `user_id` PK, `enabled`, `muted_kinds notification_kind_t[]`, `quiet_start time`, `quiet_end time`, `updated_at`. No row means everything on with no quiet hours. Own row only.
+
+**notifications**: `id`, `user_id`, `couple_id`, `kind`, `title`, `body`, `route` (an in-app path, checked by regex), `source_id`, `scheduled_for`, `status`, `attempts`, `last_error`, `sent_at`, `read_at`, `created_at`.
+`unique (user_id, kind, source_id, scheduled_for)` makes queuing idempotent. Rows are written only by triggers and the scheduler (security definer); people can read their own rows once `scheduled_for` has passed and can only change `read_at`. Titles and bodies say who did what ("Sam wrote you a letter") and never include private content.
+
+What queues a notification:
+- a new letter (to the recipient), and its unlock time for a sealed one; taking a letter back or changing its unlock time removes the pending row
+- being invited to an event
+- a new shared memory (private ones never notify)
+- a list item given to your partner
+- a gratitude entry: "your turn" for the other person, then "open" for both once both have written
+- `private.schedule_notifications()`, run by the sender every minute: event reminders over the next two days (repeating events expanded in the event's own time zone) and each countdown's day at 09:00 in each person's time zone. Moving or deleting the event or countdown removes pending rows.
+
+`claim_notifications(limit)` (service role only) takes due rows with `for update skip locked`, marks them `sending` and bumps `attempts`. Two `pg_cron` jobs: `send-notifications` every minute (posts to the Edge Function through `pg_net`, with the URL and a shared secret read from Vault) and `prune-notifications` daily (deletes rows older than 180 days).
 
 ### 4.12 Internal (schema `private`, not exposed)
 
@@ -380,5 +391,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 0011 | surprise boxes | 3 |
 | 20261209000004 | inspiration_collections, inspiration_items, link_previews; storage cases for idea photos and preview thumbnails | M4 |
 | 20261210000001 | five more bundled themes in the catalogue | M6 |
-| 0013 | user_devices, notification_preferences, notification_logs, cron jobs | 7 (pulled into release 1, see plan) |
+| 20261210000002 | push_subscriptions, notification_preferences, notifications; queuing triggers, `schedule_notifications`, `claim_notifications`; `pg_cron` jobs | M5 |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

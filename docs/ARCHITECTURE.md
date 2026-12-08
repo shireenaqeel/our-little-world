@@ -229,7 +229,7 @@ Deep links use the scheme `ourlittleworld://` (e.g. `ourlittleworld://letters/<i
 1. The recipient's app lists `letters` (metadata: title, sender, `unlock_at`).
 2. The body is in `letter_contents`. Its RLS policy only returns the row to the recipient when `now() >= unlock_at`. A direct API call before then returns nothing.
 3. On open, the app calls `rpc('mark_letter_opened')`, which writes `letter_unlocks`.
-4. Separately, a `pg_cron` job calls `send-notifications`, which finds letters that just became unlocked and pushes a notification. If the job is late, only the notification is late; access is unaffected.
+4. Separately, writing the letter queued a notification for `unlock_at`. A `pg_cron` job calls `send-notifications` every minute, which sends whatever is due. If the job is late, only the notification is late; access is unaffected.
 
 ## 7. Environments
 

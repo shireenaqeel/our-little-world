@@ -13,6 +13,7 @@ import { ToastHost } from '@/components/feedback/Toast';
 import { useAuth } from '@/features/auth/auth-store';
 import { useAuthListener } from '@/features/auth/useAuthListener';
 import { useMyProfile } from '@/features/profile/api';
+import { useNotificationTaps } from '@/features/notifications/push';
 import { usePersonalThemeSync, useWorkspaceThemeSync } from '@/features/theme/api';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { queryClient } from '@/lib/query-client';
@@ -56,6 +57,7 @@ function AppNavigator() {
   const workspace = useMyWorkspace();
   useWorkspaceThemeSync(workspace.data?.coupleId);
   usePersonalThemeSync();
+  useNotificationTaps();
 
   if (signedIn && (profile.isPending || workspace.isPending)) {
     return (
@@ -109,6 +111,7 @@ function AppNavigator() {
           <Stack.Screen name="plan" />
           <Stack.Screen name="letters" />
           <Stack.Screen name="idea" />
+          <Stack.Screen name="notifications" />
           <Stack.Screen name="invite" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>

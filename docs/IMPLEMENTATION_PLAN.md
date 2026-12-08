@@ -150,12 +150,13 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - **Exit:** previews work for each provider; private/broken links show the fallback.
 
 ### M5: Notifications
-- [ ] "Enable notifications" button (tap-initiated, required on iPhone), Web Push subscription via the service worker, VAPID keys, notification tap → route. One channel for both phones.
-- [ ] Device management (one subscription per installed phone), auto-disable dead endpoints
-- [ ] `send-notifications` Edge Function sending Web Push + `pg_cron` schedule; idempotent logs; receipts
-- [ ] Triggers for: new shared update, new letter, letter unlocked, event reminder, countdown, daily question, list item assigned/completed, new memory
-- [ ] Preferences per module, quiet hours (timezone-aware), notification history screen
-- [ ] Deep links from notifications
+- [x] "Turn on notifications" button (tap-initiated, required on iPhone), Web Push subscription, VAPID keys, notification tap → route. Expo push for the Android and iPhone apps.
+- [x] Device list with remove; dead subscriptions are deleted by the sender
+- [x] `send-notifications` Edge Function (Web Push + Expo push) + `pg_cron` every minute; idempotent queue; retries up to 5 times
+- [x] Triggers for: new letter, letter unlocked, event invite, event reminder, countdown day, list item given to you, new shared memory, gratitude turn/open (daily question and shared updates come with those features)
+- [x] Preferences per area, quiet hours in your own time zone, notification history screen with an unread bell on Home
+- [x] Deep links from notifications
+- [ ] Delivery checked on both real phones (needs the hosted deploy; Expo push also needs FCM and APNs credentials)
 - **Exit:** each notification type delivered to both installed web apps (Android Chrome and iPhone Home Screen), respects quiet hours, opens the right screen.
 
 ### M6: Theme Store v1

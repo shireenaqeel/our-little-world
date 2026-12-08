@@ -51,6 +51,11 @@ export default function UsScreen() {
           onPress={() => router.push('/settings/appearance')}
         />
         <ListRow
+          icon="notifications-outline"
+          label="Notifications"
+          onPress={() => router.push('/notifications')}
+        />
+        <ListRow
           icon="settings-outline"
           label="Settings"
           onPress={() => router.push('/settings')}

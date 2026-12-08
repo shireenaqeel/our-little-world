@@ -67,7 +67,8 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | Supabase publishable key (`sb_publishable_…`) | `.env` → `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; GitHub Actions for deploys | Yes (RLS-limited, same as the legacy anon key) |
 | Supabase secret key (`sb_secret_…`) | Supabase Edge Function secrets only (`SUPABASE_SECRET_KEY`, injected by the platform) | **Never** |
 | Web Push VAPID **public** key | `.env` → `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Yes (public by design) |
-| Web Push VAPID **private** key | Edge Function secret only | **Never** |
+| Web Push VAPID **private** key | Edge Function secret only (`VAPID_PRIVATE_KEY`); locally in `supabase/functions/.env` (git-ignored) | **Never** |
+| Notification cron secret | Edge Function secret `NOTIFY_CRON_SECRET` and Vault `notifications_cron_secret`; locally in `supabase/functions/.env` | **Never** |
 | Cloudflare Pages deploy token | GitHub Actions secret only | **Never** |
 | SMTP credentials (custom email) | Supabase Auth settings (dashboard) | **Never** |
 | Native build config (Supabase URL + publishable key) | Expo project environment variables (`production`, `preview`); the key is marked sensitive so build logs hide it | Yes (same public values as the web app) |
@@ -88,6 +89,14 @@ Rules:
 - The two owners' addresses are in the hosted `private.allowed_signup_emails` table only, never in the repo.
 - The pgTAP security tests run against the hosted database with `npm run test:db:hosted`, each file inside a transaction that is rolled back. 79 pass as of 2026-12-08; afterwards no test users or pgTAP remain on the project.
 - Supabase's free plan won't apply custom email templates while using its built-in sender, and that sender only delivers to members of the organisation. Custom SMTP fixes both: `scripts/setup-email.sh` asks for the Gmail address and app password with hidden input and pushes them straight to Supabase, so they're never written to disk, committed or pasted anywhere.
+
+## 4b. Notifications
+
+- The sender has no user-facing entry point: it accepts only POSTs carrying the cron secret (compared in constant time) and uses the service role only after that check.
+- Notification rows are created by database triggers, never by the app, so a member can't send their partner arbitrary text. People can only read their own rows (and only once due) and can only change `read_at`.
+- Text names who did something, never what they wrote: letter bodies, gratitude entries, private memories and locked content never appear in a push payload, which passes through Google's, Apple's or Mozilla's servers.
+- Push endpoints are restricted to known push services by a database check and re-checked by the sender before any request, so a stored subscription can't make the server call an internal address.
+- The service worker and the app open only same-site paths from a tapped notification.
 
 ## 5. Sessions on device
 
