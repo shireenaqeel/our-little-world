@@ -108,7 +108,7 @@ Rules:
 | Letter/gift/box/capsule **content** | Sender always; recipient only after unlock |
 | Daily question answers | Own always; partner's after answering |
 | Gratitude entries | Own always; partner's per round reveal rule |
-| Profile | Self + current partner |
+| Profile (name, photo, avatar look, pronouns, today's mood) | Self + current partner |
 | Device tokens, notification logs, personal theme prefs | Self only |
 
 Other commitments:
@@ -186,6 +186,7 @@ pgTAP suites in `supabase/tests/` run locally and in CI with three users (A, B i
 7. C cannot change A & B's workspace theme. B can.
 8. A theme asset row can't reference another couple's storage path.
 9. Recovery codes: unreadable by every client role, need the password to create, work once, sign out every device, lock after five wrong tries, and don't reveal which emails have accounts.
+9. Avatar looks: only known keys and values are accepted (no markup, extra keys or nested data); pronouns are length-limited; the mood time is set by the server only; the partner can read but not change them; outsiders and anonymous users can't read them.
 9. A cannot read B's answer before answering.
 10. Every `public` table has RLS enabled (catalogue query).
 11. Sign-up with an email not on the allowlist is rejected.

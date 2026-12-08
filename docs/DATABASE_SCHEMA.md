@@ -53,6 +53,7 @@ Every policy targets the `authenticated` role only. `anon` has no access to any 
 ```sql
 visibility_t        ('private','shared')
 member_role_t       ('owner','member')
+mood_weather_t      ('sun','part','rain','storm','rainbow','sleepy')
 media_kind_t        ('image','video','audio')
 memory_kind_t       ('moment','keepsake')            -- keepsake = Memory Museum item
 letter_kind_t       ('letter','open_when','scheduled','appreciation','audio')
@@ -88,8 +89,11 @@ erDiagram
   profiles ||--|| notification_preferences : has
 ```
 
-**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, timestamps.
+**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, `avatar_look jsonb`, `pronouns` (1–24, trimmed), `mood mood_weather_t`, `mood_set_at`, timestamps.
 RLS: read self + current partner; update self only. Row is created by a trigger on `auth.users` insert.
+- `avatar_look` describes the drawn avatar: exactly the keys `skin, face, hair, hairColor, eyes, brows, mouth, facial, glasses, top, topColor, extra`, each a string from a fixed list. `private.is_valid_avatar_look()` enforces this in a check constraint, so a look can't hold anything else. `null` means the app picks a default look.
+- `mood_set_at` is written only by a trigger when `mood` changes; clients can't set it. The app treats a mood from an earlier day (in the viewer's timezone) as unset.
+- Clients can update `display_name, avatar_path, timezone, birthday, onboarded_at, avatar_look, pronouns, mood` on their own row.
 
 **couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `created_by`, timestamps.
 RLS: read/update if member. Insert only via `rpc('create_workspace')`.
@@ -363,6 +367,7 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 0002 | profiles, couples, couple_members, invitations, helpers, workspace RPCs, sign-up allowlist + auth hook | 1 |
 | 0003 | themes catalogue, workspace/personal theme preferences, theme_favourites | 1 |
 | 0004 | storage buckets + policies, `can_read_object` / `can_write_object` | 1–2 |
+| 20261207000001 | `avatar_look`, `pronouns`, `mood`, `mood_set_at` on profiles; `mood_weather_t`; look validation; mood timestamp trigger | M1.5 |
 | 0005 | memories, albums, media, tags, favourites, milestones | 2 |
 | 0006 | daily_updates, update_reactions | 2 |
 | 0007 | shared_lists, list_items | 2 |

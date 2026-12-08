@@ -16,6 +16,7 @@ export default function SettingsLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'Settings' }} />
       <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
+      <Stack.Screen name="avatar" options={{ title: 'Your avatar' }} />
       <Stack.Screen name="appearance" options={{ title: 'Appearance' }} />
       <Stack.Screen name="recovery-code" options={{ title: 'Recovery code' }} />
     </Stack>

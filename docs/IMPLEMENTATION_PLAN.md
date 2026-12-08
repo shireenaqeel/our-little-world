@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **Phase 0 complete, awaiting approval.** Nothing in Phase 1+ starts until the open decisions below are answered.
+Status: **M1 complete (2026-12-04). M1.5, Our world (avatars and the room), in progress.** The visual direction changed on 2026-12-07; see decision D9.
 
 Related: [ARCHITECTURE](ARCHITECTURE.md) · [DATABASE_SCHEMA](DATABASE_SCHEMA.md) · [SECURITY](SECURITY.md) · [API_INTEGRATIONS](API_INTEGRATIONS.md) · [DEVLOG](DEVLOG.md)
 
@@ -80,6 +80,7 @@ Each milestone ends with: app runs on a real device, tests pass, RLS tests pass,
 | # | Milestone | Covers (requirement phase) | Size |
 | --- | --- | --- | --- |
 | M1 | Foundation | Phase 1 | L |
+| M1.5 | Our world: avatars and the room | Design direction (D9) | M |
 | M2 | Core shared features | Phase 2 | XL |
 | M3 | Letters, bouquets, questions | Phase 3 (part) | L |
 | M4 | Inspiration board | Phase 4 (part) | M |
@@ -107,6 +108,16 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [x] Tab navigation shell with empty states
 - [x] pgTAP: membership cap, invite expiry/reuse, cross-couple isolation (35 tests); recovery codes (22 tests)
 - **Exit:** two test accounts, one in the web app installed on an Android phone and one installed on an iPhone, pair with each other; a third account can't join; a non-allowlisted email can't sign up; security headers verified on the deployed site.
+
+### M1.5: Our world (avatars and the room)
+- [x] Avatar look stored on the profile (validated server-side), pronouns (optional), daily mood as weather (20 pgTAP tests)
+- [x] Avatar drawing: layered vector parts (skin tones, face shapes, hair styles and colours, eyes, brows, mouths, facial hair, glasses, tops, accessories)
+- [x] Avatar studio: edit your own look, random look, pronouns (Us → Your avatar, Settings → Your avatar)
+- [x] Home becomes the room: isometric illustration, both avatars, tap the floor to walk, objects open their features (or say which milestone brings them), day and night versions
+- [x] Mood weather: set yours, see your partner's on their avatar
+- [x] Objects take priority over avatars when tapped, so an avatar never blocks one
+- [x] Accessible fallback: every object is also a plain button; reduced motion respected
+- **Exit:** both avatars show in the room on both phones; a look or mood set on one phone shows on the other after refresh; a malformed look is rejected by the database.
 
 ### M2: Core shared features
 - [ ] Upload pipeline (picker/camera → resize → strip EXIF → upload → signed URL cache), tested with photos from both phones (iPhone HEIC → JPEG)
@@ -203,11 +214,12 @@ Quotas worth watching: Supabase storage/egress (media), GitHub Actions minutes f
 
 ## 7. Blockers (need the owner)
 
-| Blocker | Blocks | Action |
+| Blocker | Blocks | Status / action |
 | --- | --- | --- |
-| Supabase project | Deploying the web app (M1); local dev works without it | Create a free project, or log in once with `npx supabase login` so I can create and set it up |
-| Cloudflare account | Deploying the web app (M1) | Create a free account; log in once with `npx wrangler login` so I can deploy, and later add a scoped deploy token as a GitHub Actions secret |
-| Domain + SMTP | Production auth emails (M7) | Pick a provider and domain |
+| Supabase project | Deploying the web app (M1) | **Done** (2026-12-03): project `our-little-world`, Mumbai |
+| Cloudflare account | Deploying the web app (M1) | **Done** (2026-12-03): `our-little-world-em1.pages.dev`. A scoped deploy token for GitHub Actions is still to add. |
+| Auth emails (SMTP) | Sign-up and reset codes reaching real inboxes | Gmail SMTP via `scripts/setup-email.sh`. The first app password was refused; needs a re-run and a test sign-up to confirm codes arrive. |
+| Domain | Nicer address, own email sender (M7, optional) | Not needed while `*.pages.dev` and Gmail work |
 
 ## 8. Decisions needed before M1
 
@@ -221,6 +233,7 @@ Quotas worth watching: Supabase storage/egress (media), GitHub Actions minutes f
 | D6 | App identity | Display name "Our Little World", Home Screen name "Our World". (No package ID needed while there's no native app.) |
 | D7 | Supabase region | **Decided:** Mumbai (`ap-south-1`), nearest to both of us. |
 | D8 | Web app URL | **Decided:** `https://our-little-world-em1.pages.dev` (free; `our-little-world.pages.dev` was taken). Permanent once installed. |
+| D9 | Visual direction | **Decided (2026-12-07):** the app should feel like a small game rather than a plain scrapbook. Home is an illustrated isometric room where objects open features, and each of us has a custom 2D avatar. Chosen over 3D for load time, battery and older Android phones. Replaces the earlier "avoid decorative animation" guidance. See ARCHITECTURE.md §9. |
 
 ## 9. Working agreement
 

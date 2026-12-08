@@ -192,33 +192,45 @@ export type Database = {
       };
       profiles: {
         Row: {
+          avatar_look: Json | null;
           avatar_path: string | null;
           birthday: string | null;
           created_at: string;
           display_name: string;
           id: string;
+          mood: Database['public']['Enums']['mood_weather_t'] | null;
+          mood_set_at: string | null;
           onboarded_at: string | null;
+          pronouns: string | null;
           timezone: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          avatar_look?: Json | null;
           avatar_path?: string | null;
           birthday?: string | null;
           created_at?: string;
           display_name?: string;
           id: string;
+          mood?: Database['public']['Enums']['mood_weather_t'] | null;
+          mood_set_at?: string | null;
           onboarded_at?: string | null;
+          pronouns?: string | null;
           timezone?: string;
           updated_at?: string;
         };
         Update: {
+          avatar_look?: Json | null;
           avatar_path?: string | null;
           birthday?: string | null;
           created_at?: string;
           display_name?: string;
           id?: string;
+          mood?: Database['public']['Enums']['mood_weather_t'] | null;
+          mood_set_at?: string | null;
           onboarded_at?: string | null;
+          pronouns?: string | null;
           timezone?: string;
           updated_at?: string;
         };
@@ -385,6 +397,7 @@ export type Database = {
     };
     Enums: {
       member_role_t: 'owner' | 'member';
+      mood_weather_t: 'sun' | 'part' | 'rain' | 'storm' | 'rainbow' | 'sleepy';
       theme_mode_t: 'light' | 'dark' | 'system';
       visibility_t: 'private' | 'shared';
     };
@@ -499,6 +512,7 @@ export const Constants = {
   public: {
     Enums: {
       member_role_t: ['owner', 'member'],
+      mood_weather_t: ['sun', 'part', 'rain', 'storm', 'rainbow', 'sleepy'],
       theme_mode_t: ['light', 'dark', 'system'],
       visibility_t: ['private', 'shared'],
     },

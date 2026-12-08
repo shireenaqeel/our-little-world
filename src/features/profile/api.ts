@@ -12,7 +12,14 @@ export { profileKeys };
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 type ProfileUpdate = Pick<
   Database['public']['Tables']['profiles']['Update'],
-  'display_name' | 'avatar_path' | 'timezone' | 'birthday' | 'onboarded_at'
+  | 'display_name'
+  | 'avatar_path'
+  | 'timezone'
+  | 'birthday'
+  | 'onboarded_at'
+  | 'avatar_look'
+  | 'pronouns'
+  | 'mood'
 >;
 
 export function useMyProfile() {

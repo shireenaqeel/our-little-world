@@ -7,8 +7,14 @@ import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import { CoupleCard } from '@/components/workspace/CoupleCard';
+import { WorldStage, type RoomPerson } from '@/components/world/WorldStage';
+import { useUserId } from '@/features/auth/auth-store';
 import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
-import { useMyProfile } from '@/features/profile/api';
+import { resolveLook } from '@/features/avatar/look';
+import { currentMood, type Mood } from '@/features/world/mood';
+import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
+import { useToast } from '@/components/feedback/Toast';
+import { friendlyError } from '@/lib/errors';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -25,6 +31,22 @@ export default function HomeScreen() {
   const { data: profile } = useMyProfile();
   const { data: workspace } = useMyWorkspace();
   const recovery = useRecoveryCodeCreatedAt();
+  const userId = useUserId();
+  const people: RoomPerson[] = (workspace?.members ?? []).map((m) => ({
+    id: m.userId,
+    name: m.displayName,
+    look: resolveLook(m.avatarLook, m.userId),
+    isMe: m.userId === userId,
+    mood: currentMood(m.mood, m.moodSetAt),
+  }));
+  const updateProfile = useUpdateProfile();
+  const toast = useToast((s) => s.show);
+  const setMood = (mood: Mood | null) =>
+    updateProfile.mutateAsync({ mood }).catch((e: unknown) => {
+      toast(friendlyError(e), 'error');
+      throw e;
+    });
+  const hasOwnLook = !!profile?.avatar_look;
   const now = new Date();
 
   return (
@@ -38,6 +60,21 @@ export default function HomeScreen() {
           {profile?.display_name ? `, ${profile.display_name}` : ''}
         </Text>
       </View>
+
+      {workspace ? (
+        <WorldStage people={people} onSetMood={setMood} savingMood={updateProfile.isPending} />
+      ) : null}
+
+      {profile && !hasOwnLook ? (
+        <Card tone="alt">
+          <ListRow
+            icon="happy-outline"
+            label="Make your avatar"
+            detail="Pick your hair, outfit and more"
+            onPress={() => router.push('/settings/avatar')}
+          />
+        </Card>
+      ) : null}
 
       {workspace ? <CoupleCard workspace={workspace} /> : null}
 

@@ -185,3 +185,58 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next:** an email notice when a recovery code is used (needs the transactional email work).
 
+---
+
+## 2026-12-07: Demo recording, new visual direction, our world
+
+**Done**
+- Recorded a two-phone walkthrough of M1 (iPhone and Android emulation side by side) against the local stack, for sharing what's built so far. Not stored in the repo.
+- Built a clickable prototype of a game-like Home: an isometric room where objects open features, two custom avatars that walk and show their mood as weather, and an avatar studio. Used it to agree the direction before building it into the app.
+
+**Decisions**
+- **D9: the app becomes a small game for two.** Home is the room, each of us has a custom 2D avatar. 2D vector art rather than 3D: it loads fast, runs on older Android phones, and adding outfits is cheap. The earlier "avoid decorative animation" guidance no longer applies; reduced motion is still respected.
+- **New milestone M1.5 (Our world)** before M2, so the M2 screens are built in the new style from the start rather than restyled later.
+- **Objects beat avatars on tap.** In the prototype an avatar standing in front of the date deck swallowed the tap. In the app, hit-testing checks objects first and avatars never take taps.
+
+**Database (M1.5)**
+- Migration `20261207000001_avatars_and_mood.sql`: `avatar_look`, `pronouns`, `mood`, `mood_set_at` on `profiles`.
+- **Decision: the avatar is data, checked by the database.** It's a 12-key JSON object, and a check constraint compares every key and value with the allowed options. Nothing a client sends can end up as markup or arbitrary data, and the app can draw any stored look. Adding a new hairstyle means a small migration, which is an acceptable price.
+- **Decision: mood lives on the profile, not in its own table.** Only today's mood matters for now, and profile RLS (self + partner) already fits. A trigger stamps `mood_set_at`, and clients can't write it. A mood history can come later with daily updates.
+- 20 new pgTAP tests (77 total), all passing; `db lint` clean.
+
+**Avatar drawing (M1.5)**
+- Added `react-native-svg` (15.16, the version Expo pins for SDK 58). `npm audit`: still 0 high/critical; the same 20 moderate build-time findings as before.
+- `src/features/avatar/look.ts` holds the allowed parts, a zod schema, a seeded default look per person and a random look. `src/components/avatar/AvatarFigure.tsx` draws a look as layered shapes on a 120 × 170 canvas, full body or head only.
+- A unit test reads the migration and checks that the app's option lists match the database's exactly, so the two can't drift apart.
+
+**Avatar studio (M1.5)**
+- `settings/avatar`: a large preview, a row of part tabs, and option tiles that show your own avatar with that option applied (head close-ups; full figure for tops). Colour parts are swatches. "Surprise me" rolls a random look. Pronouns are optional. Reached from Us and Settings.
+- You can only edit your own avatar. RLS already limits updates to your own row, and the partner sees it read-only.
+- Bug found in the browser check: the round backdrop painted over the avatar on the web (a positioned element paints above an unpositioned one). The avatar now sits in its own layer.
+- Checked in a phone-sized browser against the local stack: change hair, colour and extras, add pronouns, save, reload. The saved look and pronouns come back.
+
+**The room on Home (M1.5)**
+- `features/world/geometry.ts` holds the room's coordinates: the floor-to-screen mapping and its inverse, furniture boxes, wall placement, object tap areas and where your avatar stands for each one. The drawing and the hit-testing read the same numbers. `hitTest` checks objects (and their label tags) before the floor, and the jar wins over the fridge it sits on. Unit-tested, including round trips at different screen sizes.
+- `components/world/RoomDrawing.tsx` draws the room as one static SVG (walls, window, photo wall, calendar showing today's date, chore board, door, doormat letters, rug, plant, sofa, lamp, fridge, jar, coffee table with the date deck, label tags). It is memoised and ignores touches.
+- `components/world/WorldStage.tsx` puts both avatars on top and takes every tap on the room in one place: tap the floor and your avatar walks there; tap an object and your avatar walks over, then its card opens. Avatars never receive touches. Nearer avatars are drawn in front. Under reduced motion the avatar moves straight to the spot.
+- A row of place buttons under the room opens the same cards for screen readers and keyboards.
+- Day and night palettes follow the app's light/dark mode (moon and stars in the window, lamp glow at night).
+- Home shows the room above the couple card, plus a "Make your avatar" card until you've saved one. People who haven't designed an avatar get a stable default look based on their id.
+- Decision: walking uses React Native's own `Animated` rather than adding Reanimated. It's two values per avatar, and the native driver handles it on phones.
+- Checked in a phone-sized browser, light and dark, against the local stack with a seeded couple: tapping the floor walks, tapping the date deck while an avatar stands in front of it opens the deck, the place buttons open cards, no console errors.
+
+**Mood weather (M1.5)**
+- Six moods drawn as small weather icons (`components/world/WeatherIcon.tsx`): sunny, a bit cloudy, rainy, stormy, rainbow, sleepy. A test checks the list matches the database enum.
+- Each avatar wears its mood in a bubble above its head. Under the room, a chip shows yours (tap to pick or clear) and one shows your partner's, with spoken labels for screen readers.
+- `currentMood()` drops a mood set on an earlier day, so last night's storm doesn't hang around.
+- The room's cards now open straight away when there's no walk to wait for (reduced motion), which also keeps the component tests free of timers.
+- Checked in the browser with both partners signed in: Sam sets Rainy, Alex sees "Sam: Rainy" and the cloud over Sam's head.
+
+**Checks (M1.5)**
+- Type check, lint, format, 66 unit and component tests, 77 database tests, the 32-step integration flow and the web build all pass.
+- `npm audit`: 22 moderate, 0 high or critical. The two new ones since M1 are fresh advisories in `glob` and `minimatch`, which arrive through jest and the Expo CLI. They're build and test tooling, not part of the app, and the only offered fix is a breaking downgrade, so they stay until upstream updates.
+
+**Next**
+- M2: the Plans tab (lists, calendar, chores), which the fridge, calendar and chore board in the room will open directly.
+- Realtime for the room so a partner's walk and mood show up without a reload.
+

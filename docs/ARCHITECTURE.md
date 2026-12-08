@@ -70,6 +70,7 @@ Versions are pinned to the latest mutually compatible stable releases. M1 starte
 | Forms / validation | react-hook-form + zod | The same zod schemas are reused by Edge Functions. |
 | Dates / timezones | date-fns + `@date-fns/tz` | All timestamps are stored as `timestamptz` (UTC); events also store an IANA timezone. |
 | Images | `expo-image`, `expo-image-picker`, `expo-image-manipulator` | Resize/compress and strip EXIF before upload. |
+| Illustration | `react-native-svg` | The room and avatars are drawn as vector shapes (§9). No image files to host, sharp at any size. |
 | Video / audio | `expo-video`, `expo-audio` | `expo-av` is deprecated and not used. |
 | Session storage | Browser storage (web); `expo-secure-store` adapter kept for native | See SECURITY.md §5. |
 | Local cache | IndexedDB | Query cache and preferences. |
@@ -272,3 +273,37 @@ Both phones run the web build of the app, installed to the Home Screen. It isn't
 **The URL is permanent.** The installed icon, its storage and its push subscription are tied to the site's origin. Changing the URL later means reinstalling the icon and signing in again, so the hosting URL is chosen before first install (see IMPLEMENTATION_PLAN.md decision D8).
 
 A native Android or iOS build stays possible later from the same codebase if it's ever wanted.
+
+## 9. Visual direction: our world
+
+Decided 2026-12-07 (IMPLEMENTATION_PLAN.md D9). The app should feel like a small, cosy game for two, not a productivity app.
+
+**The room is Home.** Home shows an illustrated isometric room drawn as vector graphics (`react-native-svg`). Each object is a doorway to a feature:
+
+| Object | Opens |
+| --- | --- |
+| Fridge door | Lists: groceries, notes (M2) |
+| Date deck on the table | Date ideas (M2 lists, later the date generator) |
+| Letters on the doormat | Letters (M3) |
+| Photo wall | Memories (M2) |
+| Calendar | Calendar and countdowns (M2) |
+| Chore board | Shared chores (M2 lists) |
+| Little jar | Jar of Little Things (M3) |
+| Plant | Our growing garden (later); it grows as we do things together |
+
+Until a feature exists, its object says which milestone brings it.
+
+**Avatars.** Each person designs a 2D avatar in the avatar studio. An avatar is a small JSON description (`profiles.avatar_look`): skin tone, face shape, hair style and colour, eyes, brows, mouth, facial hair, glasses, top and colour, accessory. The app draws it from layered vector parts, so there are no image files to host and it stays sharp at any size. The database checks every key and value against the allowed options (SECURITY.md), so a look can't carry markup or arbitrary data. Options are deliberately broad: a wide range of skin tones, hair textures (curls, coils, braids, buzz, long), facial hair and accessories, with nothing tied to a gender. Pronouns are optional free text.
+
+**Mood weather.** Each person can set today's mood as weather (sunny, a bit cloudy, rainy, stormy, rainbow, sleepy). It's shown above their avatar and to their partner. A mood set on an earlier day is shown as unset (judged on the viewer's own calendar). The server stamps the time a mood was set, so a client can't backdate or extend one. Your partner's mood refreshes when Home reloads its data; live updates come with realtime later.
+
+**Interaction rules.**
+- Tapping the floor walks your avatar there. Tapping an object always opens that object, even when an avatar is standing in front of it: hit-testing checks objects first and avatars never capture taps.
+- Hit-testing is done in plain functions on room coordinates (`src/features/world/geometry.ts`), not with per-shape touch handlers, so it behaves the same on every browser and is unit-tested.
+- Every object is also reachable from a row of ordinary buttons under the room, for screen readers and keyboards.
+- Walking and other motion is skipped when the phone asks for reduced motion.
+- The room has a day and a night palette that follow the app's light/dark mode.
+- Until a feature is built, its object opens a small card that says what will live there and, where one exists, links to the tab that holds it today.
+
+**Performance.** The room is one SVG with a few hundred simple shapes and no filters or blend modes, which keeps it smooth on older Android phones. Avatars animate with transforms only, using React Native's built-in `Animated` (native driver on phones), so the room adds no animation library.
+
