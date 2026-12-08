@@ -450,6 +450,159 @@ export type Database = {
           },
         ];
       };
+      inspiration_collections: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'inspiration_collections_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'inspiration_collections_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      inspiration_items: {
+        Row: {
+          category: string | null;
+          collection_id: string | null;
+          converted_event_id: string | null;
+          converted_list_item_id: string | null;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          personal_note: string;
+          photo_path: string | null;
+          preview_id: string | null;
+          provider: Database['public']['Enums']['link_provider_t'];
+          status: Database['public']['Enums']['inspiration_status_t'];
+          tags: string[];
+          title: string;
+          updated_at: string;
+          url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string | null;
+          collection_id?: string | null;
+          converted_event_id?: string | null;
+          converted_list_item_id?: string | null;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          personal_note?: string;
+          photo_path?: string | null;
+          preview_id?: string | null;
+          provider?: Database['public']['Enums']['link_provider_t'];
+          status?: Database['public']['Enums']['inspiration_status_t'];
+          tags?: string[];
+          title: string;
+          updated_at?: string;
+          url?: string | null;
+        };
+        Update: {
+          category?: string | null;
+          collection_id?: string | null;
+          converted_event_id?: string | null;
+          converted_list_item_id?: string | null;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          personal_note?: string;
+          photo_path?: string | null;
+          preview_id?: string | null;
+          provider?: Database['public']['Enums']['link_provider_t'];
+          status?: Database['public']['Enums']['inspiration_status_t'];
+          tags?: string[];
+          title?: string;
+          updated_at?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'inspiration_items_collection_id_couple_id_fkey';
+            columns: ['collection_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'inspiration_collections';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'inspiration_items_converted_event_id_couple_id_fkey';
+            columns: ['converted_event_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'calendar_events';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'inspiration_items_converted_list_item_id_couple_id_fkey';
+            columns: ['converted_list_item_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'list_items';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'inspiration_items_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'inspiration_items_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'inspiration_items_preview_id_couple_id_fkey';
+            columns: ['preview_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'link_previews';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -643,6 +796,60 @@ export type Database = {
             columns: ['sender_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      link_previews: {
+        Row: {
+          author_name: string | null;
+          couple_id: string;
+          description: string | null;
+          fetched_at: string;
+          id: string;
+          provider: Database['public']['Enums']['link_provider_t'];
+          site_name: string | null;
+          status: string;
+          thumbnail_path: string | null;
+          title: string | null;
+          url: string;
+          url_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_name?: string | null;
+          couple_id: string;
+          description?: string | null;
+          fetched_at?: string;
+          id?: string;
+          provider?: Database['public']['Enums']['link_provider_t'];
+          site_name?: string | null;
+          status?: string;
+          thumbnail_path?: string | null;
+          title?: string | null;
+          url: string;
+          url_hash: string;
+        };
+        Update: {
+          author_name?: string | null;
+          couple_id?: string;
+          description?: string | null;
+          fetched_at?: string;
+          id?: string;
+          provider?: Database['public']['Enums']['link_provider_t'];
+          site_name?: string | null;
+          status?: string;
+          thumbnail_path?: string | null;
+          title?: string | null;
+          url?: string;
+          url_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'link_previews_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
             referencedColumns: ['id'];
           },
         ];
@@ -1478,7 +1685,9 @@ export type Database = {
       countdown_kind_t: 'next_meet' | 'date' | 'anniversary' | 'birthday' | 'holiday' | 'custom';
       event_kind_t:
         'general' | 'date_night' | 'together_time' | 'anniversary' | 'birthday' | 'trip' | 'ritual';
+      inspiration_status_t: 'saved' | 'want_to_try' | 'planned' | 'in_progress' | 'completed';
       letter_kind_t: 'letter' | 'open_when' | 'scheduled' | 'appreciation';
+      link_provider_t: 'instagram' | 'pinterest' | 'youtube' | 'spotify' | 'web';
       media_kind_t: 'image' | 'video';
       member_role_t: 'owner' | 'member';
       memory_kind_t: 'moment' | 'keepsake';
@@ -1609,7 +1818,9 @@ export const Constants = {
         'trip',
         'ritual',
       ],
+      inspiration_status_t: ['saved', 'want_to_try', 'planned', 'in_progress', 'completed'],
       letter_kind_t: ['letter', 'open_when', 'scheduled', 'appreciation'],
+      link_provider_t: ['instagram', 'pinterest', 'youtube', 'spotify', 'web'],
       media_kind_t: ['image', 'video'],
       member_role_t: ['owner', 'member'],
       memory_kind_t: ['moment', 'keepsake'],

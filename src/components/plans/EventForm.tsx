@@ -43,12 +43,21 @@ const REPEATS: { id: Repeat; label: string }[] = [
 type Props = {
   initial?: { event: CalendarEvent; reminders: number[] };
   defaultDate?: string;
+  /** Prefill for a new event, e.g. when planning a saved idea. */
+  defaults?: { title?: string; description?: string; kind?: EventKind };
   submitLabel: string;
   submitting: boolean;
   onSubmit: (result: EventFormResult) => void;
 };
 
-export function EventForm({ initial, defaultDate, submitLabel, submitting, onSubmit }: Props) {
+export function EventForm({
+  initial,
+  defaultDate,
+  defaults,
+  submitLabel,
+  submitting,
+  onSubmit,
+}: Props) {
   const { spacing } = useTheme();
   const userId = useUserId();
   const profile = useMyProfile();
@@ -62,8 +71,8 @@ export function EventForm({ initial, defaultDate, submitLabel, submitting, onSub
   const endParts = e ? zonedParts(new Date(e.ends_at), e.timezone) : null;
   const firstDay = defaultDate ?? toISODate();
 
-  const [title, setTitle] = useState(e?.title ?? '');
-  const [kind, setKind] = useState<EventKind>(e?.kind ?? 'general');
+  const [title, setTitle] = useState(e?.title ?? defaults?.title ?? '');
+  const [kind, setKind] = useState<EventKind>(e?.kind ?? defaults?.kind ?? 'general');
   const [allDay, setAllDay] = useState(e?.all_day ?? false);
   const [startDate, setStartDate] = useState<string | null>(startParts?.date ?? firstDay);
   const [startTime, setStartTime] = useState<string | null>(
@@ -74,7 +83,7 @@ export function EventForm({ initial, defaultDate, submitLabel, submitting, onSub
     e?.all_day ? '21:00' : (endParts?.time ?? '21:00'),
   );
   const [location, setLocation] = useState(e?.location_name ?? '');
-  const [description, setDescription] = useState(e?.description ?? '');
+  const [description, setDescription] = useState(e?.description ?? defaults?.description ?? '');
   const [repeat, setRepeat] = useState<Repeat>(e?.repeat ?? 'none');
   const [repeatUntil, setRepeatUntil] = useState<string | null>(e?.repeat_until ?? null);
   const [isPrivate, setPrivate] = useState(e?.visibility === 'private');

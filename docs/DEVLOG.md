@@ -352,3 +352,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Checked**
 - Browser test (Sam in India, Alex in London): Alex saw the waiting / open-when / sealed groups. The sealed letter showed only the countdown and its India-time unlock converted to London time, with no words on the page. Alex opened a letter, and Sam saw "Opened". In gratitude Alex couldn't see Sam's entry until writing their own, then both showed. In the jar Alex saw "2 notes are waiting", pulled one and saw 1 left. No console errors.
+
+## 2026-12-09: Discover (inspiration board)
+
+**Done**
+- Migration `20261209000004_inspiration.sql`: collections, ideas (link, title, description, note, category, up to 20 tags, status, reference photo, links to the calendar event or bucket-list item they became) and `link_previews`. The board is shared by both of you. Previews are written only by the Edge Function.
+- `supabase/functions/link-preview`, the first Edge Function. YouTube and Spotify use their oEmbed endpoints. Instagram uses Meta's oEmbed only if `META_OEMBED_TOKEN` is set; otherwise it gets a plain card (no scraping). Pinterest and other sites read Open Graph tags through an SSRF guard: http(s) only, ports 80/443, no credentials, every redirect hop's DNS answers must be public addresses, 6 s timeout, size caps. Rate limit: 60 new previews per workspace per hour; results are cached for 7 days.
+- Thumbnails are copied into the private `media` bucket (JPEG/PNG/WebP only, never SVG), so the app never loads images from third-party hosts and partners' IP addresses aren't shared with them.
+- Screens: the Discover board (Paste link, search, collection and status filters, grid), save/edit idea with live preview, idea page (open link, change status, "Plan it" prefills a new event, "Add to the bucket list"), collections.
+- 22 pgTAP tests (204 in total) and 46 unit tests for the guard and the meta parser.
+
+**Found while testing**
+- The tag check constraint calls `private.valid_tags`, which signed-in users couldn't execute, so every insert failed. Granted.
+
+**Checked**
+- Called the function locally: YouTube, Spotify and GitHub previews with stored thumbnails; the metadata IP, `[::1]`, `localtest.me` (resolves to 127.0.0.1) and port 54321 were refused.
+- Browser test as both partners: paste a link, save, plan it, bucket list, collections filter. The partner saw both ideas and the thumbnail. No console errors.
+
+**Known gap**
+- DNS is checked before fetching, but `fetch` resolves again, so a fast DNS rebinding could still slip through. Low risk for a two-person app; noted in SECURITY.md work for later.
