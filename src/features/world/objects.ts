@@ -26,6 +26,7 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
     tag: 'Date deck',
     description: 'Swipe through date ideas. Only the ones you both like are shown together.',
     tab: { href: '/discover', name: 'Discover' },
+    live: true,
   },
   letters: {
     label: 'Letters',

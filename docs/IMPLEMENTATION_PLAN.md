@@ -143,10 +143,10 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - **Exit:** a scheduled letter is unreadable by direct API call until its time, then readable.
 
 ### M4: Inspiration board
-- [ ] Collections, save URL, title/description/notes/category/tags/status, reference photo
-- [ ] `link-preview` Edge Function with YouTube, Spotify, Meta oEmbed and SSRF-guarded Open Graph adapters + fallback card
-- [ ] "Paste link" button (clipboard read on tap), the main way to save links on iPhone
-- [ ] Convert to calendar event / list item
+- [x] Collections, save URL, title/description/notes/category/tags/status, reference photo
+- [x] `link-preview` Edge Function with YouTube, Spotify, Meta oEmbed (only when a token is configured) and SSRF-guarded Open Graph adapters + fallback card
+- [x] "Paste link" button (clipboard read on tap), the main way to save links on iPhone
+- [x] Convert to calendar event / list item
 - **Exit:** previews work for each provider; private/broken links show the fallback.
 
 ### M5: Notifications
