@@ -413,3 +413,16 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:… NOTIFY_CRON_SECRET=…` and deploy the function.
 - Add the two Vault entries in the hosted database: `notifications_function_url` (`https://<project>.supabase.co/functions/v1/send-notifications`) and `notifications_cron_secret`.
 - `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in the web build environment and in the Expo project environment.
+
+## 2026-12-09: Release of Memories, Plans, Letters, Discover, themes and notifications
+
+**Done**
+- Merged PRs #26–#31 into `main` (each green on CI).
+- Hosted database: applied the six migrations from `20261209000001_memories` to `20261210000002_notifications`. The 240 pgTAP security tests pass against the hosted project (each file rolled back).
+- Deployed the `link-preview` and `send-notifications` Edge Functions. Production VAPID keys and the cron secret were generated for the hosted project only (see SECURITY.md §4a) and the two Vault entries were added. A call made from the hosted database the same way the cron job does it came back `200` with an empty queue; a call without the secret gets `403`.
+- Web app deployed to Cloudflare Pages with the production VAPID public key. The new service worker (`v2`, with push handlers) is live and the sign-in page loads with no console errors.
+- Android: `personal` build 4 (APK, 115 MB), declares the notification permission.
+- iOS: `preview` simulator build, installed in the simulator; it opens to the sign-in screen against the live backend.
+
+**Not yet checked**
+- Signing in on the new Android and iOS builds, and a push reaching a real phone. Web push should work once notifications are turned on from the installed web app. The Android and iPhone apps can't receive push until FCM and APNs credentials are added to the Expo project, so they will say push isn't available yet.
