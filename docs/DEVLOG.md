@@ -426,3 +426,19 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Not yet checked**
 - Signing in on the new Android and iOS builds, and a push reaching a real phone. Web push should work once notifications are turned on from the installed web app. The Android and iPhone apps can't receive push until FCM and APNs credentials are added to the Expo project, so they will say push isn't available yet.
+
+## 2026-12-09: Dependency updates
+
+**Done**
+- From Dependabot's minor/patch group (#32): `@hookform/resolvers` 7.0.12, `@tanstack/react-query` 5.108.7, `react-hook-form` 7.93.0, `react-native-screens` 4.31.0. Expo packages brought to the patch versions SDK 58 expects with `npx expo install --fix` (`expo` 58.1.2, `expo-router` 58.0.35, `expo-secure-store` 58.0.4, `expo-status-bar` 58.0.6).
+- Dependabot now skips the native modules whose versions the Expo SDK pins (gesture handler, reanimated, worklets, svg, safe-area-context, screens, date picker, `@expo/*`, `react-native-web`, `jest-expo`, `eslint-config-expo`). They move with the SDK via `npx expo install --fix`.
+
+**Decisions**
+- Not taken from #32: gesture handler 3.5, reanimated 4.8, worklets 0.14, svg 15.16.2 and date picker 9.3. `expo install --check` flags them as outside SDK 58, and web CI wouldn't catch a native crash.
+- TypeScript 7 (#24) and ESLint 10 (#25) left open. On current `main`, TypeScript 7 type-checks cleanly but typescript-eslint (supports TypeScript < 6.1) crashes when linting; with ESLint 10, `eslint-plugin-react` (supports ESLint up to 9.7) fails to load. Both wait for those plugins.
+
+**Checked**
+- Format, lint, types, 248 unit tests, the web build, and a browser pass over nine screens with no console errors. The phone apps pick these up at the next build.
+
+**Found**
+- iCloud Drive had made " 2" conflict copies of files edited on 2026-12-08 (e.g. `EventForm 2.tsx`, a copy of a migration and three test files). They were identical to the originals, but Expo Router picked up `plan/_layout 2`, `plan/countdown 2` and `plan/item 2` as extra routes in the deployed web build. Removed them, and git now ignores " 2" copies locally. The working copy should live outside an iCloud-synced folder.
