@@ -48,9 +48,19 @@ describe('WorldStage', () => {
 
   it('says when a place has nothing behind it yet', async () => {
     await render(stage());
-    await fireEvent.press(screen.getByRole('button', { name: /^Little jar:/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Our plant:/ }));
     expect(await screen.findByText('Coming soon.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Open / })).toBeNull();
+  });
+
+  it('opens a finished place without the coming-soon note', async () => {
+    const { router } = jest.requireMock('expo-router') as { router: { push: jest.Mock } };
+    await render(stage());
+    await fireEvent.press(screen.getByRole('button', { name: /^Little jar:/ }));
+    expect(await screen.findByText(OBJECT_INFO.jar.description)).toBeTruthy();
+    expect(screen.queryByText(/Coming soon/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open the jar' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/letters', params: { view: 'jar' } });
   });
 
   it("shows your partner's weather and lets you set yours", async () => {

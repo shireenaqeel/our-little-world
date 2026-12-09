@@ -16,6 +16,25 @@ export default function UsScreen() {
       {workspace ? <CoupleCard workspace={workspace} /> : null}
       <Card style={{ paddingVertical: 4 }}>
         <ListRow
+          icon="mail-outline"
+          label="Letters"
+          detail="Open-when letters and letters for later"
+          onPress={() => router.push('/letters')}
+        />
+        <ListRow
+          icon="flower-outline"
+          label="Gratitude exchange"
+          onPress={() => router.push({ pathname: '/letters', params: { view: 'gratitude' } })}
+        />
+        <ListRow
+          icon="beaker-outline"
+          label="Little jar"
+          detail="Notes to pull out one at a time"
+          onPress={() => router.push({ pathname: '/letters', params: { view: 'jar' } })}
+        />
+      </Card>
+      <Card style={{ paddingVertical: 4 }}>
+        <ListRow
           icon="happy-outline"
           label="Your avatar"
           detail="Hair, outfit, pronouns"

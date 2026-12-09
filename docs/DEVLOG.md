@@ -333,3 +333,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Not yet**
 - Reminders are saved per person but not delivered until notifications are built.
+
+## 2026-12-09: Letters, gratitude exchange and the jar
+
+**Done**
+- Migration `20261209000003_letters.sql`.
+  - Letters: plain, open-when (miss me, sad, need a push, celebrating, feeling unappreciated, can't sleep, other), letters for later (sealed until a date and time) and appreciation notes, in four envelope styles.
+  - The envelope row is visible to both of you; the words sit in `letter_contents`, which RLS hides from the recipient until the unlock time. The lock uses the database clock, so changing the phone's clock does nothing.
+  - Opening goes through `mark_letter_opened`, which checks the lock again. After that the letter is fixed.
+  - Gratitude exchange: you each write; neither sees the other's until both have written (or until a chosen day). Entries are fixed once revealed.
+  - Jar: notes you write for your partner. They pull one out at random whenever they like, and can't peek at the rest.
+- 36 pgTAP tests (182 database tests in total). They cover reading a sealed letter early, opening it early, moving its unlock time as the recipient, writing into someone else's letter, editing after opening, outsiders, gratitude before and after the reveal, and peeking into the jar.
+- Screens: Letters & notes (Letters / Gratitude / Jar), writing and editing, the envelope screen with "Open it" or a "Sealed for 2 days more" countdown, the gratitude exchange, and the jar. Home shows "A letter is waiting for you" and the Us tab links to all three. The room's letters mat and jar now open them, and finished room objects no longer say "Coming soon".
+
+**Decisions**
+- I dropped the planned `letter_unlocks` table: with one recipient, an `opened_at` column stamped by the RPC does the same job. The trigger allows exactly one change from the recipient (stamping `opened_at` once unlocked) and compares the rest of the row to make sure nothing else moved.
+- The jar now holds notes for your partner (the spec's "little things I love about you"), not a shared pool, so drawing a note means something.
+
+**Checked**
+- Browser test (Sam in India, Alex in London): Alex saw the waiting / open-when / sealed groups. The sealed letter showed only the countdown and its India-time unlock converted to London time, with no words on the page. Alex opened a letter, and Sam saw "Opened". In gratitude Alex couldn't see Sam's entry until writing their own, then both showed. In the jar Alex saw "2 notes are waiting", pulled one and saw 1 left. No console errors.

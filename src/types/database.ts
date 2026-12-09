@@ -355,6 +355,101 @@ export type Database = {
           },
         ];
       };
+      gratitude_entries: {
+        Row: {
+          author_id: string;
+          body: string;
+          couple_id: string;
+          created_at: string;
+          id: string;
+          round_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string;
+          body: string;
+          couple_id: string;
+          created_at?: string;
+          id?: string;
+          round_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          couple_id?: string;
+          created_at?: string;
+          id?: string;
+          round_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gratitude_entries_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'gratitude_entries_round_id_couple_id_fkey';
+            columns: ['round_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gratitude_rounds';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
+      gratitude_rounds: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          reveal_at: string | null;
+          reveal_mode: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          reveal_at?: string | null;
+          reveal_mode?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          reveal_at?: string | null;
+          reveal_mode?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gratitude_rounds_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'gratitude_rounds_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -408,6 +503,144 @@ export type Database = {
           {
             foreignKeyName: 'invitations_created_by_fkey';
             columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      jar_notes: {
+        Row: {
+          body: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          drawn_at: string | null;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          drawn_at?: string | null;
+          id?: string;
+        };
+        Update: {
+          body?: string;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          drawn_at?: string | null;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'jar_notes_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'jar_notes_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      letter_contents: {
+        Row: {
+          body: string;
+          letter_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          letter_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          letter_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'letter_contents_letter_id_fkey';
+            columns: ['letter_id'];
+            isOneToOne: true;
+            referencedRelation: 'letters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      letters: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          envelope: string;
+          id: string;
+          kind: Database['public']['Enums']['letter_kind_t'];
+          open_when: string | null;
+          opened_at: string | null;
+          recipient_id: string | null;
+          sender_id: string | null;
+          title: string;
+          unlock_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          envelope?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['letter_kind_t'];
+          open_when?: string | null;
+          opened_at?: string | null;
+          recipient_id?: string | null;
+          sender_id?: string | null;
+          title: string;
+          unlock_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          envelope?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['letter_kind_t'];
+          open_when?: string | null;
+          opened_at?: string | null;
+          recipient_id?: string | null;
+          sender_id?: string | null;
+          title?: string;
+          unlock_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'letters_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'letters_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'letters_sender_id_fkey';
+            columns: ['sender_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -1134,7 +1367,33 @@ export type Database = {
       };
       create_recovery_code: { Args: { p_current_password: string }; Returns: Json };
       create_workspace: { Args: { p_home_timezone: string; p_name: string }; Returns: string };
+      draw_jar_note: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: string;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          drawn_at: string | null;
+          id: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'jar_notes';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      gratitude_progress: {
+        Args: { p_round: string };
+        Returns: {
+          entries: number;
+          revealed: boolean;
+        }[];
+      };
+      jar_waiting: { Args: Record<PropertyKey, never>; Returns: number };
       leave_workspace: { Args: Record<PropertyKey, never>; Returns: undefined };
+      mark_letter_opened: { Args: { p_letter: string }; Returns: string };
       memory_of_the_day: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1219,6 +1478,7 @@ export type Database = {
       countdown_kind_t: 'next_meet' | 'date' | 'anniversary' | 'birthday' | 'holiday' | 'custom';
       event_kind_t:
         'general' | 'date_night' | 'together_time' | 'anniversary' | 'birthday' | 'trip' | 'ritual';
+      letter_kind_t: 'letter' | 'open_when' | 'scheduled' | 'appreciation';
       media_kind_t: 'image' | 'video';
       member_role_t: 'owner' | 'member';
       memory_kind_t: 'moment' | 'keepsake';
@@ -1349,6 +1609,7 @@ export const Constants = {
         'trip',
         'ritual',
       ],
+      letter_kind_t: ['letter', 'open_when', 'scheduled', 'appreciation'],
       media_kind_t: ['image', 'video'],
       member_role_t: ['owner', 'member'],
       memory_kind_t: ['moment', 'keepsake'],

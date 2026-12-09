@@ -423,9 +423,11 @@ export function WorldStage({
             {info.label}
           </Text>
           <Text style={{ color: '#4a3d40' }}>{info.description}</Text>
-          <Text variant="small" style={{ color: '#6b5f70' }}>
-            Coming soon.{info.tab ? ` For now, ${info.tab.name} has room for it.` : ''}
-          </Text>
+          {info.live ? null : (
+            <Text variant="small" style={{ color: '#6b5f70' }}>
+              Coming soon.{info.tab ? ` For now, ${info.tab.name} has room for it.` : ''}
+            </Text>
+          )}
           <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
             {info.tab ? (
               <Button label={`Open ${info.tab.name}`} onPress={() => router.push(info.tab!.href)} />

@@ -154,7 +154,6 @@ The pattern for anything time-locked: **metadata row** (always visible to sender
 ```mermaid
 erDiagram
   letters ||--|| letter_contents : "body (time-locked)"
-  letters ||--o| letter_unlocks : "opened"
   digital_gifts ||--|| gift_contents : "payload (time-locked)"
   bouquets ||--o{ bouquet_flowers : arranges
   surprise_boxes ||--o{ surprise_items : "contains (time-locked)"
@@ -162,14 +161,15 @@ erDiagram
   gratitude_rounds ||--o{ gratitude_entries : "max 1 per person"
 ```
 
-**letters**: `id`, `couple_id`, `sender_id`, `recipient_id`, `kind letter_kind_t`, `open_when_category` (`miss_me`, `sad`, `encouragement`, `celebrating`, `appreciation`, `custom`), `title`, `unlock_at timestamptz` (null = immediately), `envelope_style`, timestamps.
-Checks: `sender_id <> recipient_id`; `(kind = 'open_when') = (open_when_category is not null)`; `kind = 'scheduled'` requires `unlock_at`.
+**letters** (built in `20261209000003`): `id`, `couple_id`, `sender_id`, `recipient_id`, `kind letter_kind_t` (`letter`, `open_when`, `scheduled`, `appreciation`), `open_when` (`miss_me`, `sad`, `encouragement`, `celebrating`, `appreciation`, `cant_sleep`, `custom`), `title`, `unlock_at timestamptz` (only for `scheduled`), `envelope` (`classic`, `floral`, `starry`, `kraft`), `opened_at`, timestamps.
+Checks: `sender_id <> recipient_id`; `(kind = 'open_when') = (open_when is not null)`; `scheduled` requires `unlock_at` and nothing else has one.
+A trigger makes sure the recipient is the sender's partner, a scheduled letter unlocks in the future, nobody changes who it's from or to, and an opened letter can't be edited. Both partners see the envelope (RLS: sender or recipient); only the sender edits or deletes it.
 Index: `(recipient_id, unlock_at)`.
 
-**letter_contents**: `letter_id` PK/FK (cascade), `body`, `audio_path`.
-RLS select: sender always; recipient only when `unlock_at is null or unlock_at <= now()`. "Open when" letters have no time lock; they're opened by choice.
+**letter_contents**: `letter_id` PK/FK (cascade), `body`.
+RLS select: sender always; recipient only when `unlock_at is null or unlock_at <= now()` (`private.can_read_letter`). Insert and update: the sender, while unopened. "Open when" letters have no time lock; they're opened by choice.
 
-**letter_unlocks**: `letter_id` PK, `opened_by`, `opened_at`. Written only by `rpc('mark_letter_opened')`, which re-checks the lock.
+`opened_at` is stamped only by `rpc('mark_letter_opened')`, which re-checks the lock with the database clock and keeps the first opening time. A separate `letter_unlocks` table wasn't needed: one recipient, one opening.
 
 **digital_gifts**: `id`, `couple_id`, `sender_id`, `recipient_id`, `kind gift_kind_t`, `title`, `teaser`, `reveal_at`, `opened_at`, timestamps.
 **gift_contents**: `gift_id` PK, `payload jsonb` (validated per kind: postcard background/text/photo, gift-box items, scratch-card hidden message), media paths. Same lock policy as `letter_contents`.
@@ -186,9 +186,9 @@ RLS: select own items any time; everyone's items once `now() >= unlock_at`. Inse
 
 **gratitude_rounds**: `id`, `couple_id`, `created_by`, `title`, `reveal_mode` (`both_submitted`, `scheduled`), `reveal_at`, timestamps.
 **gratitude_entries**: `id`, `round_id`, `couple_id`, `author_id`, `body`, timestamps; `unique (round_id, author_id)`.
-RLS: own entry always; partner's entry when (`both_submitted` and both entries exist) or (`scheduled` and `now() >= reveal_at`).
+RLS: own entry always; partner's entry when (`both_submitted` and both entries exist) or (`scheduled` and `now() >= reveal_at`), via `private.gratitude_revealed`. `rpc('gratitude_progress')` tells the app how many have written without showing what. Entries can't be added, changed or deleted once revealed.
 
-**jar_notes** (Jar of Little Things): `id`, `couple_id`, `created_by`, `body`, `last_drawn_at`, timestamps.
+**jar_notes** (Jar of Little Things): `id`, `couple_id`, `created_by`, `body` (≤500), `drawn_at`, `created_at`. You write notes for your partner. RLS lets you read your own notes, and your partner's only once drawn. `rpc('draw_jar_note')` picks one of your partner's undrawn notes at random and stamps `drawn_at`; `rpc('jar_waiting')` counts what's left. You can take back a note until it's drawn.
 
 Appreciation notes are `letters` with `kind = 'appreciation'`. Audio letters are `letters` with `kind = 'audio'` and an `audio_path`.
 
@@ -374,9 +374,10 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261209000001 | memories, albums, media, tags, favourites, milestones; `media` bucket with `can_read_object` / `can_write_object`; daily-pick RPCs | M2 |
 | 0006 | daily_updates, update_reactions | 2 |
 | 20261209000002 | shared_lists (with default lists), list_items, calendar_events, event_participants, event_reminders, event_reflections, countdowns; storage cases for list photos and event covers | M2 |
-| 0009 | letters, letter_contents, letter_unlocks, digital_gifts, gift_contents, bouquets | 3 |
+| 20261209000003 | letters, letter_contents, gratitude_rounds, gratitude_entries, jar_notes; `mark_letter_opened`, `gratitude_progress`, `draw_jar_note`, `jar_waiting` | M3 |
+| 0009 | digital_gifts, gift_contents, bouquets | 3 |
 | 0010 | questions, assignments, responses, favourites + seed bank | 3 |
-| 0011 | gratitude, jar_notes, surprise boxes | 3 |
+| 0011 | surprise boxes | 3 |
 | 0012 | inspiration, link_previews | 4 |
 | 0013 | user_devices, notification_preferences, notification_logs, cron jobs | 7 (pulled into release 1, see plan) |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |
