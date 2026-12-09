@@ -4,7 +4,7 @@
  * It never touches requests to other origins (the Supabase API, storage and
  * signed media URLs), so private data is never stored by the service worker.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `shell-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const SHELL_URL = '/index.html';
@@ -70,4 +70,48 @@ self.addEventListener('fetch', (event) => {
       ),
     );
   }
+});
+
+/* Push notifications. The payload is { title, body, route, tag }; only a path
+ * on this site is ever opened from a tap. */
+function safeRoute(route) {
+  return typeof route === 'string' && route.startsWith('/') && !route.startsWith('//')
+    ? route
+    : '/';
+}
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Our Little World';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof data.body === 'string' ? data.body : '',
+      tag: typeof data.tag === 'string' ? data.tag : undefined,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { route: safeRoute(data.route) },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(
+    safeRoute(event.notification.data && event.notification.data.route),
+    self.location.origin,
+  );
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) {
+        return open.focus().then((w) => (w && 'navigate' in w ? w.navigate(url.href) : undefined));
+      }
+      return self.clients.openWindow(url.href);
+    }),
+  );
 });

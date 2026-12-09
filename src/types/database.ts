@@ -1279,6 +1279,112 @@ export type Database = {
           },
         ];
       };
+      notification_preferences: {
+        Row: {
+          enabled: boolean;
+          muted_kinds: Database['public']['Enums']['notification_kind_t'][];
+          quiet_end: string | null;
+          quiet_start: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          enabled?: boolean;
+          muted_kinds?: Database['public']['Enums']['notification_kind_t'][];
+          quiet_end?: string | null;
+          quiet_start?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          enabled?: boolean;
+          muted_kinds?: Database['public']['Enums']['notification_kind_t'][];
+          quiet_end?: string | null;
+          quiet_start?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          attempts: number;
+          body: string;
+          couple_id: string;
+          created_at: string;
+          id: string;
+          kind: Database['public']['Enums']['notification_kind_t'];
+          last_error: string | null;
+          read_at: string | null;
+          route: string;
+          scheduled_for: string;
+          sent_at: string | null;
+          source_id: string;
+          status: string;
+          title: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          body?: string;
+          couple_id: string;
+          created_at?: string;
+          id?: string;
+          kind: Database['public']['Enums']['notification_kind_t'];
+          last_error?: string | null;
+          read_at?: string | null;
+          route: string;
+          scheduled_for?: string;
+          sent_at?: string | null;
+          source_id: string;
+          status?: string;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          body?: string;
+          couple_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['notification_kind_t'];
+          last_error?: string | null;
+          read_at?: string | null;
+          route?: string;
+          scheduled_for?: string;
+          sent_at?: string | null;
+          source_id?: string;
+          status?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       personal_theme_preferences: {
         Row: {
           haptics_enabled: boolean;
@@ -1370,6 +1476,54 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          auth_secret: string | null;
+          created_at: string;
+          endpoint: string | null;
+          expo_token: string | null;
+          id: string;
+          label: string | null;
+          last_used_at: string | null;
+          p256dh: string | null;
+          platform: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth_secret?: string | null;
+          created_at?: string;
+          endpoint?: string | null;
+          expo_token?: string | null;
+          id?: string;
+          label?: string | null;
+          last_used_at?: string | null;
+          p256dh?: string | null;
+          platform: string;
+          user_id?: string;
+        };
+        Update: {
+          auth_secret?: string | null;
+          created_at?: string;
+          endpoint?: string | null;
+          expo_token?: string | null;
+          id?: string;
+          label?: string | null;
+          last_used_at?: string | null;
+          p256dh?: string | null;
+          platform?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_subscriptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       shared_lists: {
         Row: {
@@ -1565,6 +1719,32 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: Json };
+      claim_notifications: {
+        Args: { p_limit?: number };
+        Returns: {
+          attempts: number;
+          body: string;
+          couple_id: string;
+          created_at: string;
+          id: string;
+          kind: Database['public']['Enums']['notification_kind_t'];
+          last_error: string | null;
+          read_at: string | null;
+          route: string;
+          scheduled_for: string;
+          sent_at: string | null;
+          source_id: string;
+          status: string;
+          title: string;
+          user_id: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'notifications';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       create_invitation: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1693,6 +1873,15 @@ export type Database = {
       memory_kind_t: 'moment' | 'keepsake';
       milestone_kind_t: 'first' | 'anniversary' | 'achievement' | 'other';
       mood_weather_t: 'sun' | 'part' | 'rain' | 'storm' | 'rainbow' | 'sleepy';
+      notification_kind_t:
+        | 'letter'
+        | 'letter_unlocked'
+        | 'event_invite'
+        | 'event_reminder'
+        | 'countdown'
+        | 'memory'
+        | 'list_item'
+        | 'gratitude';
       repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
       rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
@@ -1826,6 +2015,16 @@ export const Constants = {
       memory_kind_t: ['moment', 'keepsake'],
       milestone_kind_t: ['first', 'anniversary', 'achievement', 'other'],
       mood_weather_t: ['sun', 'part', 'rain', 'storm', 'rainbow', 'sleepy'],
+      notification_kind_t: [
+        'letter',
+        'letter_unlocked',
+        'event_invite',
+        'event_reminder',
+        'countdown',
+        'memory',
+        'list_item',
+        'gratitude',
+      ],
       repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
       rsvp_t: ['pending', 'accepted', 'declined'],
       theme_mode_t: ['light', 'dark', 'system'],

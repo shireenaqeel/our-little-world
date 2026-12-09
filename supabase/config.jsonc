@@ -542,5 +542,12 @@
         }
       }
     }
+  },
+  // The notification sender is called by pg_cron with its own shared secret
+  // (x-cron-secret), not a user's sign-in token.
+  "functions": {
+    "send-notifications": {
+      "verify_jwt": false
+    }
   }
 }

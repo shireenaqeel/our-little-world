@@ -48,6 +48,11 @@ export default function SettingsScreen() {
           label="Appearance & themes"
           onPress={() => router.push('/settings/appearance')}
         />
+        <ListRow
+          icon="notifications-outline"
+          label="Notifications"
+          onPress={() => router.push('/settings/notifications')}
+        />
         {!hasPartner ? (
           <ListRow
             icon="person-add-outline"

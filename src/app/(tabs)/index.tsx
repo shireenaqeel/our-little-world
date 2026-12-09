@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { ComingUp } from '@/components/home/ComingUp';
+import { NotificationBell } from '@/components/home/NotificationBell';
 import { InstallCard } from '@/components/install/InstallCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
@@ -52,14 +53,17 @@ export default function HomeScreen() {
 
   return (
     <Screen edges={['top']}>
-      <View style={{ gap: 2 }}>
-        <Text tone="muted">
-          {now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </Text>
-        <Text variant="title">
-          {greeting(now)}
-          {profile?.display_name ? `, ${profile.display_name}` : ''}
-        </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+        <View style={{ gap: 2, flex: 1 }}>
+          <Text tone="muted">
+            {now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </Text>
+          <Text variant="title">
+            {greeting(now)}
+            {profile?.display_name ? `, ${profile.display_name}` : ''}
+          </Text>
+        </View>
+        {workspace ? <NotificationBell /> : null}
       </View>
 
       {workspace ? (
