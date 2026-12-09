@@ -371,3 +371,15 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Known gap**
 - DNS is checked before fetching, but `fetch` resolves again, so a fast DNS rebinding could still slip through. Low risk for a two-person app; noted in SECURITY.md work for later.
+
+## 2026-12-10: Theme Store
+
+**Done**
+- Five new original themes alongside Classic Scrapbook: Sunny Picnic, Midnight Letters, Seaside Postcard, Lavender Fields and Greenhouse. Each has light and dark palettes, and its own card treatment (tape, shadow, paper grain). All twelve palettes pass the WCAG AA contrast test (text, muted text, buttons and errors on every surface).
+- Migration `20261210000001_theme_store.sql` adds them to the catalogue. The tables for shared and personal preferences and favourites were already in place from Phase 1.
+- Theme store (Settings → Appearance → Theme store): a catalogue drawn in each theme's own colours, a favourites filter, and a full-screen preview that switches the whole app (header included) while it's open. From the preview: "Use for both of us", "Use just for me", "Go back to the shared theme".
+- The shared theme is re-read every 15 seconds and when the app comes back to the foreground, so a change on one phone reaches the other without a realtime connection.
+- 10 pgTAP tests (214 in total).
+
+**Checked**
+- Browser test with both partners open: Sam applied Midnight Letters and Alex's Home switched 8 seconds later. Sam's own Greenhouse theme didn't affect Alex. Favourites filter and going back to the shared theme both worked. No console errors.
