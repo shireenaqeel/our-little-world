@@ -87,7 +87,8 @@ Rules:
 - The database password was generated randomly and is kept only in the owner's macOS Keychain; it isn't in any file or chat.
 - Auth settings are applied from `supabase/config.jsonc` (`remotes.production`) with `supabase config push`, so the hosted settings are reviewable in git. The allowlist hook was verified on the live project: a sign-up from an unlisted address gets "Sign-ups are invite-only".
 - The two owners' addresses are in the hosted `private.allowed_signup_emails` table only, never in the repo.
-- The pgTAP security tests run against the hosted database with `npm run test:db:hosted`, each file inside a transaction that is rolled back. 79 pass as of 2026-12-08; afterwards no test users or pgTAP remain on the project.
+- The pgTAP security tests run against the hosted database with `npm run test:db:hosted`, each file inside a transaction that is rolled back. 240 pass as of 2026-12-09; afterwards no test users or pgTAP remain on the project.
+- Production push keys (VAPID) and the notification cron secret were generated for the hosted project alone, sent straight to `supabase secrets set` and Vault from a throwaway file, and not kept anywhere else. The public VAPID key is in `.env.deploy` for the web build. Rotating means generating a new pair; existing browser subscriptions then have to be turned on again.
 - Supabase's free plan won't apply custom email templates while using its built-in sender, and that sender only delivers to members of the organisation. Custom SMTP fixes both: `scripts/setup-email.sh` asks for the Gmail address and app password with hidden input and pushes them straight to Supabase, so they're never written to disk, committed or pasted anywhere.
 
 ## 4b. Notifications
