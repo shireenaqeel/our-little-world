@@ -203,15 +203,15 @@ erDiagram
   couples ||--o{ rituals : owns
 ```
 
-**calendar_events**: `id`, `couple_id`, `created_by`, `kind event_kind_t`, `title`, `description`, `starts_at`, `ends_at`, `all_day bool`, `timezone` (the event's reference zone, shown next to times when the partners' zones differ), `location_name`, `latitude`, `longitude`, `recurrence_rule` (RFC 5545 RRULE subset, validated), `cover_path`, `visibility`, timestamps.
-Checks: `ends_at >= starts_at`. Index `(couple_id, starts_at)`.
-Recurrences are expanded in the client for display and in the notification job for reminders. Single-occurrence exceptions are a later addition.
+**calendar_events**: `id`, `couple_id`, `created_by`, `kind event_kind_t`, `title`, `description`, `starts_at`, `ends_at`, `all_day bool`, `timezone` (the zone the times were picked in, validated against `pg_timezone_names`), `location_name`, `repeat repeat_t` (`none`, `daily`, `weekly`, `monthly`, `yearly`), `repeat_until date`, `cover_path`, `visibility`, timestamps.
+Checks: `ends_at >= starts_at`, at most 366 days long. Index `(couple_id, starts_at)`.
+Repeats are expanded in the client (`src/features/plans/time.ts`), keeping the same wall-clock time in the event's zone across daylight-saving changes; a monthly event on the 31st skips shorter months. A simple repeat enum replaced the planned RRULE subset: it covers rituals and date nights without a parser. Single-occurrence exceptions are a later addition.
 
-**event_participants**: `(event_id, user_id)` PK, `rsvp rsvp_t`, `responded_at`. The invitee can update only their own RSVP.
+**event_participants**: `(event_id, user_id)` PK, `couple_id`, `rsvp rsvp_t`, `responded_at`. Only the partner can be invited, private events can't have invitations, a new invitation always starts `pending`, only the invitee can answer, and `responded_at` is set by the server.
 **event_reminders**: `id`, `event_id`, `user_id`, `minutes_before` (0–40320), `unique (event_id, user_id, minutes_before)`.
-**event_reflections**: `id`, `event_id`, `couple_id`, `created_by`, `body`, `memory_id`, `visibility`, timestamps. Allowed only after `ends_at`.
+**event_reflections**: `id`, `event_id`, `couple_id`, `created_by`, `body`, timestamps. Allowed once the event has started (a trigger checks). Visible with the event; edited and deleted by their author.
 
-**countdowns**: `id`, `couple_id`, `created_by`, `kind` (`next_meet`, `date`, `anniversary`, `birthday`, `holiday`, `custom`), `title`, `target_at`, `timezone`, `event_id`, `icon_key`, `is_pinned`, `repeats_yearly bool`, timestamps.
+**countdowns**: `id`, `couple_id`, `created_by`, `kind countdown_kind_t` (`next_meet`, `date`, `anniversary`, `birthday`, `holiday`, `custom`), `title`, `target_on date`, `event_id`, `is_pinned` (shown on Home), `repeats_yearly bool` (rolls forward; 29 February waits for the next leap year), timestamps.
 
 **rituals**: `id`, `couple_id`, `created_by`, `title`, `description`, `recurrence_rule`, `timezone`, `reminder_time time`, `is_active`, timestamps. There are no completion counters or streaks.
 
@@ -227,7 +227,7 @@ erDiagram
 
 **shared_lists**: `id`, `couple_id`, `created_by`, `title`, `category` (`bucket_list`, `movies`, `shows`, `restaurants`, `places`, `food`, `to_buy`, `activities`, `travel`, `goals`, `ideas`, `books`, `games`, `custom`), `icon_key`, `is_archived`, `sort_order`, timestamps. Default lists are created by `rpc('create_workspace')`.
 
-**list_items**: `id`, `list_id`, `couple_id`, `created_by`, `title`, `description`, `notes` (context, not chat), `owner_id` (optional assignee), `due_on`, `priority smallint check 0–3`, `cover_path`, `completed_at`, `completed_by`, `source_inspiration_id`, `sort_order`, timestamps. Index `(list_id, completed_at, sort_order)`.
+**list_items**: `id`, `list_id`, `couple_id`, `created_by`, `title`, `notes` (context, not chat), `owner_id` (optional; must be one of the two members), `due_on`, `priority smallint check 0–3`, `photo_path`, `completed_at`, `completed_by` (stamped by the server), `sort_order`, timestamps. Index `(list_id, completed_at, sort_order)`.
 
 **reading_lists**: `id`, `couple_id`, `created_by`, `title`, `owner_id` (null = shared list), `year`, `goal_count`, timestamps.
 **reading_list_items**: `id`, `reading_list_id`, `couple_id`, `created_by`, `title`, `author_name`, `status` (`want_to_read`, `reading`, `finished`, `dnf`), `started_on`, `finished_on`, `notes`, timestamps.
@@ -373,8 +373,7 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261208000001 | Bright green and bright red added to the allowed hair colours | M1.5 |
 | 20261209000001 | memories, albums, media, tags, favourites, milestones; `media` bucket with `can_read_object` / `can_write_object`; daily-pick RPCs | M2 |
 | 0006 | daily_updates, update_reactions | 2 |
-| 0007 | shared_lists, list_items | 2 |
-| 0008 | calendar_events, participants, reminders, reflections, countdowns | 2 |
+| 20261209000002 | shared_lists (with default lists), list_items, calendar_events, event_participants, event_reminders, event_reflections, countdowns; storage cases for list photos and event covers | M2 |
 | 0009 | letters, letter_contents, letter_unlocks, digital_gifts, gift_contents, bouquets | 3 |
 | 0010 | questions, assignments, responses, favourites + seed bank | 3 |
 | 0011 | gratitude, jar_notes, surprise boxes | 3 |

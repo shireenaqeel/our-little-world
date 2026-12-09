@@ -314,3 +314,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Local stack**
 - A `supabase stop` left the CLI asking for a PostgREST image version (from the linked project) that doesn't exist to download. Pointed its cached version back at the local one (`supabase/.temp`, not in git).
+
+## 2026-12-09: Plans (lists, calendar, countdowns)
+
+**Done**
+- Migration `20261209000002_plans.sql`: shared lists and items, calendar events with invitations, personal reminders and after-event reflections, and countdowns. All with RLS. Every workspace gets 14 default lists (bucket list, movies, shows, restaurants, places, food, things to buy, things to do together, travel, goals, ideas, books, games, chores), including workspaces that already existed.
+- Rules the database enforces: a list item's owner must be one of you; "completed by" is whoever ticked it; only the partner can be invited, a new invitation is always unanswered and only the invitee can answer it; private events stay private and can't have invitations; reflections open once the event has started; times must use a real time zone.
+- The storage helpers now cover list item photos and event covers (either partner can change them, since both edit those rows).
+- 31 pgTAP tests (146 database tests in total).
+- Time zones: an event stores its instant plus the zone its times were picked in. The form offers your zone and your partner's when they differ, and event pages show both ("7:00 pm in Kolkata", "For Alex: 1:30 pm in London"). `src/lib/zoned.ts` does this with `Intl`, so it behaves the same on phones and the web. Labels compare clock offsets rather than zone names, because a browser may call Asia/Kolkata "Asia/Calcutta".
+- Repeats (daily, weekly, monthly, yearly, optionally until a date) are expanded on the device and keep the same local time across daylight-saving changes.
+- Screens: the Plans tab with Calendar (month, week and agenda, invitations waiting for an answer), Lists (with "Can't decide?" picking one unfinished thing) and Countdowns; event, list, item and countdown screens. Home now shows "Coming up": pinned countdowns, the next three plans and unanswered invitations. The fridge and chore board open the lists and the calendar opens the calendar.
+
+**Checked**
+- Browser test with Sam in India and Alex in London: Sam's 7–9 pm date night showed for Alex as 1:30–3:30 pm with "7:00 pm in Kolkata"; Alex accepted and Sam saw "Alex is going". Lists, ticking items, the random pick, a pinned countdown on Home: all fine, no console errors.
+- 94 unit tests, including daylight-saving switches, half-hour zones, monthly repeats on the 31st and 29 February birthdays.
+- Found and fixed while testing: a new countdown started with an empty name, so its button was disabled until a kind was tapped.
+
+**Not yet**
+- Reminders are saved per person but not delivered until notifications are built.

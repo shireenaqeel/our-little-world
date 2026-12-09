@@ -16,7 +16,7 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
     label: 'Fridge door',
     tag: 'Fridge',
     description: 'Groceries, shared lists and little notes.',
-    tab: { href: '/plans', name: 'Plans' },
+    tab: { href: { pathname: '/plans', params: { view: 'lists' } }, name: 'Lists' },
   },
   deck: {
     label: 'Date deck',
@@ -40,13 +40,13 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
     label: 'Calendar',
     tag: 'Calendar',
     description: 'Plans, date nights and countdowns.',
-    tab: { href: '/plans', name: 'Plans' },
+    tab: { href: { pathname: '/plans', params: { view: 'calendar' } }, name: 'Calendar' },
   },
   chores: {
     label: 'Chore board',
     tag: 'Chores',
     description: 'Who does what at home, with a thank-you sticker instead of points.',
-    tab: { href: '/plans', name: 'Plans' },
+    tab: { href: { pathname: '/plans', params: { view: 'lists' } }, name: 'Lists' },
   },
   jar: {
     label: 'Little jar',

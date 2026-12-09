@@ -96,6 +96,7 @@ export async function uploadAsset(
   coupleId: string,
   feature: MediaFeature,
   rowId: string,
+  { thumbnail = true }: { thumbnail?: boolean } = {},
 ): Promise<UploadedMedia> {
   if (asset.type === 'video') {
     const problem = assetProblem(asset);
@@ -115,11 +116,19 @@ export async function uploadAsset(
   }
 
   const full = await jpeg(asset.uri, fitWithin(asset.width, asset.height, FULL_SIZE));
-  const thumb = await jpeg(full.uri, fitWithin(full.width, full.height, THUMB_SIZE));
   const path = mediaPath(coupleId, feature, rowId, 'jpg');
-  const thumbPath = mediaPath(coupleId, feature, rowId, 'jpg');
   const bytes = await upload(path, full.uri, 'image/jpeg');
-  await upload(thumbPath, thumb.uri, 'image/jpeg');
+  let thumbPath: string | null = null;
+  if (thumbnail) {
+    const thumb = await jpeg(full.uri, fitWithin(full.width, full.height, THUMB_SIZE));
+    thumbPath = mediaPath(coupleId, feature, rowId, 'jpg');
+    try {
+      await upload(thumbPath, thumb.uri, 'image/jpeg');
+    } catch (e) {
+      await removeFiles([path]).catch(() => undefined);
+      throw e;
+    }
+  }
   return {
     kind: 'image',
     storage_path: path,
