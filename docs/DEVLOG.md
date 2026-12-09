@@ -289,3 +289,28 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Next**
 - Custom SMTP (`scripts/setup-email.sh`). Without it, the sign-up codes probably won't reach the owners, because the built-in sender only delivers to members of the Supabase organisation.
 - Install the APK on both phones and test it there.
+
+## 2026-12-09: Memories
+
+**Done**
+- Migration `20261209000001_memories.sql`: albums, memories, photos and videos, tags, favourites and milestones, each with RLS. Shared memories belong to both; private ones only to their author. The partner can edit a shared memory, but only the author can delete it or change who sees it.
+- The private `media` bucket. A file's path names its workspace, feature and row (`<couple>/memories/<memory>/<file>`), and `private.can_read_object` / `can_write_object` look up that row through its own RLS. So a private memory's photos are as private as the memory, and only the author can add files to it. Later features add their own case to these two functions.
+- Composite foreign keys `(id, couple_id)` stop an album, tag or milestone from pointing at another workspace's rows.
+- `memory_of_the_day()`, `on_this_day()`, `random_memory()` and `memory_years()` are `security invoker`, so they only ever see what the caller can see. "Today" follows the workspace's home timezone, so both partners get the same memory of the day.
+- 36 pgTAP tests for all of this (115 database tests in total).
+- Upload pipeline in `src/lib/media.ts`: photos are resized to 2048px with a 480px thumbnail and re-encoded as JPEG (EXIF and GPS dropped, HEIC converted). Videos: MP4 or MOV, up to a minute and 50 MB. A failed upload removes what it already stored.
+- Screens: the Memories tab (search, memory of the day, on this day, random memory, filters for favourites, keepsakes, year and tag, grid or by-month view, loads more as you scroll), new and edit memory, memory detail (swipe through photos, play videos, favourite, delete), albums, and the relationship timeline with milestones.
+- New shared pieces: `DateField` (the browser's own date input on the web, the system picker on phones), `Chip`, `IconButton`, `SearchField`, `MediaImage`, `MediaPicker`, `VideoClip`, and `src/lib/dates.ts`.
+- Packages: `expo-video` and `@react-native-community/datetimepicker`. Both are native modules, so phones need a new build to get them.
+
+**Checked**
+- Web build against the local stack, as both partners: a 4000×3000 photo was stored at 2048×1536. Memory of the day and on this day show a memory from a year ago today. Search, the favourites filter, albums and the timeline all work. The partner sees the shared memory, with "Added by Sam", but not the private one, and has their own favourites. No console errors.
+- 80 unit tests (dates, resizing, upload limits, tag cleanup), typecheck and lint pass.
+
+**Decisions**
+- Thumbnails are made on the device at upload time. Supabase's image transformations would need a paid plan.
+- Videos get no poster image: making one on the web needs a canvas trick that isn't reliable on iPhone. The grid shows a play badge instead.
+- Voice memories, the scrapbook and the yearly recap are not in this round.
+
+**Local stack**
+- A `supabase stop` left the CLI asking for a PostgREST image version (from the linked project) that doesn't exist to download. Pointed its cached version back at the local one (`supabase/.temp`, not in git).

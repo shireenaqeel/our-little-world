@@ -130,20 +130,22 @@ erDiagram
 
 **memory_albums**: `id`, `couple_id`, `created_by`, `title`, `description`, `cover_media_id`, timestamps.
 
-**memories**: `id`, `couple_id`, `created_by`, `album_id` (set null), `kind memory_kind_t`, `title`, `caption`, `happened_on date`, `location_name`, `latitude`, `longitude` (range checks), `category`, `visibility`, `search tsvector generated` (title + caption), timestamps.
-Indexes: `(couple_id, happened_on desc)`, GIN on `search`, expression index on `to_char(happened_on,'MM-DD')` for *On This Day*.
+**memories**: `id`, `couple_id`, `created_by`, `album_id` (set null), `kind memory_kind_t`, `title`, `caption`, `happened_on date`, `location_name`, `visibility`, `search tsvector generated` (title + caption + place, `simple` config), timestamps. Latitude/longitude and a category arrive with the map.
+Indexes: `(couple_id, happened_on desc, created_at desc)`, GIN on `search`, an expression index on month and day for *On This Day* (`to_char` isn't immutable, `extract` is).
+- Album, media, tag and milestone links use composite foreign keys `(id, couple_id)`, so nothing can point at another workspace's rows.
+- Only the author can change `visibility`; nobody can change `created_by` or `couple_id` (trigger `private.guard_author_fields`). The partner can edit a shared memory but only the author can delete it.
 
-**memory_media**: `id`, `memory_id` (cascade), `couple_id`, `created_by`, `kind media_kind_t`, `storage_path unique`, `width`, `height`, `duration_ms`, `byte_size`, `sort_order`, `created_at`. Readable iff the parent memory is readable.
+**memory_media**: `id`, `memory_id` (cascade), `couple_id`, `created_by`, `kind media_kind_t` (`image`, `video`), `storage_path unique`, `thumb_path` (480px JPEG for photos), `width`, `height`, `duration_ms`, `byte_size`, `sort_order`, `created_at`. Readable iff the parent memory is readable. Only the memory's author adds or removes files, and both paths must sit in that memory's folder (check constraint).
 
 **memory_tags**: `id`, `couple_id`, `name citext`, `unique (couple_id, name)`.
 **memory_tag_links**: `(memory_id, tag_id)` PK.
 **memory_favourites**: `(memory_id, user_id)` PK, `created_at`. Own rows only.
 
-**milestones**: `id`, `couple_id`, `created_by`, `title`, `description`, `kind` (`first`, `anniversary`, `achievement`, `other`), `occurred_on date`, `memory_id`, timestamps. Feeds the Relationship Timeline.
+**milestones**: `id`, `couple_id`, `created_by`, `title`, `description`, `kind milestone_kind_t` (`first`, `anniversary`, `achievement`, `other`), `occurred_on date`, `memory_id`, timestamps. Feeds the Relationship Timeline. Both partners can edit and delete.
 
 **scrapbook_pages** (Phase 5): `id`, `couple_id`, `created_by`, `title`, `year int` (for the Yearbook), `layout jsonb` (versioned, validated by a check function: element list with type, media ref, position, rotation, z-index), timestamps.
 
-Computed (RPCs, no tables): `memory_of_the_day()` is deterministic per couple per day among shared memories older than 30 days. `on_this_day()`, `random_memory()` and `year_in_review(year)` aggregate memories, milestones, events, letters and lists.
+Computed (RPCs, no tables, `security invoker` so RLS still applies): `memory_of_the_day()` is deterministic per couple per day (in the workspace's home timezone) among shared memories older than 30 days. `on_this_day()` returns earlier years' memories from today's month and day. `random_memory()` picks any visible memory. `memory_years()` lists the years that have memories, for the filter. `year_in_review(year)` comes later.
 
 ### 4.3 Letters, gifts and surprises
 
@@ -326,7 +328,7 @@ Index `(status, scheduled_for)`.
 | Bucket | Public? | Max size | Allowed types |
 | --- | --- | --- | --- |
 | `avatars` | no | 5 MB | image/jpeg, image/png, image/webp |
-| `media` | no | 50 MB* | image/jpeg, image/png, image/webp, video/mp4, video/quicktime, audio/m4a, audio/aac, audio/mpeg, audio/mp4 |
+| `media` | no | 50 MB* | image/jpeg, image/png, image/webp, video/mp4, video/quicktime (audio types are added with voice memories) |
 | `theme-uploads` | no | 10 MB | image/png, image/webp, image/jpeg |
 
 \* The Supabase Free plan caps uploads at 50 MB per file. Videos are limited in length in the app (proposed: 60 s) and compressed before upload.
@@ -369,7 +371,7 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 0004 | storage buckets + policies, `can_read_object` / `can_write_object` | 1–2 |
 | 20261207000001 | `avatar_look`, `pronouns`, `mood`, `mood_set_at` on profiles; `mood_weather_t`; look validation; mood timestamp trigger | M1.5 |
 | 20261208000001 | Bright green and bright red added to the allowed hair colours | M1.5 |
-| 0005 | memories, albums, media, tags, favourites, milestones | 2 |
+| 20261209000001 | memories, albums, media, tags, favourites, milestones; `media` bucket with `can_read_object` / `can_write_object`; daily-pick RPCs | M2 |
 | 0006 | daily_updates, update_reactions | 2 |
 | 0007 | shared_lists, list_items | 2 |
 | 0008 | calendar_events, participants, reminders, reflections, countdowns | 2 |

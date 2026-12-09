@@ -104,6 +104,7 @@ function AppNavigator() {
         <Stack.Protected guard={signedIn && setUp}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="memory" />
           <Stack.Screen name="invite" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
