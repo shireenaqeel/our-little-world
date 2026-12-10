@@ -20,6 +20,7 @@ type ProfileUpdate = Pick<
   | 'avatar_look'
   | 'pronouns'
   | 'mood'
+  | 'weight_unit'
 >;
 
 export function useMyProfile() {

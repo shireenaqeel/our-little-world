@@ -8,7 +8,7 @@ It is deliberately **not** a messaging app. It's for shared experiences rather t
 
 ## Status
 
-M1 (Foundation) is in progress: sign-up, pairing, themes, the installable web app and CI work locally. The plan is in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); progress is tracked in [`docs/DEVLOG.md`](docs/DEVLOG.md).
+Released to the two of us: sign-up and pairing, our world (avatars, the room, mood), memories, plans (calendar, lists, countdowns), letters, gratitude and the jar, the Discover board, the theme store, notifications and a gym tracker, on the installable web app, an Android APK and an iOS simulator build. The plan is in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); progress is tracked in [`docs/DEVLOG.md`](docs/DEVLOG.md).
 
 ## Getting started
 
