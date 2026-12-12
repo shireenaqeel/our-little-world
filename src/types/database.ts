@@ -450,6 +450,175 @@ export type Database = {
           },
         ];
       };
+      gym_exercises: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_archived: boolean;
+          kind: string;
+          muscle_group: string;
+          name: string;
+          setting_note: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          kind?: string;
+          muscle_group?: string;
+          name: string;
+          setting_note?: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_archived?: boolean;
+          kind?: string;
+          muscle_group?: string;
+          name?: string;
+          setting_note?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gym_exercises_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'gym_exercises_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      gym_sets: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          distance_m: number | null;
+          duration_seconds: number | null;
+          exercise_id: string;
+          id: string;
+          position: number;
+          reps: number | null;
+          weight_kg: number | null;
+          workout_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          distance_m?: number | null;
+          duration_seconds?: number | null;
+          exercise_id: string;
+          id?: string;
+          position?: number;
+          reps?: number | null;
+          weight_kg?: number | null;
+          workout_id: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          distance_m?: number | null;
+          duration_seconds?: number | null;
+          exercise_id?: string;
+          id?: string;
+          position?: number;
+          reps?: number | null;
+          weight_kg?: number | null;
+          workout_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gym_sets_exercise_id_couple_id_fkey';
+            columns: ['exercise_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_exercises';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'gym_sets_workout_id_couple_id_fkey';
+            columns: ['workout_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_workouts';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
+      gym_workouts: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          notes: string;
+          performed_on: string;
+          person_id: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          notes?: string;
+          performed_on?: string;
+          person_id: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          notes?: string;
+          performed_on?: string;
+          person_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gym_workouts_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'gym_workouts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'gym_workouts_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       inspiration_collections: {
         Row: {
           couple_id: string;
@@ -1445,6 +1614,7 @@ export type Database = {
           pronouns: string | null;
           timezone: string;
           updated_at: string;
+          weight_unit: string;
         };
         ComputedFields: never;
         Insert: {
@@ -1460,6 +1630,7 @@ export type Database = {
           pronouns?: string | null;
           timezone?: string;
           updated_at?: string;
+          weight_unit?: string;
         };
         Update: {
           avatar_look?: Json | null;
@@ -1474,6 +1645,7 @@ export type Database = {
           pronouns?: string | null;
           timezone?: string;
           updated_at?: string;
+          weight_unit?: string;
         };
         Relationships: [];
       };
@@ -1715,7 +1887,74 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      gym_exercise_bests: {
+        Row: {
+          best_distance_m: number | null;
+          best_reps: number | null;
+          best_weight_kg: number | null;
+          couple_id: string;
+          exercise_id: string;
+          last_performed_on: string | null;
+          person_id: string;
+          sessions: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'gym_sets_exercise_id_couple_id_fkey';
+            columns: ['exercise_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_exercises';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'gym_workouts_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      gym_set_history: {
+        Row: {
+          couple_id: string;
+          distance_m: number | null;
+          duration_seconds: number | null;
+          exercise_id: string;
+          id: string;
+          performed_on: string;
+          person_id: string;
+          position: number;
+          reps: number | null;
+          weight_kg: number | null;
+          workout_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: 'gym_sets_exercise_id_couple_id_fkey';
+            columns: ['exercise_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_exercises';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'gym_sets_workout_id_couple_id_fkey';
+            columns: ['workout_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_workouts';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'gym_workouts_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: Json };

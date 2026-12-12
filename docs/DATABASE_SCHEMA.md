@@ -325,7 +325,25 @@ What queues a notification:
 
 `claim_notifications(limit)` (service role only) takes due rows with `for update skip locked`, marks them `sending` and bumps `attempts`. Two `pg_cron` jobs: `send-notifications` every minute (posts to the Edge Function through `pg_net`, with the URL and a shared secret read from Vault) and `prune-notifications` daily (deletes rows older than 180 days).
 
-### 4.12 Internal (schema `private`, not exposed)
+### 4.12 Gym
+
+One shared log for both partners. Either of you can add or edit anything; progress is worked out per person.
+
+**profiles.weight_unit**: `kg` (default) or `lb`. Weights are always stored in kilograms and converted for display.
+
+**gym_exercises**: `id`, `couple_id`, `created_by`, `name` (1–60, unique per workspace ignoring case and outer spaces), `kind` (`machine`, `free_weight`, `cable`, `bodyweight`, `cardio`), `muscle_group` (`chest`, `back`, `shoulders`, `arms`, `legs`, `glutes`, `core`, `full_body`, `cardio`, `other`), `setting_note` (≤ 200, e.g. "Seat 5, back pad 2"), `is_archived` (hidden from pickers, history kept), timestamps.
+
+**gym_workouts**: `id`, `couple_id`, `created_by`, `person_id` (who trained; must be a member of the workspace, checked by trigger), `performed_on`, `title` (≤ 60), `notes` (≤ 1000), timestamps.
+
+**gym_sets**: `id`, `workout_id` + `couple_id` (composite FK to the workout), `exercise_id` + `couple_id` (composite FK to the exercise), `position`, `weight_kg numeric(6,2)` (0–1000), `reps` (0–1000), `duration_seconds` (0–86400), `distance_m` (0–1,000,000). Deleting a workout or an exercise deletes its sets.
+
+Views, both `security_invoker` so the caller's row level security applies:
+- **gym_set_history**: each set with its workout's `person_id` and `performed_on`, for progress charts and "last time" hints.
+- **gym_exercise_bests**: per exercise and person, the best weight, most reps, longest distance, last session and number of sessions.
+
+RLS: members of the workspace can read, add, edit and delete all three tables; `created_by` must be the caller on insert and can't be changed afterwards.
+
+### 4.13 Internal (schema `private`, not exposed)
 
 - `private.allowed_signup_emails (email citext primary key, added_at)`: the only addresses allowed to create accounts. Checked by the Auth "before user created" hook (SECURITY.md T22).
 - `private.recovery_codes (user_id pk → auth.users, code_hash, created_at, failed_attempts, locked_until)`: one recovery code per user, bcrypt-hashed. Also counts failed attempts for the lockout (SECURITY.md T29).
@@ -392,4 +410,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261209000004 | inspiration_collections, inspiration_items, link_previews; storage cases for idea photos and preview thumbnails | M4 |
 | 20261210000001 | five more bundled themes in the catalogue | M6 |
 | 20261210000002 | push_subscriptions, notification_preferences, notifications; queuing triggers, `schedule_notifications`, `claim_notifications`; `pg_cron` jobs | M5 |
+| 20261211000001 | `profiles.weight_unit`; gym_exercises, gym_workouts, gym_sets; `gym_set_history` and `gym_exercise_bests` views | Gym |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |
