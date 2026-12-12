@@ -60,6 +60,16 @@ Installing the Android app: open the build's download link on the phone (or scan
 
 Real iPhones need an Apple Developer account before an iOS build can be installed (TestFlight). Until then iPhone uses the web app or the simulator build.
 
+### Trying changes in Expo Go
+
+For a quick look on an Android phone without a new build, use Expo Go (from the Play Store, matching the app's Expo SDK). The phone and this computer must be on the same Wi-Fi, and the phone uses the local Supabase stack, so sign in with a seeded account:
+
+```sh
+EXPO_PUBLIC_SUPABASE_URL=http://<this computer's LAN IP>:54321 npx expo start --go --lan
+```
+
+Scan the QR code with Expo Go. MMKV isn't part of Expo Go, so there the session is kept in memory only and a full restart means signing in again. Push notifications don't work in Expo Go either.
+
 ## Stack
 
 - **App:** React Native, Expo, TypeScript, Expo Router, TanStack Query, Zustand

@@ -461,3 +461,13 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Checked**
 - Browser, as both partners: created an exercise from inside a workout, logged two sessions a week apart, used Copy from last time, checked the progress screen in kg and lb, logged cardio with a comma decimal ("3,2" km), and checked that "abc" isn't saved. Alex saw Sam's workouts and bests, in light and dark mode. No console errors.
+
+## 2026-12-12: Running in Expo Go
+
+**Done**
+- The app now starts in Expo Go, for quick checks on an Android phone without a new build. Expo Go doesn't include MMKV, so the native session storage checks where it runs: in Expo Go the session is kept in memory only; installed builds load the encrypted MMKV store (`encrypted-session-storage.ts`, unchanged) as before. Push in Expo Go reports that it isn't available.
+- README: how to start the dev server on the LAN against the local Supabase stack.
+
+**Decisions**
+- In-memory rather than a weaker on-disk fallback: Expo Go is only for development, and signing in again after a restart is a small cost.
+
