@@ -21,7 +21,7 @@ cp .env.example .env          # then fill in the values printed by `npx supabase
 npm start                     # then press w to open the web app
 ```
 
-The local stack only allows sign-up for the test addresses in `supabase/seed.sql`. Confirmation codes appear in the local mail catcher (Mailpit, URL shown by `npx supabase status`).
+Anyone can sign up with any email address. Confirmation codes appear in the local mail catcher (Mailpit, URL shown by `npx supabase status`).
 
 | Command | What it does |
 | --- | --- |

@@ -44,9 +44,9 @@ async function latestCode(email, subjectPart) {
     S = mk();
   const pw = 'correcthorse42';
 
-  // Stranger
+  // Sign-up is open to any address, but there's no session until the email is confirmed
   const s = await S.auth.signUp({ email: 'stranger@example.com', password: pw });
-  check(!!s.error && /invite-only/i.test(s.error.message), 'stranger cannot sign up (allowlist)');
+  check(!s.error && !s.data.session, 'any email can sign up; no session until confirmed');
 
   // A signs up and confirms with emailed code
   let r = await A.auth.signUp({

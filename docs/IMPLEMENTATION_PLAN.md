@@ -101,7 +101,7 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [x] Session storage: browser storage on web (SECURITY.md §5); the encrypted native adapter is kept for a possible native app
 - [x] Design system: tokens, typography, spacing, Button, Card, Input, EmptyState, ErrorState, Skeleton, Toast, Screen, Avatar, ListRow, themed TabBar (Modal/Sheet moves to M2, where the first one is needed)
 - [x] ThemeProvider + Classic Scrapbook theme (light + dark), theme registry
-- [x] Sign up / sign in / confirm email / reset password (6-digit email codes), with the sign-up email allowlist hook
+- [x] Sign up / sign in / confirm email / reset password (6-digit email codes), with the sign-up email allowlist hook (switched off on 2026-12-12: sign-up is now open to any email)
 - [x] Show/hide password button; recovery codes for getting back in without email (offered during onboarding, managed in Settings)
 - [x] Profile setup (name, photo, timezone auto-detected and editable)
 - [x] Create workspace / invite (code, shared through the system share sheet) / join / leave
