@@ -443,6 +443,34 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Found**
 - iCloud Drive had made " 2" conflict copies of files edited on 2026-12-08 (e.g. `EventForm 2.tsx`, a copy of a migration and three test files). They were identical to the originals, but Expo Router picked up `plan/_layout 2`, `plan/countdown 2` and `plan/item 2` as extra routes in the deployed web build. Removed them, and git now ignores " 2" copies locally. The working copy should live outside an iCloud-synced folder.
 
+## 2026-12-10: Gym tracker
+
+**Done**
+- Migration `20261211000001_gym.sql`: a shared exercise list, workouts (each records who trained) and sets, plus `profiles.weight_unit`. Two `security_invoker` views, `gym_set_history` and `gym_exercise_bests`, so history and bests are one query each and still go through row level security.
+- Gym (Us → Gym): this week's workout count for each of you, "Start a workout", "Log one for <partner>", and recent workouts filtered by person.
+- Workout screen: who trained, date, optional name, then one card per exercise. Each set is saved when you leave the box. New sets copy the previous one, the previous session's numbers show as "Last time" with a Copy button, and they appear as placeholders. Cardio uses minutes and km instead of weight and reps; bodyweight uses reps with optional added weight.
+- Exercises: grouped by muscle, each with both partners' bests. Exercises can be hidden (history kept) or deleted (history removed, after a warning).
+- Progress for an exercise, per person: heaviest, estimated 1-rep max (Epley, only for 1–12 reps), most reps, change since the first session, a chart of the best weight per session with personal bests filled in, and the full history.
+- kg / lb switch saved per person; values are stored in kg with two decimals, so 100 lb shows as 100 lb again.
+- 20 pgTAP tests (260 in total) and 9 unit tests for the conversions and progress maths.
+
+**Decisions**
+- Fully shared, as asked: one log, either of you can edit anything. Progress, "last time" and bests are always per person, so Sam's numbers never show up as Alex's last time.
+- Exercises are deleted with their sets rather than blocked, but hiding is offered first, since history is the point.
+- The chart is drawn with `react-native-svg`, which is already used for the room, rather than adding a charting library.
+
+**Checked**
+- Browser, as both partners: created an exercise from inside a workout, logged two sessions a week apart, used Copy from last time, checked the progress screen in kg and lb, logged cardio with a comma decimal ("3,2" km), and checked that "abc" isn't saved. Alex saw Sam's workouts and bests, in light and dark mode. No console errors.
+
+## 2026-12-12: Running in Expo Go
+
+**Done**
+- The app now starts in Expo Go, for quick checks on an Android phone without a new build. Expo Go doesn't include MMKV, so the native session storage checks where it runs: in Expo Go the session is kept in memory only; installed builds load the encrypted MMKV store (`encrypted-session-storage.ts`, unchanged) as before. Push in Expo Go reports that it isn't available.
+- README: how to start the dev server on the LAN against the local Supabase stack.
+
+**Decisions**
+- In-memory rather than a weaker on-disk fallback: Expo Go is only for development, and signing in again after a restart is a small cost.
+
 ## 2026-12-12: Open sign-up
 
 **Done**

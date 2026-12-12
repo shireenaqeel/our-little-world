@@ -32,6 +32,12 @@ export default function UsScreen() {
           detail="Notes to pull out one at a time"
           onPress={() => router.push({ pathname: '/letters', params: { view: 'jar' } })}
         />
+        <ListRow
+          icon="barbell-outline"
+          label="Gym"
+          detail="Workouts, machine settings and progress"
+          onPress={() => router.push('/gym')}
+        />
       </Card>
       <Card style={{ paddingVertical: 4 }}>
         <ListRow

@@ -8,7 +8,7 @@ It is deliberately **not** a messaging app. It's for shared experiences rather t
 
 ## Status
 
-M1 (Foundation) is in progress: sign-up, pairing, themes, the installable web app and CI work locally. The plan is in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); progress is tracked in [`docs/DEVLOG.md`](docs/DEVLOG.md).
+Released to the two of us: sign-up and pairing, our world (avatars, the room, mood), memories, plans (calendar, lists, countdowns), letters, gratitude and the jar, the Discover board, the theme store, notifications and a gym tracker, on the installable web app, an Android APK and an iOS simulator build. The plan is in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); progress is tracked in [`docs/DEVLOG.md`](docs/DEVLOG.md).
 
 ## Getting started
 
@@ -59,6 +59,16 @@ The same code also builds as real Android and iOS apps, using Expo's cloud build
 Installing the Android app: open the build's download link on the phone (or scan its QR code on the build page), download the `.apk`, and allow installing from that browser when Android asks. Later builds install over the top and keep you signed in.
 
 Real iPhones need an Apple Developer account before an iOS build can be installed (TestFlight). Until then iPhone uses the web app or the simulator build.
+
+### Trying changes in Expo Go
+
+For a quick look on an Android phone without a new build, use Expo Go (from the Play Store, matching the app's Expo SDK). The phone and this computer must be on the same Wi-Fi, and the phone uses the local Supabase stack, so sign in with a seeded account:
+
+```sh
+EXPO_PUBLIC_SUPABASE_URL=http://<this computer's LAN IP>:54321 npx expo start --go --lan
+```
+
+Scan the QR code with Expo Go. MMKV isn't part of Expo Go, so there the session is kept in memory only and a full restart means signing in again. Push notifications don't work in Expo Go either.
 
 ## Stack
 

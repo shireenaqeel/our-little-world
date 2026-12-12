@@ -178,6 +178,14 @@ Sizes are relative effort (S < M < L < XL), not calendar promises.
 - [ ] `docs/RELEASE.md`: deployment + rollback, plus install guides ("Install on Android" from Chrome / "Add to iPhone Home Screen" from Safari)
 - **Exit:** v1.0 installed from the production URL on both real phones.
 
+### Added: Gym tracker
+Requested during M7; not in the original scope.
+- [x] Shared exercise list (machines, free weights, cable, bodyweight, cardio) with machine settings
+- [x] Workouts for either partner, logged set by set, saved as you type; "last time" numbers with one-tap copy
+- [x] Progress per exercise and person: chart of the best weight per session, heaviest, estimated 1-rep max, most reps, personal-best markers
+- [x] kg or lb per person
+- **Exit:** both partners can log a workout and see each other's progress on web, Android and iPhone.
+
 ## 4. After v1.0
 
 | Release | Contents |
