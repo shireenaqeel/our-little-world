@@ -442,3 +442,15 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Found**
 - iCloud Drive had made " 2" conflict copies of files edited on 2026-12-08 (e.g. `EventForm 2.tsx`, a copy of a migration and three test files). They were identical to the originals, but Expo Router picked up `plan/_layout 2`, `plan/countdown 2` and `plan/item 2` as extra routes in the deployed web build. Removed them, and git now ignores " 2" copies locally. The working copy should live outside an iCloud-synced folder.
+
+## 2026-12-12: Open sign-up
+
+**Done**
+- Sign-up is open to any email address. The Auth "before user created" hook is switched off in `supabase/config.jsonc` and on the live project; the function and `private.allowed_signup_emails` stay, so invite-only can be turned back on with one setting.
+- The integration check now expects a new address to sign up and get no session until it's confirmed.
+- SECURITY.md T22, DATABASE_SCHEMA and the README updated.
+
+**Decisions**
+- Asked for directly: anyone should be able to create an account. Data stays safe because every table is scoped to the couple by RLS; a new account sees nothing until it starts its own space or joins one with an invite code. Email confirmation and Supabase's sign-up and email rate limits stay on. If sign-ups are abused, the next step is Turnstile CAPTCHA.
+- Only the hook setting was changed on the live project, through the Management API, not with `supabase config push`. A full push would have replaced the live Gmail SMTP user and password with unset environment placeholders, and also changed the pooler sizes.
+

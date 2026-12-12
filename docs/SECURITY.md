@@ -50,7 +50,7 @@ Status: **Proposed (Phase 0)**. Each control here gets a test (§9) before the f
 | T19 | Account deletion destroys the partner's shared memories | Explicit retention model (§7), confirmed in the UI before deletion. |
 | T20 | Notification content visible on the lock screen | Notification bodies stay generic for sensitive kinds ("A letter is waiting for you 💌") and never include letter text or private content. |
 | T21 | Vulnerable dependencies | Expo SDK kept current, `npm audit` each phase, Dependabot alerts on the repo. |
-| T22 | **Public web URL**: strangers find the sign-up page and create accounts | Sign-up is restricted to an allowlist of the two owners' email addresses, enforced by a Supabase Auth "before user created" hook backed by `private.allowed_signup_emails`. Once both accounts exist, public sign-up is switched off entirely. Auth CAPTCHA (Turnstile) on sign-in is optional. Even if an account were created, RLS gives it nothing. |
+| T22 | **Public web URL**: strangers find the sign-up page and create accounts | Sign-up is open to any email address (decided 2026-12-12). A new account can't sign in until its email is confirmed with a code, and it can only start its own space or join one with an invite code: RLS gives it nothing of any other couple's. Sign-up and email sending are rate-limited by Supabase Auth (30 emails an hour project-wide, one code per address a minute). The "before user created" hook backed by `private.allowed_signup_emails` is kept but switched off; turning it back on in `supabase/config.jsonc` restores invite-only sign-up. Auth CAPTCHA (Turnstile) is the next step if sign-ups are abused. |
 | T23 | **XSS in the web app steals the session** (web sessions live in browser storage) | Strict Content-Security-Policy: `script-src 'self'` with no inline scripts or `eval`, `connect-src` limited to the Supabase project and push endpoints, `img-src` limited to self, Supabase storage and known thumbnail CDNs. No `dangerouslySetInnerHTML` (lint rule). All user text rendered as text. |
 | T24 | Clickjacking / framing of the web app | `frame-ancestors 'none'` and `X-Frame-Options: DENY`. |
 | T25 | Service worker caches private data that outlives sign-out | The service worker caches only the static app shell and bundled theme assets. API responses and signed media URLs are never cached by it. The IndexedDB query cache is wiped on sign-out. |
@@ -85,8 +85,8 @@ Rules:
 
 - The production project lives in its own Supabase organisation, so access to other projects never implies access to this one.
 - The database password was generated randomly and is kept only in the owner's macOS Keychain; it isn't in any file or chat.
-- Auth settings are applied from `supabase/config.jsonc` (`remotes.production`) with `supabase config push`, so the hosted settings are reviewable in git. The allowlist hook was verified on the live project: a sign-up from an unlisted address gets "Sign-ups are invite-only".
-- The two owners' addresses are in the hosted `private.allowed_signup_emails` table only, never in the repo.
+- Auth settings are applied from `supabase/config.jsonc` (`remotes.production`) with `supabase config push`, so the hosted settings are reviewable in git. The SMTP user and password come from the environment, so run a full push only through `scripts/setup-email.sh` (or with both set), otherwise it would overwrite them; check `supabase config diff --remote` first.
+- The sign-up allowlist hook is switched off on the live project (2026-12-12), so any address can sign up. The owners' addresses stay in the hosted `private.allowed_signup_emails` table only, never in the repo, in case invite-only sign-up is turned back on.
 - The pgTAP security tests run against the hosted database with `npm run test:db:hosted`, each file inside a transaction that is rolled back. 240 pass as of 2026-12-09; afterwards no test users or pgTAP remain on the project.
 - Production push keys (VAPID) and the notification cron secret were generated for the hosted project alone, sent straight to `supabase secrets set` and Vault from a throwaway file, and not kept anywhere else. The public VAPID key is in `.env.deploy` for the web build. Rotating means generating a new pair; existing browser subscriptions then have to be turned on again.
 - Supabase's free plan won't apply custom email templates while using its built-in sender, and that sender only delivers to members of the organisation. Custom SMTP fixes both: `scripts/setup-email.sh` asks for the Gmail address and app password with hidden input and pushes them straight to Supabase, so they're never written to disk, committed or pasted anywhere.
@@ -201,6 +201,6 @@ pgTAP suites in `supabase/tests/` run locally and in CI with three users (A, B i
 9. Avatar looks: only known keys and values are accepted (no markup, extra keys or nested data); pronouns are length-limited; the mood time is set by the server only; the partner can read but not change them; outsiders and anonymous users can't read them.
 9. A cannot read B's answer before answering.
 10. Every `public` table has RLS enabled (catalogue query).
-11. Sign-up with an email not on the allowlist is rejected.
+11. While the allowlist hook is on, sign-up with an email not on the list is rejected (the hook itself is tested; it is currently switched off).
 
 Web checks (M1 and M7): security headers present on the deployed site (automated check in CI), CSP blocks inline script, service worker cache contains no API responses after a session, IndexedDB cleared on sign-out.

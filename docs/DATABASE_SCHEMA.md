@@ -327,7 +327,7 @@ What queues a notification:
 
 ### 4.12 Internal (schema `private`, not exposed)
 
-- `private.allowed_signup_emails (email citext primary key, added_at)`: the only addresses allowed to create accounts. Checked by the Auth "before user created" hook (SECURITY.md T22).
+- `private.allowed_signup_emails (email citext primary key, added_at)`: the addresses allowed to create accounts when invite-only sign-up is on. Checked by the Auth "before user created" hook, which is currently switched off, so sign-up is open (SECURITY.md T22).
 - `private.recovery_codes (user_id pk → auth.users, code_hash, created_at, failed_attempts, locked_until)`: one recovery code per user, bcrypt-hashed. Also counts failed attempts for the lockout (SECURITY.md T29).
 - `private.rate_limit_events (user_id, action, created_at)`: sliding-window limiter for invitations, link previews and exports.
 - `private.job_runs (job, started_at, finished_at, status, detail)`: scheduled job audit.

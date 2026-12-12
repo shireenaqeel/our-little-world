@@ -348,10 +348,11 @@
     // },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
-    // Only allowlisted email addresses can create accounts (docs/SECURITY.md T22).
+    // Sign-up is open to any email address. Set this to true to limit it to the
+    // addresses in private.allowed_signup_emails again (docs/SECURITY.md T22).
     "hook": {
       "before_user_created": {
-        "enabled": true,
+        "enabled": false,
         "uri": "pg-functions://postgres/private/before_user_created"
       }
     },
