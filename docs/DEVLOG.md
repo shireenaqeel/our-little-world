@@ -480,5 +480,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Decisions**
 - Asked for directly: anyone should be able to create an account. Data stays safe because every table is scoped to the couple by RLS; a new account sees nothing until it starts its own space or joins one with an invite code. Email confirmation and Supabase's sign-up and email rate limits stay on. If sign-ups are abused, the next step is Turnstile CAPTCHA.
-- Only the hook setting was changed on the live project, through the Management API, not with `supabase config push`. A full push would have replaced the live Gmail SMTP user and password with unset environment placeholders, and also changed the pooler sizes.
+- The live project is not updated with `supabase config push`: a full push would replace the live Gmail SMTP user and password with unset environment placeholders, and also change the pooler sizes. Only the hook setting needs to change there (done on 2026-12-15, see the release entry).
+
+## 2026-12-15: Release of the gym tracker and open sign-up
+
+**Done**
+- Merged #36 (gym tracker, and running in Expo Go) and #37 (open sign-up) into `main`, each green on CI.
+- Hosted database: applied `20261211000001_gym`. The 260 pgTAP security tests pass against the hosted project, including the 20 gym tests (each file rolled back).
+- Web app redeployed to Cloudflare Pages. The " 2" duplicate routes from 2026-12-09 are gone from the bundle, the gym routes are in it, and `/gym` sends a signed-out visitor to sign-in with no console errors.
+- Android: `personal` build 5 (APK).
+- iOS: `preview` simulator build, installed in the simulator; it opens to the sign-in screen against the live backend.
+- Sign-up: the "before user created" hook was switched off in the dashboard (Authentication → Hooks). `supabase config diff --remote` now shows no difference for the hook, so the live setting matches `supabase/config.jsonc`.
+
+**Decisions**
+- The hook was changed in the dashboard rather than with `supabase config push`, because a full push would overwrite the live SMTP credentials (see 2026-12-12). The other remaining differences are the SMTP user (supplied from the environment on purpose) and the pooler sizes.
+- Hosting stays on Cloudflare Pages. Moving to another host would change the address, so the installed web app would have to be reinstalled and signed in again, and the auth redirect URLs updated.
+
+**Not yet checked**
+- Signing in on Android build 5 and the new iOS build, and the gym on a real phone. A sign-up on the live site from a new address (it would send a real email); the open sign-up path is covered by the integration check in CI.
 
