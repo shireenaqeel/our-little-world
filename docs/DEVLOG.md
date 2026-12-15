@@ -499,3 +499,11 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Not yet checked**
 - Signing in on Android build 5 and the new iOS build, and the gym on a real phone. A sign-up on the live site from a new address (it would send a real email); the open sign-up path is covered by the integration check in CI.
 
+## 2026-12-15: Expo Go on Android
+
+**Fixed**
+- Expo Go on Android stopped at "Failed to get NitroModules": it doesn't always report itself as Expo Go, so the app loaded the MMKV session store, whose native module isn't there. The native session storage now also checks that the `NitroModules` native module exists before loading the encrypted store, and keeps the session in memory otherwise. Installed builds are unaffected: they include the module.
+
+**Checked**
+- Expo Go 58 on the iOS simulator opens to the sign-in screen with the change. There's no Android emulator on this machine, so Android Expo Go is checked on the phone.
+
