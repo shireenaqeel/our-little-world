@@ -521,6 +521,14 @@
   "remotes": {
     "production": {
       "project_id": "iieliwmnsjcponqfphpw",
+      // Keep the hosted pooler at the sizes its compute tier sets, so a config
+      // push (e.g. from scripts/setup-email.sh) doesn't change them.
+      "db": {
+        "pooler": {
+          "default_pool_size": 15,
+          "max_client_conn": 200
+        }
+      },
       "auth": {
         "site_url": "https://our-little-world-em1.pages.dev",
         "additional_redirect_urls": ["https://our-little-world-em1.pages.dev/**"],

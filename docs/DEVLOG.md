@@ -507,3 +507,11 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Checked**
 - Expo Go 58 on the iOS simulator opens to the sign-in screen with the change. There's no Android emulator on this machine, so Android Expo Go is checked on the phone.
 
+## 2026-12-17: Sign-up emails failing
+
+**Found**
+- Sign-ups on the live project failed with "We couldn't send the email just now". The auth logs show Gmail refusing the SMTP login (`535 5.7.8 Username and Password not accepted`): the stored app password no longer works. Google revokes app passwords when the account password changes or 2-Step Verification is turned off. The fix is a new app password saved with `scripts/setup-email.sh`.
+
+**Fixed**
+- `remotes.production` now pins the pooler sizes to the hosted values (15 / 200). Before, the full `config push` in `scripts/setup-email.sh` would also have changed them to the local defaults (20 / 100). `supabase config diff --remote` now differs only in the SMTP user, which the script supplies.
+
