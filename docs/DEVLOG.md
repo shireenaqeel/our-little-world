@@ -515,3 +515,13 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Fixed**
 - `remotes.production` now pins the pooler sizes to the hosted values (15 / 200). Before, the full `config push` in `scripts/setup-email.sh` would also have changed them to the local defaults (20 / 100). `supabase config diff --remote` now differs only in the SMTP user, which the script supplies.
 
+## 2026-12-17: Sign-up without a code, for now
+
+**Done**
+- Email confirmation is off on the live project (`remotes.production.auth.email.enable_confirmations`), because Gmail still refuses the SMTP login and no sign-up could finish. New accounts are signed in straight away. Sign-ups that failed earlier left no accounts behind: Supabase rolls the user back when the email can't be sent.
+- Pushed only that one setting: `config push` ran from a copy of the config without the SMTP block, so the live SMTP user and password stayed as they were. `config diff --remote` against the real config afterwards shows only the SMTP user, as before.
+- Sign-up only goes to the code screen when a code was actually sent; otherwise the router moves the new user on to onboarding.
+
+**Decisions**
+- Temporary. Without confirmation, someone could register an address they don't own, and password reset still needs working email. Turn confirmation back on once a new Gmail app password is saved.
+

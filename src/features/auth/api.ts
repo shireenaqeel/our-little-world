@@ -1,13 +1,20 @@
 import { supabase } from '@/services/supabase/client';
 import { deviceTimezone } from '@/lib/timezone';
 
-export async function signUp(input: { email: string; password: string; displayName: string }) {
-  const { error } = await supabase.auth.signUp({
+// Resolves to true when a confirmation code was emailed. When the project has
+// email confirmation turned off, sign-up signs in straight away instead.
+export async function signUp(input: {
+  email: string;
+  password: string;
+  displayName: string;
+}): Promise<boolean> {
+  const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: { data: { display_name: input.displayName, timezone: deviceTimezone() } },
   });
   if (error) throw error;
+  return !data.session;
 }
 
 export async function verifySignUp(email: string, token: string) {

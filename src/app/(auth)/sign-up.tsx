@@ -23,8 +23,9 @@ export default function SignUpScreen() {
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
     try {
-      await signUp(values);
-      router.replace({ pathname: '/verify', params: { email: values.email } });
+      const codeSent = await signUp(values);
+      // Without a code the user is already signed in and the router moves on.
+      if (codeSent) router.replace({ pathname: '/verify', params: { email: values.email } });
     } catch (e) {
       const message = friendlyError(e);
       // Show the address that was refused, so a typo is easy to spot.
