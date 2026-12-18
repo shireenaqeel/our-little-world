@@ -93,7 +93,12 @@ export const FURNITURE = {
   table: { u: 0.4, v: 0.34, w: 0.21, d: 0.15, h: 30 },
   deck: { u: 0.47, v: 0.39, w: 0.075, d: 0.05, h: 7, z: 30 },
   plantPot: { u: 0.05, v: 0.03, w: 0.07, d: 0.07, h: 34 },
+  rack: { u: 0.03, v: 0.36, w: 0.1, d: 0.2, h: 26 },
 } satisfies Record<string, Box>;
+
+/** Where the dumbbells sit along the rack, and the kettlebell beside it. */
+export const DUMBBELLS = [0.4, 0.445, 0.49, 0.535].map((v) => up(P(0.08, v), 32));
+export const KETTLEBELL = P(0.08, 0.68);
 
 export const DOORMAT: Pt[] = [P(0.8, 0.74), P(0.94, 0.74), P(0.94, 0.92), P(0.8, 0.92)];
 export const PLANT_TOP = up(P(0.085, 0.065), 36);
@@ -112,7 +117,7 @@ export const WALL_ITEMS = {
 // ---------------------------------------------------------------- objects
 
 export type ObjectId =
-  'fridge' | 'deck' | 'letters' | 'photos' | 'calendar' | 'chores' | 'jar' | 'plant';
+  'fridge' | 'deck' | 'letters' | 'photos' | 'calendar' | 'chores' | 'jar' | 'plant' | 'gym';
 
 type RoomObject = {
   id: ObjectId;
@@ -166,6 +171,15 @@ export const OBJECTS: RoomObject[] = [
     tag: tagAt(P(1, 0.34), 280),
     stand: { u: 0.78, v: 0.44 },
     area: wall('calendar'),
+  },
+  {
+    id: 'gym',
+    tag: tagAt(P(0.08, 0.46), 84),
+    stand: { u: 0.2, v: 0.5 },
+    area: (() => {
+      const r = boxBounds(FURNITURE.rack);
+      return { x: r.x - 4, y: r.y - 26, w: r.w + 4, h: r.h + 56 };
+    })(),
   },
   { id: 'chores', tag: tagAt(P(1, 0.6), 256), stand: { u: 0.8, v: 0.6 }, area: wall('chores') },
   { id: 'photos', tag: tagAt(P(0.68, 0), 292), stand: { u: 0.66, v: 0.24 }, area: wall('photos') },

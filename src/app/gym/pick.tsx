@@ -17,6 +17,8 @@ import {
   useAddFromLibrary,
   useAddToWorkout,
   useExercises,
+  useRoutine,
+  useRoutineItems,
   useWorkout,
   type Exercise,
   type ExerciseKind,
@@ -29,12 +31,15 @@ import { useTheme } from '@/theme/ThemeProvider';
 const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label;
 
 export default function PickExerciseScreen() {
-  const { workout } = useLocalSearchParams<{ workout: string }>();
+  // Adds to a workout, or (with `routine`) to a routine.
+  const { workout, routine } = useLocalSearchParams<{ workout?: string; routine?: string }>();
   const { spacing } = useTheme();
   const toast = useToast((s) => s.show);
   const exercises = useExercises();
   const current = useWorkout(workout);
-  const addToWorkout = useAddToWorkout(workout);
+  const addToWorkout = useAddToWorkout(workout ?? '');
+  const targetRoutine = useRoutine(routine);
+  const routineItems = useRoutineItems(targetRoutine.data);
   const fromLibrary = useAddFromLibrary();
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState<MuscleGroup | null>(null);
@@ -47,7 +52,11 @@ export default function PickExerciseScreen() {
   const matches = (name: string, m: string, k: string) =>
     (!q || name.toLowerCase().includes(q)) && (!muscle || m === muscle) && (!kind || k === kind);
 
-  const already = new Set((current.data?.sets ?? []).map((s) => s.exercise_id));
+  const already = new Set(
+    routine
+      ? (targetRoutine.data?.gym_routine_exercises ?? []).map((i) => i.exercise_id)
+      : (current.data?.sets ?? []).map((s) => s.exercise_id),
+  );
   const mine = (exercises.data ?? []).filter(
     (e) => !e.is_archived && !already.has(e.id) && matches(e.name, e.muscle_group, e.kind),
   );
@@ -61,7 +70,8 @@ export default function PickExerciseScreen() {
     setBusy(true);
     try {
       const exercise = 'id' in e ? e : await fromLibrary.mutateAsync(e);
-      await addToWorkout(exercise);
+      if (routine) await routineItems.add.mutateAsync(exercise.id);
+      else await addToWorkout(exercise);
       router.back();
     } catch (err) {
       toast(friendlyError(err), 'error');
@@ -136,7 +146,10 @@ export default function PickExerciseScreen() {
         variant="secondary"
         label={q ? `Make your own: “${query.trim()}”` : 'Make your own exercise'}
         onPress={() =>
-          router.push({ pathname: '/gym/exercise/new', params: { workout, name: query.trim() } })
+          router.push({
+            pathname: '/gym/exercise/new',
+            params: { ...(routine ? { routine } : { workout }), name: query.trim() },
+          })
         }
       />
     </Screen>

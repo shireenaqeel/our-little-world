@@ -6,6 +6,7 @@ import { supabase } from '@/services/supabase/client';
 import type { Database } from '@/types/database';
 
 import { libraryEntry, type LibraryExercise } from './library';
+import { coupleStreak } from './stats';
 import { defaultRepRange, type HistorySet, type RepRange, type WeightUnit } from './progress';
 
 type Tables = Database['public']['Tables'];
@@ -411,4 +412,254 @@ export function useBests() {
       return data;
     },
   });
+}
+
+// ---------------------------------------------------------------- routines
+
+export type Routine = Tables['gym_routines']['Row'];
+export type RoutineItem = Tables['gym_routine_exercises']['Row'];
+export type RoutineWithItems = Routine & { gym_routine_exercises: RoutineItem[] };
+
+const routinesKey = ['gym', 'routines'] as const;
+
+export function useRoutines() {
+  const coupleId = useCoupleId();
+  return useQuery({
+    queryKey: routinesKey,
+    enabled: !!coupleId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('gym_routines')
+        .select('*, gym_routine_exercises(*)')
+        .eq('couple_id', coupleId!)
+        .order('name');
+      if (error) throw error;
+      return (data as RoutineWithItems[]).map((r) => ({
+        ...r,
+        gym_routine_exercises: [...r.gym_routine_exercises].sort((a, b) => a.position - b.position),
+      }));
+    },
+  });
+}
+
+export function useRoutine(id: string | undefined) {
+  const all = useRoutines();
+  return { ...all, data: all.data?.find((r) => r.id === id) };
+}
+
+/** Creates a routine, optionally with exercises and set counts already in it. */
+export function useCreateRoutine() {
+  const qc = useQueryClient();
+  const coupleId = useCoupleId();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      items = [],
+    }: {
+      name: string;
+      items?: { exercise_id: string; target_sets: number }[];
+    }) => {
+      const { data, error } = await supabase
+        .from('gym_routines')
+        .insert({ couple_id: coupleId!, name: name.trim() })
+        .select('*')
+        .single();
+      if (error) throw error;
+      if (items.length) {
+        const { error: e2 } = await supabase.from('gym_routine_exercises').insert(
+          items.map((it, position) => ({
+            routine_id: data.id,
+            couple_id: coupleId!,
+            exercise_id: it.exercise_id,
+            target_sets: Math.min(10, Math.max(1, it.target_sets)),
+            position,
+          })),
+        );
+        if (e2) throw e2;
+      }
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: routinesKey }),
+  });
+}
+
+export function useRenameRoutine(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (name: string) => {
+      const { error } = await supabase
+        .from('gym_routines')
+        .update({ name: name.trim() })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: routinesKey }),
+  });
+}
+
+export function useDeleteRoutine() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('gym_routines').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: routinesKey }),
+  });
+}
+
+/** Adds, re-counts, moves and removes the exercises in one routine. */
+export function useRoutineItems(routine: RoutineWithItems | undefined) {
+  const qc = useQueryClient();
+  const settle = () => qc.invalidateQueries({ queryKey: routinesKey });
+  const items = routine?.gym_routine_exercises ?? [];
+
+  const add = useMutation({
+    mutationFn: async (exerciseId: string) => {
+      if (!routine) return;
+      const { error } = await supabase.from('gym_routine_exercises').insert({
+        routine_id: routine.id,
+        couple_id: routine.couple_id,
+        exercise_id: exerciseId,
+        position: Math.max(-1, ...items.map((i) => i.position)) + 1,
+      });
+      if (error) throw error;
+    },
+    onSettled: settle,
+  });
+  const setSets = useMutation({
+    mutationFn: async ({ id, sets }: { id: string; sets: number }) => {
+      const { error } = await supabase
+        .from('gym_routine_exercises')
+        .update({ target_sets: Math.min(10, Math.max(1, sets)) })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSettled: settle,
+  });
+  const move = useMutation({
+    mutationFn: async ({ id, by }: { id: string; by: -1 | 1 }) => {
+      const i = items.findIndex((x) => x.id === id);
+      const other = items[i + by];
+      if (i < 0 || !other) return;
+      const a = items[i]!;
+      const r1 = await supabase
+        .from('gym_routine_exercises')
+        .update({ position: other.position })
+        .eq('id', a.id);
+      if (r1.error) throw r1.error;
+      const r2 = await supabase
+        .from('gym_routine_exercises')
+        .update({ position: a.position })
+        .eq('id', other.id);
+      if (r2.error) throw r2.error;
+    },
+    onSettled: settle,
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('gym_routine_exercises').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSettled: settle,
+  });
+  return { add, setSets, move, remove };
+}
+
+/** Starts a workout from a routine: its name, and empty sets for each exercise. */
+export function useStartRoutine() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      routine,
+      personId,
+      performedOn,
+    }: {
+      routine: RoutineWithItems;
+      personId: string;
+      performedOn: string;
+    }) => {
+      const { data: workout, error } = await supabase
+        .from('gym_workouts')
+        .insert({
+          couple_id: routine.couple_id,
+          person_id: personId,
+          performed_on: performedOn,
+          title: routine.name.slice(0, 60),
+        })
+        .select('*')
+        .single();
+      if (error) throw error;
+      let position = 0;
+      const rows = routine.gym_routine_exercises.flatMap((it) =>
+        Array.from({ length: it.target_sets }, () => ({
+          workout_id: workout.id,
+          couple_id: routine.couple_id,
+          exercise_id: it.exercise_id,
+          position: position++,
+        })),
+      );
+      if (rows.length) {
+        const { error: e2 } = await supabase.from('gym_sets').insert(rows);
+        if (e2) throw e2;
+      }
+      return workout;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: gymKeys.workouts }),
+  });
+}
+
+// ---------------------------------------------------------------- weekly numbers
+
+/** The last eight weeks of sets for one of you (or both), for the weekly charts. */
+export function useRecentSets(personId: string | null) {
+  const coupleId = useCoupleId();
+  return useQuery({
+    queryKey: ['gym', 'history', 'recent', personId],
+    enabled: !!coupleId,
+    queryFn: async () => {
+      const since = new Date();
+      since.setDate(since.getDate() - 7 * 8);
+      let q = supabase
+        .from('gym_set_history')
+        .select('exercise_id, performed_on, weight_kg, reps, duration_seconds, person_id')
+        .eq('couple_id', coupleId!)
+        .gte('performed_on', since.toISOString().slice(0, 10))
+        .limit(5000);
+      if (personId) q = q.eq('person_id', personId);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data.map((s) => ({
+        exercise_id: s.exercise_id!,
+        performed_on: s.performed_on!,
+        weight_kg: s.weight_kg == null ? null : Number(s.weight_kg),
+        reps: s.reps,
+        duration_seconds: s.duration_seconds,
+      }));
+    },
+  });
+}
+
+/** Weeks in a row you've both trained (see `coupleStreak`). */
+export function useGymStreak() {
+  const workspace = useMyWorkspace();
+  const coupleId = workspace.data?.coupleId;
+  const people = (workspace.data?.members ?? []).map((m) => m.userId);
+  const q = useQuery({
+    queryKey: ['gym', 'workouts', 'streak'],
+    enabled: !!coupleId,
+    queryFn: async () => {
+      const since = new Date();
+      since.setDate(since.getDate() - 7 * 60);
+      const { data, error } = await supabase
+        .from('gym_workouts')
+        .select('person_id, performed_on')
+        .eq('couple_id', coupleId!)
+        .gte('performed_on', since.toISOString().slice(0, 10));
+      if (error) throw error;
+      return data;
+    },
+  });
+  // Both of you have to be here for a streak to mean anything.
+  return people.length >= 2 && q.data ? coupleStreak(q.data, people) : 0;
 }

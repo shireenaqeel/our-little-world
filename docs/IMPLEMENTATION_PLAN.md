@@ -186,7 +186,7 @@ Requested during M7; not in the original scope.
 - [x] kg or lb per person
 - [x] Built-in list of about 125 exercises, searchable and filtered by muscle and equipment, alongside your own
 - [x] Progression coach (double progression on each exercise's rep range), new-best celebration, rest timer
-- [ ] Routines, weekly volume per muscle, a gym corner and shared streak in the room
+- [x] Routines (start in one tap, or save a workout as one), weekly sets per muscle and volume, a gym corner in the room with a shared streak flame
 - **Exit:** both partners can log a workout and see each other's progress on web, Android and iPhone.
 
 ### Next (asked for on 2026-12-18), in this order

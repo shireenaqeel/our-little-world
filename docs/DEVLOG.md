@@ -542,3 +542,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - The built-in list lives in the app rather than a table: it's fixed reference data, and copying an entry into the couple's own list on first use keeps RLS and history exactly as they were.
 - Double progression because it's the simplest rule that works for machines and free weights alike and needs no percentages or 1RM testing.
 
+## 2026-12-18: Gym routines, weekly stats and the gym corner
+
+**Done**
+- Migration `20261218000002_gym_routines.sql`: `gym_routines` and `gym_routine_exercises` (set count 1–10, each exercise once per routine), with the same shared RLS as the rest of the gym. 12 pgTAP tests (276 in total).
+- Routines: create one ("Push day", "Leg day"… as quick picks), add exercises through the same picker (search, filters, built-in list), set the number of sets, reorder, remove. "Start this routine" (or "Start it for Alex") makes a workout named after it with empty sets ready, so last time's numbers and the coach show straight away. Any workout can be saved as a routine. The gym home lists routines with a Start button.
+- Weekly stats: sets this week per muscle and volume (weight × reps) for the last eight weeks, per person, in your unit.
+- Streak: weeks in a row you've both trained. This week counts once you both have, and it doesn't break while the week is still going. Shown on the gym home and as a flame with the number on the new dumbbell rack in the room; tapping the rack opens the gym.
+- 7 unit tests for the week maths, and a room test that the rack's tap area doesn't overlap anything else.
+
+**Checked**
+- Browser against the local stack, as Sam: the rack, kettlebell and a "2" flame in the room; the rack in the object list opens the gym; the streak line read "2 weeks in a row you've both trained"; made "Push day" with Lat pulldown ×4 and Barbell bench press ×3 (found by search), started it and got a "Push day" workout with 7 empty sets and the coach on both exercises; the stats screen drew both charts. No console errors.
+
+**Decisions**
+- A started workout doesn't keep a link to its routine. Workouts stay plain records; editing or deleting a routine never changes history.
+- Starting a routine leaves the sets empty rather than filling in suggestions, so nothing counts as done until you type it in. The coach's Use button fills them in one tap.
+- The streak counts calendar weeks (Monday to Sunday) in each person's own dates, not workouts per day, so rest days don't break it.
+

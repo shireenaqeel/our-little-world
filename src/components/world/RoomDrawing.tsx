@@ -16,7 +16,9 @@ import Svg, {
 
 import {
   DOORMAT,
+  DUMBBELLS,
   FURNITURE,
+  KETTLEBELL,
   JAR_ORIGIN,
   OBJECTS,
   P,
@@ -99,6 +101,35 @@ function Tag({ at, label }: { at: Pt; label: string }) {
   );
 }
 
+function StreakFlame({ at, weeks }: { at: Pt; weeks: number }) {
+  const [x, y] = at;
+  return (
+    <G>
+      <Path
+        d={`M${x} ${y - 26} C${x + 14} ${y - 12} ${x + 14} ${y + 4} ${x} ${y + 8} C${x - 14} ${y + 4} ${x - 14} ${y - 10} ${x - 4} ${y - 16} C${x - 3} ${y - 8} ${x + 1} ${y - 10} ${x} ${y - 26} Z`}
+        fill="#ff7a1a"
+        stroke={INK}
+        strokeWidth={2}
+      />
+      <Path
+        d={`M${x} ${y - 10} C${x + 7} ${y - 2} ${x + 6} ${y + 5} ${x} ${y + 6} C${x - 6} ${y + 5} ${x - 6} ${y - 2} ${x} ${y - 10} Z`}
+        fill="#ffd23f"
+      />
+      <Circle cx={x + 13} cy={y - 18} r={10} fill="#ffffff" stroke={INK} strokeWidth={2} />
+      <SvgText
+        x={x + 13}
+        y={y - 14}
+        textAnchor="middle"
+        fontFamily="Nunito_700Bold"
+        fontSize={11}
+        fill={INK}
+      >
+        {weeks > 99 ? '99+' : weeks}
+      </SvgText>
+    </G>
+  );
+}
+
 type Props = {
   width: number;
   height: number;
@@ -106,6 +137,8 @@ type Props = {
   /** Number shown on the wall calendar. */
   calendarNumber: number;
   leaves: number;
+  /** Weeks in a row you've both trained; shows a flame on the rack when above zero. */
+  gymStreak?: number;
   showTags: boolean;
 };
 
@@ -116,6 +149,7 @@ export const RoomDrawing = memo(function RoomDrawing({
   palette: c,
   calendarNumber,
   leaves,
+  gymStreak = 0,
   showTags,
 }: Props) {
   const L = P(0, 0);
@@ -432,6 +466,58 @@ export const RoomDrawing = memo(function RoomDrawing({
           strokeWidth={2}
         />
       </G>
+
+      {/* gym corner: dumbbell rack, kettlebell and the streak flame */}
+      <BoxShape box={FURNITURE.rack} fill="#3a3f58" />
+      <BoxShape box={{ ...FURNITURE.rack, h: 4, z: 26 }} fill="#6b7290" />
+      {DUMBBELLS.map(([x, y], i) => {
+        const plate = ['#ff4f8b', '#2346ff', '#ffd23f', '#2fb67c'][i]!;
+        return (
+          <G key={i}>
+            <Path
+              d={`M${x - 9} ${y + 4.5} L${x + 9} ${y - 4.5}`}
+              stroke={INK}
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+            <Ellipse
+              cx={x - 9}
+              cy={y + 4.5}
+              rx={4.5}
+              ry={7}
+              fill={plate}
+              stroke={INK}
+              strokeWidth={1.5}
+            />
+            <Ellipse
+              cx={x + 9}
+              cy={y - 4.5}
+              rx={4.5}
+              ry={7}
+              fill={plate}
+              stroke={INK}
+              strokeWidth={1.5}
+            />
+          </G>
+        );
+      })}
+      <Ellipse
+        cx={KETTLEBELL[0]}
+        cy={KETTLEBELL[1] + 2}
+        rx={14}
+        ry={5}
+        fill="#000000"
+        opacity={0.15}
+      />
+      <Path
+        d={`M${KETTLEBELL[0] - 7} ${KETTLEBELL[1] - 20} Q${KETTLEBELL[0]} ${KETTLEBELL[1] - 34} ${KETTLEBELL[0] + 7} ${KETTLEBELL[1] - 20}`}
+        stroke={INK}
+        strokeWidth={4}
+        fill="none"
+      />
+      <Circle cx={KETTLEBELL[0]} cy={KETTLEBELL[1] - 9} r={12} fill={INK} />
+      <Circle cx={KETTLEBELL[0] - 4} cy={KETTLEBELL[1] - 13} r={3} fill="#ffffff" opacity={0.35} />
+      {gymStreak > 0 ? <StreakFlame at={up(P(0.08, 0.56), 58)} weeks={gymStreak} /> : null}
 
       {/* coffee table with the date deck */}
       <BoxShape box={FURNITURE.table} fill="#c9834f" />

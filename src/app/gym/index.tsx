@@ -15,19 +15,18 @@ import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import {
   useExercises,
+  useGymStreak,
+  useRoutines,
+  useStartRoutine,
   useStartWorkout,
   useWorkouts,
+  type RoutineWithItems,
   type WorkoutSummary,
 } from '@/features/gym/api';
-import { addDays, formatDate, toISODate } from '@/lib/dates';
+import { weekStart } from '@/features/gym/stats';
+import { formatDate, toISODate } from '@/lib/dates';
 import { friendlyError } from '@/lib/errors';
 import { useTheme } from '@/theme/ThemeProvider';
-
-/** Monday of the current week, `YYYY-MM-DD`. */
-function weekStart(today = toISODate()) {
-  const day = new Date(`${today}T12:00:00`).getDay();
-  return addDays(today, -((day + 6) % 7));
-}
 
 export default function GymScreen() {
   const { spacing } = useTheme();
@@ -38,6 +37,9 @@ export default function GymScreen() {
   const workouts = useWorkouts();
   const exercises = useExercises();
   const start = useStartWorkout();
+  const routines = useRoutines();
+  const startRoutine = useStartRoutine();
+  const streak = useGymStreak();
   const [who, setWho] = useState<string | null>(null);
 
   const names = useMemo(
@@ -48,6 +50,20 @@ export default function GymScreen() {
   const begin = async (personId: string) => {
     try {
       const w = await start.mutateAsync({ personId, performedOn: toISODate() });
+      router.push({ pathname: '/gym/workout/[id]', params: { id: w.id } });
+    } catch (e) {
+      toast(friendlyError(e), 'error');
+    }
+  };
+
+  const beginRoutine = async (routine: RoutineWithItems) => {
+    if (!me) return;
+    try {
+      const w = await startRoutine.mutateAsync({
+        routine,
+        personId: me.id,
+        performedOn: toISODate(),
+      });
       router.push({ pathname: '/gym/workout/[id]', params: { id: w.id } });
     } catch (e) {
       toast(friendlyError(e), 'error');
@@ -76,6 +92,7 @@ export default function GymScreen() {
             </View>
           ))}
         </View>
+        {partner ? <StreakLine weeks={streak} partner={partner.name} /> : null}
         {me ? (
           <Button label="Start a workout" loading={start.isPending} onPress={() => begin(me.id)} />
         ) : null}
@@ -88,7 +105,36 @@ export default function GymScreen() {
         ) : null}
       </Card>
 
+      <View style={{ gap: spacing.xs }}>
+        <Text variant="heading">Routines</Text>
+        <Card style={{ paddingVertical: 4 }}>
+          {(routines.data ?? []).map((r) => (
+            <RoutineRow
+              key={r.id}
+              routine={r}
+              names={names}
+              starting={startRoutine.isPending && startRoutine.variables?.routine.id === r.id}
+              onStart={() => beginRoutine(r)}
+            />
+          ))}
+          <ListRow
+            icon="add-circle-outline"
+            label="New routine"
+            detail={
+              routines.data?.length ? undefined : 'Save “Push day”, “Leg day”… and start in one tap'
+            }
+            onPress={() => router.push('/gym/routine/new')}
+          />
+        </Card>
+      </View>
+
       <Card style={{ paddingVertical: 4 }}>
+        <ListRow
+          icon="stats-chart-outline"
+          label="Weekly stats"
+          detail="Sets per muscle and volume over time"
+          onPress={() => router.push('/gym/stats')}
+        />
         <ListRow
           icon="barbell-outline"
           label="Exercises and progress"
@@ -175,5 +221,54 @@ function WorkoutRow({
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>
+  );
+}
+
+function StreakLine({ weeks, partner }: { weeks: number; partner: string }) {
+  return (
+    <Text
+      variant="small"
+      accessibilityLabel={
+        weeks
+          ? `Streak: ${weeks} ${weeks === 1 ? 'week' : 'weeks'} in a row you both trained`
+          : undefined
+      }
+    >
+      {weeks
+        ? `🔥 ${weeks} ${weeks === 1 ? 'week' : 'weeks'} in a row you’ve both trained`
+        : `Train this week, you and ${partner}, to start a streak 🔥`}
+    </Text>
+  );
+}
+
+function RoutineRow({
+  routine,
+  names,
+  starting,
+  onStart,
+}: {
+  routine: RoutineWithItems;
+  names: Map<string, string>;
+  starting: boolean;
+  onStart: () => void;
+}) {
+  const { spacing } = useTheme();
+  const list = routine.gym_routine_exercises.map((i) => names.get(i.exercise_id)).filter(Boolean);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+      <View style={{ flex: 1 }}>
+        <ListRow
+          icon="list-outline"
+          label={routine.name}
+          detail={
+            list.length ? list.slice(0, 3).join(', ') + (list.length > 3 ? '…' : '') : 'Empty'
+          }
+          onPress={() => router.push({ pathname: '/gym/routine/[id]', params: { id: routine.id } })}
+        />
+      </View>
+      {list.length ? (
+        <Button variant="secondary" label="Start" loading={starting} onPress={onStart} />
+      ) : null}
+    </View>
   );
 }

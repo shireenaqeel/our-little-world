@@ -63,6 +63,13 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
     tab: { href: { pathname: '/letters', params: { view: 'jar' } }, name: 'the jar' },
     live: true,
   },
+  gym: {
+    label: 'Dumbbell rack',
+    tag: 'Gym',
+    description: 'Log workouts, see your progress and keep your streak going together.',
+    tab: { href: '/gym', name: 'the gym' },
+    live: true,
+  },
   plant: {
     label: 'Our plant',
     tag: 'Plant',
@@ -79,6 +86,7 @@ export const OBJECT_ORDER: ObjectId[] = [
   'calendar',
   'chores',
   'jar',
+  'gym',
   'plant',
 ];
 
