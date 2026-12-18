@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { ComingUp } from '@/components/home/ComingUp';
 import { NotificationBell } from '@/components/home/NotificationBell';
 import { InstallCard } from '@/components/install/InstallCard';
+import { NotesCard } from '@/components/notes/NotesCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
@@ -13,6 +14,7 @@ import { WorldStage, type RoomPerson } from '@/components/world/WorldStage';
 import { useUserId } from '@/features/auth/auth-store';
 import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
 import { useGymStreak } from '@/features/gym/api';
+import { useUnreadNotes } from '@/features/notes/api';
 import { resolveLook } from '@/features/avatar/look';
 import { currentMood, type Mood } from '@/features/world/mood';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
@@ -35,12 +37,14 @@ export default function HomeScreen() {
   const { data: workspace } = useMyWorkspace();
   const recovery = useRecoveryCodeCreatedAt();
   const userId = useUserId();
+  const unreadNotes = useUnreadNotes();
   const people: RoomPerson[] = (workspace?.members ?? []).map((m) => ({
     id: m.userId,
     name: m.displayName,
     look: resolveLook(m.avatarLook, m.userId),
     isMe: m.userId === userId,
     mood: currentMood(m.mood, m.moodSetAt),
+    hasNote: unreadNotes.some((n) => n.sender_id === m.userId),
   }));
   const updateProfile = useUpdateProfile();
   const gymStreak = useGymStreak();
@@ -76,6 +80,8 @@ export default function HomeScreen() {
           gymStreak={gymStreak}
         />
       ) : null}
+
+      {workspace ? <NotesCard /> : null}
 
       {profile && !hasOwnLook ? (
         <Card tone="alt">

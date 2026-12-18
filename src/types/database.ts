@@ -1199,6 +1199,65 @@ export type Database = {
           },
         ];
       };
+      little_notes: {
+        Row: {
+          body: string;
+          couple_id: string;
+          created_at: string;
+          deliver_at: string;
+          id: string;
+          reaction: string | null;
+          read_at: string | null;
+          recipient_id: string;
+          sender_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          couple_id: string;
+          created_at?: string;
+          deliver_at?: string;
+          id?: string;
+          reaction?: string | null;
+          read_at?: string | null;
+          recipient_id: string;
+          sender_id?: string;
+        };
+        Update: {
+          body?: string;
+          couple_id?: string;
+          created_at?: string;
+          deliver_at?: string;
+          id?: string;
+          reaction?: string | null;
+          read_at?: string | null;
+          recipient_id?: string;
+          sender_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'little_notes_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'little_notes_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'little_notes_sender_id_fkey';
+            columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       memories: {
         Row: {
           album_id: string | null;
@@ -2212,7 +2271,8 @@ export type Database = {
         | 'countdown'
         | 'memory'
         | 'list_item'
-        | 'gratitude';
+        | 'gratitude'
+        | 'note';
       repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
       rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
@@ -2355,6 +2415,7 @@ export const Constants = {
         'memory',
         'list_item',
         'gratitude',
+        'note',
       ],
       repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
       rsvp_t: ['pending', 'accepted', 'declined'],

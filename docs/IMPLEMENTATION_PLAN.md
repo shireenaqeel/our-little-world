@@ -192,6 +192,8 @@ Requested during M7; not in the original scope.
 ### Next (asked for on 2026-12-18), in this order
 1. Gym upgrade (above).
 2. Little notes through the day: one-tap "thinking of you", short notes, quick statuses and photos on the fridge, with reactions and no chat. Covers the daily updates in M3.
+   - [x] Notes with quick picks, "surprise later today" at a random time, push notification, reactions, an envelope over your partner in the room, and a notes card on Home
+   - [ ] Photos on notes
 3. Long-distance mode: a split room lit for each local time and weather, both clocks, best time to call, "next time we meet" countdown, distance from a city set once (no location tracking), send a hug.
 4. Avatar expansion: many more hairstyles, separate tops, bottoms, shoes and jackets, outfit sets, headwear, accessories and body shapes; original art, previewed for approval first.
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
