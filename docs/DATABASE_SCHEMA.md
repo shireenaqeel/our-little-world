@@ -419,4 +419,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261211000001 | `profiles.weight_unit`; gym_exercises, gym_workouts, gym_sets; `gym_set_history` and `gym_exercise_bests` views | Gym |
 | 20261218000001 | `gym_exercises.rep_min` / `rep_max` | Gym |
 | 20261218000002 | gym_routines, gym_routine_exercises | Gym |
+| 20261218000003 | Re-revokes execute on `private.before_user_created` from PUBLIC, anon and authenticated (the dashboard reset it) | Auth |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

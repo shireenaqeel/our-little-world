@@ -559,3 +559,11 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Starting a routine leaves the sets empty rather than filling in suggestions, so nothing counts as done until you type it in. The coach's Use button fills them in one tap.
 - The streak counts calendar weeks (Monday to Sunday) in each person's own dates, not workouts per day, so rest days don't break it.
 
+## 2026-12-18: Release of the gym upgrade
+
+**Done**
+- Merged #43 (sign-up without a code), #44 (gym coach) and #45 (routines, stats, gym corner). Applied `20261218000001` and `20261218000002` to the hosted database.
+
+**Found**
+- The hosted pgTAP run failed one test: "users cannot call the sign-up hook". Switching the hook off in the dashboard on 2026-12-15 had reset `private.before_user_created` to execute for PUBLIC, anon and authenticated, and removed `supabase_auth_admin`. The API doesn't expose the `private` schema, so it wasn't reachable from the app, but with direct SQL it would tell whether an address is on the old allowlist. Migration `20261218000003_signup_hook_grants.sql` puts the grants back.
+
