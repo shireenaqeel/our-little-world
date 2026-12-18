@@ -535,6 +535,9 @@
         // Emails go out through Gmail. The address and app password come from
         // the environment (scripts/setup-email.sh asks for them); never commit them.
         "email": {
+          // Temporarily off (2026-12-17) while the Gmail login is fixed: new
+          // accounts are signed in without a code. Turn back on afterwards.
+          "enable_confirmations": false,
           "smtp": {
             "enabled": true,
             "host": "smtp.gmail.com",
