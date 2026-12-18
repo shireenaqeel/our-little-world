@@ -337,6 +337,12 @@ One shared log for both partners. Either of you can add or edit anything; progre
 
 **gym_sets**: `id`, `workout_id` + `couple_id` (composite FK to the workout), `exercise_id` + `couple_id` (composite FK to the exercise), `position`, `weight_kg numeric(6,2)` (0–1000), `reps` (0–1000), `duration_seconds` (0–86400), `distance_m` (0–1,000,000). Deleting a workout or an exercise deletes its sets.
 
+**gym_routines**: `id`, `couple_id`, `created_by`, `name` (1–60), timestamps. A named list of exercises to start a workout from.
+
+**gym_routine_exercises**: `id`, `routine_id` + `couple_id` (composite FK to the routine), `exercise_id` + `couple_id` (composite FK to the exercise), `position` (0–100), `target_sets` (1–10); unique (`routine_id`, `exercise_id`). Deleting a routine or an exercise deletes its rows. Starting a routine creates a workout titled with its name and `target_sets` empty sets per exercise; nothing links the workout back, so deleting a routine keeps its workouts.
+
+RLS for both: members of the workspace read, add, edit and delete; a routine's `created_by` must be you. pgTAP: `11_gym_routines.test.sql`.
+
 Views, both `security_invoker` so the caller's row level security applies:
 - **gym_set_history**: each set with its workout's `person_id` and `performed_on`, for progress charts and "last time" hints.
 - **gym_exercise_bests**: per exercise and person, the best weight, most reps, longest distance, last session and number of sessions.
@@ -412,4 +418,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261210000002 | push_subscriptions, notification_preferences, notifications; queuing triggers, `schedule_notifications`, `claim_notifications`; `pg_cron` jobs | M5 |
 | 20261211000001 | `profiles.weight_unit`; gym_exercises, gym_workouts, gym_sets; `gym_set_history` and `gym_exercise_bests` views | Gym |
 | 20261218000001 | `gym_exercises.rep_min` / `rep_max` | Gym |
+| 20261218000002 | gym_routines, gym_routine_exercises | Gym |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

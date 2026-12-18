@@ -40,6 +40,16 @@ describe('room geometry', () => {
     expect(hitTest(x, y)).toEqual({ kind: 'object', id });
   });
 
+  it('the dumbbell rack doesn’t overlap anything else you can tap', () => {
+    const gym = OBJECTS.find((o) => o.id === 'gym')!.area;
+    for (const o of OBJECTS.filter((x) => x.id !== 'gym')) {
+      const a = o.area;
+      const apart =
+        a.x > gym.x + gym.w || gym.x > a.x + a.w || a.y > gym.y + gym.h || gym.y > a.y + a.h;
+      expect([o.id, apart]).toEqual([o.id, true]);
+    }
+  });
+
   it.each(OBJECT_ORDER)('a tap on the %s label opens it', (id) => {
     const o = OBJECTS.find((x) => x.id === id)!;
     const r = tagRect(o.tag, TAG_LABELS[id]);

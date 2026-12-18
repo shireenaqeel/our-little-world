@@ -17,6 +17,7 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import {
   useBests,
+  useCreateRoutine,
   useDeleteWorkout,
   useExercises,
   useSaveWorkout,
@@ -42,6 +43,7 @@ export default function WorkoutScreen() {
   const [unit] = useWeightUnit();
   const bests = useBests();
   const rest = useRestTimer();
+  const createRoutine = useCreateRoutine();
   // Sets added in quick succession each get their own position.
   const lastPosition = useRef(-1);
 
@@ -147,6 +149,27 @@ export default function WorkoutScreen() {
       </Card>
 
       <Button label="Done" onPress={() => router.back()} />
+      {groups.length ? (
+        <Button
+          variant="ghost"
+          label="Save as a routine"
+          loading={createRoutine.isPending}
+          onPress={async () => {
+            try {
+              const r = await createRoutine.mutateAsync({
+                name: workout.title || 'My routine',
+                items: groups.map(([exercise_id, list]) => ({
+                  exercise_id,
+                  target_sets: list.length,
+                })),
+              });
+              router.push({ pathname: '/gym/routine/[id]', params: { id: r.id } });
+            } catch (e) {
+              toast(friendlyError(e), 'error');
+            }
+          }}
+        />
+      ) : null}
       <Button
         variant="danger"
         label="Delete workout"

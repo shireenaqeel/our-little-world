@@ -183,10 +183,12 @@ export function WorldStage({
   people,
   onSetMood,
   savingMood = false,
+  gymStreak = 0,
 }: {
   people: RoomPerson[];
   onSetMood?: (mood: Mood | null) => Promise<unknown>;
   savingMood?: boolean;
+  gymStreak?: number;
 }) {
   const { scheme, spacing, radii } = useTheme();
   const palette = ROOM_PALETTES[scheme];
@@ -279,6 +281,7 @@ export function WorldStage({
               palette={palette}
               calendarNumber={new Date().getDate()}
               leaves={5}
+              gymStreak={gymStreak}
               showTags
             />
             {ordered.map((p) => (

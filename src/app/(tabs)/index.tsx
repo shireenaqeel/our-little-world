@@ -12,6 +12,7 @@ import { CoupleCard } from '@/components/workspace/CoupleCard';
 import { WorldStage, type RoomPerson } from '@/components/world/WorldStage';
 import { useUserId } from '@/features/auth/auth-store';
 import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
+import { useGymStreak } from '@/features/gym/api';
 import { resolveLook } from '@/features/avatar/look';
 import { currentMood, type Mood } from '@/features/world/mood';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
@@ -42,6 +43,7 @@ export default function HomeScreen() {
     mood: currentMood(m.mood, m.moodSetAt),
   }));
   const updateProfile = useUpdateProfile();
+  const gymStreak = useGymStreak();
   const toast = useToast((s) => s.show);
   const setMood = (mood: Mood | null) =>
     updateProfile.mutateAsync({ mood }).catch((e: unknown) => {
@@ -67,7 +69,12 @@ export default function HomeScreen() {
       </View>
 
       {workspace ? (
-        <WorldStage people={people} onSetMood={setMood} savingMood={updateProfile.isPending} />
+        <WorldStage
+          people={people}
+          onSetMood={setMood}
+          savingMood={updateProfile.isPending}
+          gymStreak={gymStreak}
+        />
       ) : null}
 
       {profile && !hasOwnLook ? (

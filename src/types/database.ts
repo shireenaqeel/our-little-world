@@ -511,6 +511,92 @@ export type Database = {
           },
         ];
       };
+      gym_routine_exercises: {
+        Row: {
+          couple_id: string;
+          exercise_id: string;
+          id: string;
+          position: number;
+          routine_id: string;
+          target_sets: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          exercise_id: string;
+          id?: string;
+          position?: number;
+          routine_id: string;
+          target_sets?: number;
+        };
+        Update: {
+          couple_id?: string;
+          exercise_id?: string;
+          id?: string;
+          position?: number;
+          routine_id?: string;
+          target_sets?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gym_routine_exercises_exercise_id_couple_id_fkey';
+            columns: ['exercise_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_exercises';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'gym_routine_exercises_routine_id_couple_id_fkey';
+            columns: ['routine_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'gym_routines';
+            referencedColumns: ['id', 'couple_id'];
+          },
+        ];
+      };
+      gym_routines: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'gym_routines_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'gym_routines_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       gym_sets: {
         Row: {
           couple_id: string;
