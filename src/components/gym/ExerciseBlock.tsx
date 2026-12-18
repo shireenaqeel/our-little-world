@@ -7,14 +7,25 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
-import { useLastTime, type Exercise, type GymSet, type SetValues } from '@/features/gym/api';
 import {
+  repRangeOf,
+  useLastTime,
+  type Exercise,
+  type GymSet,
+  type SetValues,
+} from '@/features/gym/api';
+import {
+  beatsBest,
   describeSet,
+  formatWeight,
   fromKg,
   parseNumber,
+  suggestNext,
   toKg,
   trimNumber,
   type HistorySet,
+  type RepRange,
+  type Suggestion,
   type WeightUnit,
 } from '@/features/gym/progress';
 import { confirm } from '@/lib/confirm';
@@ -28,9 +39,13 @@ type Props = {
   personId: string;
   workoutId: string;
   unit: WeightUnit;
+  /** This person's best weight on this exercise before now, for celebrating a new one. */
+  bestKg?: number | null;
   onAdd: (values: SetValues) => Promise<unknown>;
   onUpdate: (id: string, values: Partial<SetValues>) => void;
   onRemove: (ids: string[]) => void;
+  /** Called when a set's reps (or time) are filled in, to start the rest timer. */
+  onSetDone?: () => void;
 };
 
 type Field = { key: keyof SetValues; label: string; suffix: string };
@@ -75,15 +90,31 @@ export function ExerciseBlock({
   personId,
   workoutId,
   unit,
+  bestKg,
   onAdd,
-  onUpdate,
+  onUpdate: update,
   onRemove,
+  onSetDone,
 }: Props) {
   const { spacing, colors } = useTheme();
   const toast = useToast((s) => s.show);
   const last = useLastTime(exercise.id, personId, workoutId).data ?? [];
   const fields = fieldsFor(exercise.kind, unit);
+  const range = repRangeOf(exercise);
+  const suggestion = suggestNext(last, range, exercise.kind, unit);
   const [adding, setAdding] = useState(false);
+  const [celebrated, setCelebrated] = useState<number | null>(null);
+
+  const onUpdate = (id: string, values: Partial<SetValues>) => {
+    update(id, values);
+    if (values.reps != null || values.duration_seconds != null) onSetDone?.();
+    const w = values.weight_kg;
+    const prior = Math.max(bestKg ?? -Infinity, celebrated ?? -Infinity);
+    if (w != null && beatsBest(w, Number.isFinite(prior) ? prior : null)) {
+      setCelebrated(w);
+      toast(`New best on ${exercise.name}: ${formatWeight(w, unit)} 🏆`, 'success');
+    }
+  };
 
   const add = async (values?: SetValues) => {
     setAdding(true);
@@ -122,6 +153,20 @@ export function ExerciseBlock({
     }
   };
 
+  // Fill the empty sets with the target, then add sets up to the suggested count.
+  const applySuggestion = async (next: Suggestion) => {
+    const values = {
+      weight_kg: next.weightKg,
+      reps: next.reps,
+      duration_seconds: null,
+      distance_m: null,
+    };
+    for (const set of sets) {
+      if (set.weight_kg == null && set.reps == null) update(set.id, values);
+    }
+    for (let n = sets.length; n < next.sets; n++) await add(values);
+  };
+
   return (
     <Card style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -158,6 +203,14 @@ export function ExerciseBlock({
       </View>
 
       {last.length ? <LastTime sets={last} unit={unit} onCopy={copyLastTime} /> : null}
+      {suggestion && range ? (
+        <Coach
+          suggestion={suggestion}
+          range={range}
+          unit={unit}
+          onUse={() => applySuggestion(suggestion)}
+        />
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.xs }}>
         <Text variant="caption" tone="muted" style={{ width: 28 }}>
@@ -185,6 +238,69 @@ export function ExerciseBlock({
       ))}
       <Button variant="secondary" label="Add set" loading={adding} onPress={() => add()} />
     </Card>
+  );
+}
+
+function coachText(next: Suggestion, range: RepRange, unit: WeightUnit) {
+  const w = next.weightKg != null ? formatWeight(next.weightKg, unit) : null;
+  switch (next.type) {
+    case 'add_weight':
+      return {
+        title: `Go up to ${w} × ${next.reps}`,
+        why: `You hit ${next.lastReps}+ reps on every set last time. Time for more weight 💪`,
+      };
+    case 'hold':
+      return {
+        title: `Stay at ${w}, aim for ${next.reps} reps`,
+        why: `A set dropped below ${range.min} last time. Own this weight first.`,
+      };
+    default:
+      return w
+        ? {
+            title: `${w} × ${next.reps}`,
+            why: `Same weight, one more rep. Reach ${range.max} on every set, then go up.`,
+          }
+        : { title: `Aim for ${next.reps} reps`, why: 'One more than your best set last time.' };
+  }
+}
+
+function Coach({
+  suggestion,
+  range,
+  unit,
+  onUse,
+}: {
+  suggestion: Suggestion;
+  range: RepRange;
+  unit: WeightUnit;
+  onUse: () => void;
+}) {
+  const { spacing, colors, radii } = useTheme();
+  const { title, why } = coachText(suggestion, range, unit);
+  return (
+    <View
+      accessibilityLabel={`Coach suggests: ${title}. ${why}`}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        padding: spacing.sm,
+        borderRadius: radii.md,
+        borderWidth: 1,
+        borderColor: colors.primary,
+      }}
+    >
+      <View style={{ flex: 1 }}>
+        <Text variant="caption" tone="muted">
+          Today’s target · {suggestion.sets} {suggestion.sets === 1 ? 'set' : 'sets'}
+        </Text>
+        <Text strong>{title}</Text>
+        <Text variant="caption" tone="muted">
+          {why}
+        </Text>
+      </View>
+      <Button variant="ghost" label="Use" onPress={onUse} />
+    </View>
   );
 }
 

@@ -154,3 +154,76 @@ export function describeSet(
   if (s.distance_m) parts.push(`${trimNumber(Math.round(s.distance_m / 100) / 10)} km`);
   return parts.join(' · ');
 }
+
+// ---------------------------------------------------------------- progression coach
+
+export type RepRange = { min: number; max: number };
+
+/** Rep range used when an exercise doesn't have its own. */
+export function defaultRepRange(kind: string): RepRange | null {
+  if (kind === 'cardio') return null;
+  if (kind === 'free_weight') return { min: 6, max: 10 };
+  if (kind === 'bodyweight') return { min: 8, max: 15 };
+  return { min: 8, max: 12 };
+}
+
+/** The usual smallest jump, in the person's unit: plates for free weights, pins for stacks. */
+export function weightStep(kind: string, unit: WeightUnit): number {
+  const stack = kind === 'machine' || kind === 'cable';
+  if (unit === 'lb') return stack ? 10 : 5;
+  return stack ? 5 : 2.5;
+}
+
+export type Suggestion =
+  | { type: 'add_weight'; weightKg: number; reps: number; sets: number; lastReps: number }
+  | { type: 'add_reps'; weightKg: number | null; reps: number; sets: number }
+  | { type: 'hold'; weightKg: number | null; reps: number; sets: number };
+
+/**
+ * Double progression: keep the weight and add reps until every set at the top
+ * weight reaches the top of the range, then add one step of weight and start
+ * again at the bottom of the range. Returns null when there's nothing to go on.
+ */
+export function suggestNext(
+  last: Pick<HistorySet, 'weight_kg' | 'reps'>[],
+  range: RepRange | null,
+  kind: string,
+  unit: WeightUnit,
+): Suggestion | null {
+  if (!range) return null;
+  const working = last.filter((s) => s.reps != null && s.reps > 0);
+  if (!working.length) return null;
+
+  const weights = working.map((s) => s.weight_kg).filter((w): w is number => w != null && w > 0);
+  const topKg = weights.length ? Math.max(...weights) : null;
+  const atTop = topKg == null ? working : working.filter((s) => s.weight_kg === topKg);
+  const reps = atTop.map((s) => s.reps!);
+  const lowest = Math.min(...reps);
+  const sets = working.length;
+
+  if (topKg == null) {
+    // Bodyweight with nothing added: beat last time's best set by a rep.
+    return { type: 'add_reps', weightKg: null, reps: Math.max(...reps) + 1, sets };
+  }
+  if (lowest >= range.max) {
+    const step = weightStep(kind, unit);
+    const current = fromKg(topKg, unit);
+    const next = Math.round((Math.floor(current / step + 1e-9) + 1) * step * 100) / 100;
+    return {
+      type: 'add_weight',
+      weightKg: toKg(next, unit),
+      reps: range.min,
+      sets,
+      lastReps: lowest,
+    };
+  }
+  if (lowest < range.min) {
+    return { type: 'hold', weightKg: topKg, reps: range.min, sets };
+  }
+  return { type: 'add_reps', weightKg: topKg, reps: Math.min(lowest + 1, range.max), sets };
+}
+
+/** True when a weight beats the best one on record (and there was one). */
+export function beatsBest(weightKg: number | null, bestKg: number | null | undefined): boolean {
+  return weightKg != null && bestKg != null && weightKg > bestKg;
+}

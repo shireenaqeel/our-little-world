@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(24);
 
 insert into auth.users (id, email, aud, role) values
   ('a1a1a1a1-0000-4000-8000-00000000000a', 'gym-a@test.local', 'authenticated', 'authenticated'),
@@ -101,6 +101,24 @@ select lives_ok(
 select throws_ok(
   $$ update public.profiles set weight_unit = 'stone' where id = 'b1b1b1b1-0000-4000-8000-00000000000b' $$,
   '23514', null, 'only kg and lb'
+);
+
+-- Rep ranges for the progression coach.
+select lives_ok(
+  $$ update public.gym_exercises set rep_min = 8, rep_max = 12 where id = (select v::uuid from t where k = 'press') $$,
+  'either partner can set an exercise''s rep range'
+);
+select throws_ok(
+  $$ update public.gym_exercises set rep_min = 12, rep_max = 8 where id = (select v::uuid from t where k = 'press') $$,
+  '23514', null, 'the bottom of the range can''t be above the top'
+);
+select throws_ok(
+  $$ update public.gym_exercises set rep_min = null where id = (select v::uuid from t where k = 'press') $$,
+  '23514', null, 'a range needs both ends (or neither)'
+);
+select throws_ok(
+  $$ update public.gym_exercises set rep_min = 0, rep_max = 5 where id = (select v::uuid from t where k = 'press') $$,
+  '23514', null, 'and at least one rep'
 );
 
 -- ---------------------------------------------------------------- the outsider

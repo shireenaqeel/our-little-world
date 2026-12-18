@@ -5,7 +5,8 @@ import { useMyWorkspace } from '@/features/workspace/api';
 import { supabase } from '@/services/supabase/client';
 import type { Database } from '@/types/database';
 
-import type { HistorySet, WeightUnit } from './progress';
+import { libraryEntry, type LibraryExercise } from './library';
+import { defaultRepRange, type HistorySet, type RepRange, type WeightUnit } from './progress';
 
 type Tables = Database['public']['Tables'];
 export type Exercise = Tables['gym_exercises']['Row'];
@@ -91,7 +92,71 @@ export function useExercises() {
   });
 }
 
-export type ExerciseInput = Pick<Exercise, 'name' | 'kind' | 'muscle_group' | 'setting_note'>;
+export type ExerciseInput = Pick<Exercise, 'name' | 'kind' | 'muscle_group' | 'setting_note'> &
+  Partial<Pick<Exercise, 'rep_min' | 'rep_max'>>;
+
+/** The exercise's own rep range, else the built-in list's, else a default for its type. */
+export function repRangeOf(exercise: Pick<Exercise, 'name' | 'kind' | 'rep_min' | 'rep_max'>) {
+  if (exercise.kind === 'cardio') return null;
+  if (exercise.rep_min != null && exercise.rep_max != null) {
+    return { min: exercise.rep_min, max: exercise.rep_max } satisfies RepRange;
+  }
+  const lib = libraryEntry(exercise.name)?.reps;
+  return lib ? { min: lib[0], max: lib[1] } : defaultRepRange(exercise.kind);
+}
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Adds a built-in exercise to the shared list, or returns the one you already
+ * have with that name (bringing it back if it was hidden).
+ */
+export function useAddFromLibrary() {
+  const qc = useQueryClient();
+  const coupleId = useCoupleId();
+  return useMutation({
+    mutationFn: async (item: LibraryExercise): Promise<Exercise> => {
+      const find = async () => {
+        const { data, error } = await supabase
+          .from('gym_exercises')
+          .select('*')
+          .eq('couple_id', coupleId!);
+        if (error) throw error;
+        return data.find((x) => sameName(x.name, item.name));
+      };
+      let existing = await find();
+      if (!existing) {
+        const { data, error } = await supabase
+          .from('gym_exercises')
+          .insert({
+            couple_id: coupleId!,
+            name: item.name,
+            kind: item.kind,
+            muscle_group: item.muscle,
+            rep_min: item.reps?.[0] ?? null,
+            rep_max: item.reps?.[1] ?? null,
+          })
+          .select('*')
+          .single();
+        // Your partner may have added it a moment ago.
+        if (error?.code === '23505') existing = await find();
+        else if (error) throw error;
+        else return data;
+      }
+      if (!existing) throw new Error('Couldn’t add that exercise');
+      if (existing.is_archived) {
+        const { error } = await supabase
+          .from('gym_exercises')
+          .update({ is_archived: false })
+          .eq('id', existing.id);
+        if (error) throw error;
+        return { ...existing, is_archived: false };
+      }
+      return existing;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: gymKeys.exercises }),
+  });
+}
 
 export function useSaveExercise() {
   const qc = useQueryClient();

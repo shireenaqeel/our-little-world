@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { DateField } from '@/components/form/DateField';
@@ -8,6 +8,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { useToast } from '@/components/feedback/Toast';
 import { ExerciseBlock } from '@/components/gym/ExerciseBlock';
 import { PersonSwitch } from '@/components/gym/PersonSwitch';
+import { RestTimer, useRestTimer } from '@/components/gym/RestTimer';
 import { UnitSwitch } from '@/components/gym/UnitSwitch';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +16,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import {
+  useBests,
   useDeleteWorkout,
   useExercises,
   useSaveWorkout,
@@ -38,6 +40,10 @@ export default function WorkoutScreen() {
   const remove = useDeleteWorkout();
   const sets = useWorkoutSets(id);
   const [unit] = useWeightUnit();
+  const bests = useBests();
+  const rest = useRestTimer();
+  // Sets added in quick succession each get their own position.
+  const lastPosition = useRef(-1);
 
   // Exercises in the order they were first added.
   const groups = useMemo(() => {
@@ -58,13 +64,20 @@ export default function WorkoutScreen() {
     );
   }
   const { workout } = data.data;
-  const nextPosition = Math.max(-1, ...data.data.sets.map((s) => s.position)) + 1;
+  const nextPosition = () => {
+    const highest = Math.max(lastPosition.current, ...data.data!.sets.map((s) => s.position));
+    lastPosition.current = highest + 1;
+    return lastPosition.current;
+  };
+  const bestFor = (exerciseId: string) =>
+    bests.data?.find((b) => b.exercise_id === exerciseId && b.person_id === workout.person_id)
+      ?.best_weight_kg ?? null;
 
   const patch = (p: Parameters<typeof save.mutate>[0]) =>
     save.mutate(p, { onError: (e) => toast(friendlyError(e), 'error') });
 
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} footer={<RestTimer rest={rest} />}>
       <Card style={{ gap: spacing.md }}>
         <View style={{ gap: spacing.xs }}>
           <Text variant="small" strong>
@@ -100,12 +113,14 @@ export default function WorkoutScreen() {
             personId={workout.person_id}
             workoutId={workout.id}
             unit={unit}
+            bestKg={bestFor(exerciseId)}
+            onSetDone={rest.start}
             onAdd={(values) =>
               sets.add.mutateAsync({
                 ...values,
                 exercise_id: exerciseId,
                 couple_id: workout.couple_id,
-                position: nextPosition,
+                position: nextPosition(),
               })
             }
             onUpdate={(setId, values) =>

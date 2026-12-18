@@ -184,7 +184,17 @@ Requested during M7; not in the original scope.
 - [x] Workouts for either partner, logged set by set, saved as you type; "last time" numbers with one-tap copy
 - [x] Progress per exercise and person: chart of the best weight per session, heaviest, estimated 1-rep max, most reps, personal-best markers
 - [x] kg or lb per person
+- [x] Built-in list of about 125 exercises, searchable and filtered by muscle and equipment, alongside your own
+- [x] Progression coach (double progression on each exercise's rep range), new-best celebration, rest timer
+- [ ] Routines, weekly volume per muscle, a gym corner and shared streak in the room
 - **Exit:** both partners can log a workout and see each other's progress on web, Android and iPhone.
+
+### Next (asked for on 2026-12-18), in this order
+1. Gym upgrade (above).
+2. Little notes through the day: one-tap "thinking of you", short notes, quick statuses and photos on the fridge, with reactions and no chat. Covers the daily updates in M3.
+3. Long-distance mode: a split room lit for each local time and weather, both clocks, best time to call, "next time we meet" countdown, distance from a city set once (no location tracking), send a hug.
+4. Avatar expansion: many more hairstyles, separate tops, bottoms, shoes and jackets, outfit sets, headwear, accessories and body shapes; original art, previewed for approval first.
+5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
 ## 4. After v1.0
 
