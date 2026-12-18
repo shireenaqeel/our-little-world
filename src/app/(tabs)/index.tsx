@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { ComingUp } from '@/components/home/ComingUp';
 import { NotificationBell } from '@/components/home/NotificationBell';
 import { InstallCard } from '@/components/install/InstallCard';
+import { DistanceCard } from '@/components/distance/DistanceCard';
 import { NotesCard } from '@/components/notes/NotesCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
@@ -80,6 +81,8 @@ export default function HomeScreen() {
           gymStreak={gymStreak}
         />
       ) : null}
+
+      {workspace?.distanceMode ? <DistanceCard workspace={workspace} /> : null}
 
       {workspace ? <NotesCard /> : null}
 

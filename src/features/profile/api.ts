@@ -21,6 +21,9 @@ type ProfileUpdate = Pick<
   | 'pronouns'
   | 'mood'
   | 'weight_unit'
+  | 'city'
+  | 'city_lat'
+  | 'city_lng'
 >;
 
 export function useMyProfile() {

@@ -89,13 +89,13 @@ erDiagram
   profiles ||--|| notification_preferences : has
 ```
 
-**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, `avatar_look jsonb`, `pronouns` (1–24, trimmed), `mood mood_weather_t`, `mood_set_at`, timestamps.
+**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, `avatar_look jsonb`, `pronouns` (1–24, trimmed), `mood mood_weather_t`, `mood_set_at`, `city` (1–80) with `city_lat` / `city_lng` (`numeric(4,1)`, both or neither, only with a city) for long-distance mode, timestamps.
 RLS: read self + current partner; update self only. Row is created by a trigger on `auth.users` insert.
 - `avatar_look` describes the drawn avatar: exactly the keys `skin, face, hair, hairColor, eyes, brows, mouth, facial, glasses, top, topColor, extra`, each a string from a fixed list. `private.is_valid_avatar_look()` enforces this in a check constraint, so a look can't hold anything else. `null` means the app picks a default look.
 - `mood_set_at` is written only by a trigger when `mood` changes; clients can't set it. The app treats a mood from an earlier day (in the viewer's timezone) as unset.
 - Clients can update `display_name, avatar_path, timezone, birthday, onboarded_at, avatar_look, pronouns, mood` on their own row.
 
-**couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `created_by`, timestamps.
+**couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `distance_mode bool` (long-distance mode, for both), `next_meet_on date`, `created_by`, timestamps.
 RLS: read/update if member. Insert only via `rpc('create_workspace')`.
 
 **couple_members**: `id`, `couple_id`, `user_id`, `role member_role_t`, `joined_at`, `left_at`.
@@ -423,4 +423,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261218000002 | gym_routines, gym_routine_exercises | Gym |
 | 20261218000003 | Re-revokes execute on `private.before_user_created` from PUBLIC, anon and authenticated (the dashboard reset it) | Auth |
 | 20261218000004 | little_notes; `note` notification kind | Little notes |
+| 20261218000005 | `profiles.city` / `city_lat` / `city_lng`; `couples.distance_mode` / `next_meet_on` | Long distance |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

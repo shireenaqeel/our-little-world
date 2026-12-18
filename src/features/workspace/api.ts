@@ -12,6 +12,10 @@ export type Workspace = {
   name: string;
   homeTimezone: string;
   anniversaryDate: string | null;
+  /** Long-distance mode, for both of you. */
+  distanceMode: boolean;
+  /** `YYYY-MM-DD`, the next day you'll see each other. */
+  nextMeetOn: string | null;
   members: {
     userId: string;
     role: 'owner' | 'member';
@@ -23,6 +27,9 @@ export type Workspace = {
     timezone: string;
     mood: Database['public']['Enums']['mood_weather_t'] | null;
     moodSetAt: string | null;
+    /** Home city for long-distance mode, from the built-in list. */
+    city: string | null;
+    cityPoint: { lat: number; lng: number } | null;
   }[];
 };
 
@@ -57,7 +64,9 @@ export function useMyWorkspace() {
       const ids = members.map((m) => m.user_id);
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('id, display_name, avatar_path, avatar_look, pronouns, timezone, mood, mood_set_at')
+        .select(
+          'id, display_name, avatar_path, avatar_look, pronouns, timezone, mood, mood_set_at, city, city_lat, city_lng',
+        )
         .in('id', ids);
       if (profilesError) throw profilesError;
 
@@ -66,6 +75,8 @@ export function useMyWorkspace() {
         name: couple.name,
         homeTimezone: couple.home_timezone,
         anniversaryDate: couple.anniversary_date,
+        distanceMode: couple.distance_mode,
+        nextMeetOn: couple.next_meet_on,
         members: members.map((m) => {
           const p = profiles.find((x) => x.id === m.user_id);
           return {
@@ -78,6 +89,11 @@ export function useMyWorkspace() {
             timezone: p?.timezone ?? 'UTC',
             mood: p?.mood ?? null,
             moodSetAt: p?.mood_set_at ?? null,
+            city: p?.city ?? null,
+            cityPoint:
+              p?.city_lat != null && p?.city_lng != null
+                ? { lat: Number(p.city_lat), lng: Number(p.city_lng) }
+                : null,
           };
         }),
       };
@@ -92,6 +108,24 @@ function useInvalidateWorkspace() {
     qc.invalidateQueries({ queryKey: profileKeys.all });
     qc.invalidateQueries({ queryKey: ['theme'] });
   };
+}
+
+/** Shared settings either of you can change. */
+export function useUpdateCouple() {
+  const invalidate = useInvalidateWorkspace();
+  const coupleId = useMyWorkspace().data?.coupleId;
+  return useMutation({
+    mutationFn: async (
+      patch: Pick<
+        Database['public']['Tables']['couples']['Update'],
+        'distance_mode' | 'next_meet_on'
+      >,
+    ) => {
+      const { error } = await supabase.from('couples').update(patch).eq('id', coupleId!);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
 }
 
 export function useCreateWorkspace() {
