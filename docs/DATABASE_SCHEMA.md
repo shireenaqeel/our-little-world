@@ -331,7 +331,7 @@ One shared log for both partners. Either of you can add or edit anything; progre
 
 **profiles.weight_unit**: `kg` (default) or `lb`. Weights are always stored in kilograms and converted for display.
 
-**gym_exercises**: `id`, `couple_id`, `created_by`, `name` (1–60, unique per workspace ignoring case and outer spaces), `kind` (`machine`, `free_weight`, `cable`, `bodyweight`, `cardio`), `muscle_group` (`chest`, `back`, `shoulders`, `arms`, `legs`, `glutes`, `core`, `full_body`, `cardio`, `other`), `setting_note` (≤ 200, e.g. "Seat 5, back pad 2"), `is_archived` (hidden from pickers, history kept), timestamps.
+**gym_exercises**: `id`, `couple_id`, `created_by`, `name` (1–60, unique per workspace ignoring case and outer spaces), `kind` (`machine`, `free_weight`, `cable`, `bodyweight`, `cardio`), `muscle_group` (`chest`, `back`, `shoulders`, `arms`, `legs`, `glutes`, `core`, `full_body`, `cardio`, `other`), `setting_note` (≤ 200, e.g. "Seat 5, back pad 2"), `is_archived` (hidden from pickers, history kept), `rep_min` / `rep_max` (1–100, both or neither, low ≤ high; the progression coach's rep range, null = default for the type), timestamps.
 
 **gym_workouts**: `id`, `couple_id`, `created_by`, `person_id` (who trained; must be a member of the workspace, checked by trigger), `performed_on`, `title` (≤ 60), `notes` (≤ 1000), timestamps.
 
@@ -411,4 +411,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261210000001 | five more bundled themes in the catalogue | M6 |
 | 20261210000002 | push_subscriptions, notification_preferences, notifications; queuing triggers, `schedule_notifications`, `claim_notifications`; `pg_cron` jobs | M5 |
 | 20261211000001 | `profiles.weight_unit`; gym_exercises, gym_workouts, gym_sets; `gym_set_history` and `gym_exercise_bests` views | Gym |
+| 20261218000001 | `gym_exercises.rep_min` / `rep_max` | Gym |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

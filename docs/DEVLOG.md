@@ -515,3 +515,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Fixed**
 - `remotes.production` now pins the pooler sizes to the hosted values (15 / 200). Before, the full `config push` in `scripts/setup-email.sh` would also have changed them to the local defaults (20 / 100). `supabase config diff --remote` now differs only in the SMTP user, which the script supplies.
 
+## 2026-12-18: Gym coach
+
+**Done**
+- A built-in list of about 125 exercises (`features/gym/library.ts`) in the picker, with search and muscle and equipment filters. Your own exercises come first. Picking a built-in one adds it to the shared list, or reuses yours with the same name (and unhides it), so history stays in one place. If both of you add it at once, the unique index catches it and the existing one is used.
+- Migration `20261218000001_gym_rep_range.sql`: `rep_min` / `rep_max` on exercises, set from the built-in list or in the exercise form.
+- Progression coach on each exercise in a workout: double progression on the rep range. Hit the top of the range on every set at the top weight and it suggests the next step up (5 kg / 10 lb on machines and cables, 2.5 kg / 5 lb otherwise) at the bottom of the range; otherwise the same weight with one more rep on the weakest set; below the range, stay and aim for the bottom. Warm-up sets at a lighter weight don't count. "Use" fills the sets.
+- A toast when a set beats your best weight on that exercise, and a rest timer (90 s, ±15 s, skip; vibrates on phones) that starts when you fill in a set's reps.
+- Sets added in quick succession (Copy, Use) now each get their own position.
+- Tests: 13 unit tests for the coach, steps and library; 4 pgTAP tests for the rep range (264 in total).
+
+**Checked**
+- Browser against the local stack: filtered the picker to Back + Cable and added Lat pulldown from the built-in list; logged 3 × 50 kg × 12 (the rest timer appeared); a week later the coach said "Go up to 55 kg × 8", Use filled three sets at positions 0–2, and 60 kg on the first set showed "New best on Lat pulldown: 60 kg 🏆". No console errors.
+
+**Decisions**
+- The built-in list lives in the app rather than a table: it's fixed reference data, and copying an entry into the couple's own list on first use keeps RLS and history exactly as they were.
+- Double progression because it's the simplest rule that works for machines and free weights alike and needs no percentages or 1RM testing.
+

@@ -460,6 +460,8 @@ export type Database = {
           kind: string;
           muscle_group: string;
           name: string;
+          rep_max: number | null;
+          rep_min: number | null;
           setting_note: string;
           updated_at: string;
         };
@@ -473,6 +475,8 @@ export type Database = {
           kind?: string;
           muscle_group?: string;
           name: string;
+          rep_max?: number | null;
+          rep_min?: number | null;
           setting_note?: string;
           updated_at?: string;
         };
@@ -485,6 +489,8 @@ export type Database = {
           kind?: string;
           muscle_group?: string;
           name?: string;
+          rep_max?: number | null;
+          rep_min?: number | null;
           setting_note?: string;
           updated_at?: string;
         };

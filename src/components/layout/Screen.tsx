@@ -9,6 +9,8 @@ type ScreenProps = {
   scroll?: boolean;
   edges?: Edge[];
   contentStyle?: ViewStyle;
+  /** Stays at the bottom, outside the scrolling content. */
+  footer?: ReactNode;
 };
 
 export function Screen({
@@ -16,6 +18,7 @@ export function Screen({
   scroll = true,
   edges = ['top', 'bottom'],
   contentStyle,
+  footer,
 }: ScreenProps) {
   const { colors, spacing, layout } = useTheme();
 
@@ -41,6 +44,7 @@ export function Screen({
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}
+      {footer}
     </SafeAreaView>
   );
 }

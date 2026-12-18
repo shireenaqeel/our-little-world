@@ -32,6 +32,8 @@ export default function EditExerciseScreen() {
     kind: exercise.kind,
     muscle_group: exercise.muscle_group,
     setting_note: exercise.setting_note,
+    rep_min: exercise.rep_min,
+    rep_max: exercise.rep_max,
   };
 
   return (
