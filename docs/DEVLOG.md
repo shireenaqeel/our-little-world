@@ -567,3 +567,21 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Found**
 - The hosted pgTAP run failed one test: "users cannot call the sign-up hook". Switching the hook off in the dashboard on 2026-12-15 had reset `private.before_user_created` to execute for PUBLIC, anon and authenticated, and removed `supabase_auth_admin`. The API doesn't expose the `private` schema, so it wasn't reachable from the app, but with direct SQL it would tell whether an address is on the old allowlist. Migration `20261218000003_signup_hook_grants.sql` puts the grants back.
 
+## 2026-12-18: Little notes
+
+**Done**
+- Migration `20261218000004_little_notes.sql`: `little_notes` and a new `note` notification kind. 20 pgTAP tests (296 in total).
+- A "Little notes" card on Home under the room: the latest note from your partner on coloured paper, quick picks ("Miss you 🥺", "Thinking of you 💭"…), your own words up to 200 characters, and two buttons: **Send now** and **Surprise later**, which picks a random time later today (half an hour from now at the earliest, before 9:30 pm, or within two hours late in the evening).
+- The notes screen (`/notes`) lists both sides, marks your partner's notes read when you open it, lets you react with one of five emoji, and lets you take back a note (or cancel a surprise before it arrives). You see "Seen", "Delivered", their reaction, or when a surprise will arrive.
+- In the room, an envelope bobs beside your partner while they have a note you haven't read.
+- Push notification "Sam left you a little note" with the text, at delivery time.
+
+**Checked**
+- Browser against the local stack with two sessions: Sam sent a quick pick and a surprise; Alex saw "1 new", the envelope and only the first note (the surprise and its notification stayed hidden); opening the notes marked it read; Alex reacted 🥹 and Sam saw "Alex reacted 🥹"; Sam cancelled the surprise and its pending notification went with it. No console errors.
+- Found and fixed while testing: Home read the unread notes before declaring them, which crashed on load (TypeScript doesn't catch a read inside a callback).
+
+**Decisions**
+- No chat. Notes are one-way little drops with a reaction, so the feature stays light and doesn't compete with messaging apps.
+- The surprise time is picked on the device; the server only checks it is within the next day. The point is that it's unpredictable for the recipient, and it can't be read early because RLS hides the row.
+- Photos on notes are left for later; they need their own storage path rules.
+

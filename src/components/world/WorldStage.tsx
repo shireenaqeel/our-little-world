@@ -40,6 +40,8 @@ export type RoomPerson = {
   isMe: boolean;
   /** Today's mood, already checked with currentMood(). */
   mood: Mood | null;
+  /** They've left you a note you haven't read; shows an envelope over their head. */
+  hasNote?: boolean;
 };
 type Spot = { u: number; v: number };
 
@@ -171,6 +173,45 @@ function RoomAvatar({
           <WeatherIcon mood={person.mood} size={h * 0.28} />
         </View>
       ) : null}
+      {person.hasNote ? <NoteBubble h={h} w={w} reduced={reduced} /> : null}
+    </Animated.View>
+  );
+}
+
+/** A little envelope that bobs beside someone who left you a note. */
+function NoteBubble({ h, w, reduced }: { h: number; w: number; reduced: boolean }) {
+  const [float] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduced) return;
+    const native = Platform.OS !== 'web';
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(float, { toValue: -h * 0.05, duration: 700, useNativeDriver: native }),
+        Animated.timing(float, { toValue: 0, duration: 700, useNativeDriver: native }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [float, h, reduced]);
+  const s = h * 0.3;
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        top: -h * 0.12,
+        left: w * 0.72,
+        width: s,
+        height: s,
+        borderRadius: 999,
+        backgroundColor: '#ffffff',
+        borderWidth: 2,
+        borderColor: '#1d1535',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: [{ translateY: float }],
+      }}
+    >
+      <Text style={{ fontSize: s * 0.55, lineHeight: s * 0.75 }}>💌</Text>
     </Animated.View>
   );
 }

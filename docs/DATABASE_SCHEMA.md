@@ -67,7 +67,7 @@ mood_t              ('joyful','calm','grateful','tired','stressed','sad','excite
 reaction_t          ('heart','hug','laugh','wow','proud','sparkle')
 theme_mode_t        ('light','dark','system')
 notification_kind_t ('letter','letter_unlocked','event_invite','event_reminder','countdown',
-                     'memory','list_item','gratitude')
+                     'memory','list_item','gratitude','note')
 -- notifications.status is text: 'pending','sending','sent','skipped','failed'
 ```
 
@@ -267,6 +267,8 @@ RLS: own response always; partner's response only if the caller has also answere
 
 **question_favourites**: `(question_id, user_id)` PK.
 
+**little_notes** (built; the rest of this section is still planned): `id`, `couple_id`, `sender_id`, `recipient_id` (your partner), `body` (1–200, trimmed), `deliver_at` (now, or up to 24 h ahead for a surprise), `read_at`, `reaction` (one of ❤️ 🥹 😂 🤗 🔥), `created_at`. An insert trigger checks both people are in the workspace and the delivery window, and caps notes at 100 per sender a day. RLS: the sender always sees their notes and can delete them; the recipient sees a note once `deliver_at` has passed, and can then mark it read, react (only those two columns are granted) or delete it. A `note` notification is scheduled for `deliver_at` and removed if the note is taken back. pgTAP: `12_little_notes.test.sql`.
+
 ### 4.8 Map
 
 **saved_locations**: `id`, `couple_id`, `created_by`, `name`, `description`, `kind location_kind_t`, `category`, `latitude`, `longitude` (range checks), `address`, `is_visited`, `visited_on`, `memory_id`, `cover_path`, timestamps. Index `(couple_id, kind)`.
@@ -420,4 +422,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261218000001 | `gym_exercises.rep_min` / `rep_max` | Gym |
 | 20261218000002 | gym_routines, gym_routine_exercises | Gym |
 | 20261218000003 | Re-revokes execute on `private.before_user_created` from PUBLIC, anon and authenticated (the dashboard reset it) | Auth |
+| 20261218000004 | little_notes; `note` notification kind | Little notes |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

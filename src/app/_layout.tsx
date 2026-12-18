@@ -112,6 +112,7 @@ function AppNavigator() {
           <Stack.Screen name="letters" />
           <Stack.Screen name="idea" />
           <Stack.Screen name="notifications" />
+          <Stack.Screen name="notes" />
           <Stack.Screen name="gym" />
           <Stack.Screen name="invite" options={{ presentation: 'modal' }} />
         </Stack.Protected>
