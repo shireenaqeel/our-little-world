@@ -585,3 +585,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - The surprise time is picked on the device; the server only checks it is within the next day. The point is that it's unpredictable for the recipient, and it can't be read early because RLS hides the row.
 - Photos on notes are left for later; they need their own storage path rules.
 
+## 2026-12-18: Long-distance mode
+
+**Done**
+
+- Migration `20261218000005_long_distance.sql`: `profiles.city` with a rounded point, and `couples.distance_mode` and `next_meet_on`, all through column grants under the existing RLS. 8 pgTAP tests (304 in total).
+- Settings → Long-distance mode: one switch for both of you, a city search over a built-in list of about 110 cities (picking one also sets your time zone, which used to be free text), and the day you next meet.
+- When it's on, Home shows a "Miles apart" card under the room: a sky for each of you coloured by your local time, with the sun or moon along its arc and stars at night, your clocks and today's weather; the distance between your cities and how far ahead your partner is; the next stretch when you're both awake (8 am to 11 pm in each zone), or "good time to call now"; a countdown to when you meet; and **Send a hug**, which drops a little note.
+- 9 unit tests: the city list (every zone valid, search ignores accents), distance, time difference, sky phase, call windows (including zones 15 h 30 m apart) and the countdown across a date line.
+
+**Checked**
+
+- Browser against the local stack with both accounts: switched it on and picked London as Sam and Delhi as Alex in the UI; the card showed 9:20 and 14:50, "6,710 km apart · Alex is 5 h 30 m ahead", the call line and the countdown; the hug arrived as a note. Moved Alex to Sydney (evening sky, 16,995 km, 11 h ahead, call until 12:00) and Honolulu (night sky with stars). Fixed the moon overlapping the city name in the evening. No console errors.
+
+**Decisions**
+
+- A built-in city list instead of geolocation or a geocoding service: no location permission, nothing sent to a third party, and a city is all the distance needs. If your city isn't listed, the nearest big one gives a close enough distance and the right clock.
+- The split room in the drawing itself is left for later; the two skies carry the same idea without redrawing the room for each zone.

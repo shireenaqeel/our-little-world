@@ -21,6 +21,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="recovery-code" options={{ title: 'Recovery code' }} />
       <Stack.Screen name="themes" options={{ title: 'Theme store' }} />
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+      <Stack.Screen name="distance" options={{ title: 'Long distance' }} />
       <Stack.Screen name="theme/[id]" options={{ title: 'Theme' }} />
     </Stack>
   );

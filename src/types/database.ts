@@ -192,9 +192,11 @@ export type Database = {
           anniversary_date: string | null;
           created_at: string;
           created_by: string | null;
+          distance_mode: boolean;
           home_timezone: string;
           id: string;
           name: string;
+          next_meet_on: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -202,18 +204,22 @@ export type Database = {
           anniversary_date?: string | null;
           created_at?: string;
           created_by?: string | null;
+          distance_mode?: boolean;
           home_timezone?: string;
           id?: string;
           name: string;
+          next_meet_on?: string | null;
           updated_at?: string;
         };
         Update: {
           anniversary_date?: string | null;
           created_at?: string;
           created_by?: string | null;
+          distance_mode?: boolean;
           home_timezone?: string;
           id?: string;
           name?: string;
+          next_meet_on?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -1756,6 +1762,9 @@ export type Database = {
           avatar_look: Json | null;
           avatar_path: string | null;
           birthday: string | null;
+          city: string | null;
+          city_lat: number | null;
+          city_lng: number | null;
           created_at: string;
           display_name: string;
           id: string;
@@ -1772,6 +1781,9 @@ export type Database = {
           avatar_look?: Json | null;
           avatar_path?: string | null;
           birthday?: string | null;
+          city?: string | null;
+          city_lat?: number | null;
+          city_lng?: number | null;
           created_at?: string;
           display_name?: string;
           id: string;
@@ -1787,6 +1799,9 @@ export type Database = {
           avatar_look?: Json | null;
           avatar_path?: string | null;
           birthday?: string | null;
+          city?: string | null;
+          city_lat?: number | null;
+          city_lng?: number | null;
           created_at?: string;
           display_name?: string;
           id?: string;

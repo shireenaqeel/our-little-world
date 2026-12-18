@@ -126,6 +126,7 @@ Rules:
 Other commitments:
 - **No tracking or analytics SDKs** in the initial release. Crash reporting, if added, will scrub user content.
 - **Location is opt-in.** Permission is requested only when the user taps "use my location". There's no background or continuous location.
+- **Long-distance mode never reads location.** You pick a city from a built-in list of about 110; only its name and a point rounded to 0.1° (about 10 km) are saved, and only your partner can see them (profiles RLS).
 - **Data export:** the `export-data` Edge Function builds a ZIP (JSON per table + media) of everything the user can see, available via a short-lived signed URL.
 - Lock-screen notifications don't reveal content (T20).
 

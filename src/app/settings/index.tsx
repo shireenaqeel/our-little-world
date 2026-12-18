@@ -53,6 +53,14 @@ export default function SettingsScreen() {
           label="Notifications"
           onPress={() => router.push('/settings/notifications')}
         />
+        {hasPartner ? (
+          <ListRow
+            icon="airplane-outline"
+            label="Long-distance mode"
+            detail={workspace?.distanceMode ? 'On' : 'Off'}
+            onPress={() => router.push('/settings/distance')}
+          />
+        ) : null}
         {!hasPartner ? (
           <ListRow
             icon="person-add-outline"
