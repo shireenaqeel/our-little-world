@@ -270,6 +270,11 @@ RLS: own response always; partner's response only if the caller has also answere
 
 **couple_links** (built): `id`, `couple_id`, `created_by`, `kind` (`call`, `watch`, `listen`), `url` (`https://` only, ≤ 2048), `label` (≤ 40), timestamps; unique (`couple_id`, `kind`). Members read, add, change the link and delete; `couple_id`, `kind` and `created_by` can't be changed. pgTAP: `14_couple_links.test.sql`.
 
+**date_votes**: `couple_id`, `user_id`, `idea_id` (`^[a-z0-9-]{1,48}$`; the ideas ship with the app), `yes`, timestamps. Primary key (couple, user, idea).
+- RLS: you can only read, add, change or remove your own answers. Your partner's are never readable.
+- `date_matches()` (security definer) returns only the ideas you both said yes to.
+- A new match notifies you both, once per idea, even if someone flips their answer back and forth.
+
 **little_notes** (built; the rest of this section is still planned): `id`, `couple_id`, `sender_id`, `recipient_id` (your partner), `body` (1–200, trimmed), `deliver_at` (now, or up to 24 h ahead for a surprise), `read_at`, `reaction` (one of ❤️ 🥹 😂 🤗 🔥), `created_at`. An insert trigger checks both people are in the workspace and the delivery window, and caps notes at 100 per sender a day. RLS: the sender always sees their notes and can delete them; the recipient sees a note once `deliver_at` has passed, and can then mark it read, react (only those two columns are granted) or delete it. A `note` notification is scheduled for `deliver_at` and removed if the note is taken back. pgTAP: `12_little_notes.test.sql`.
 
 ### 4.8 Map
@@ -430,4 +435,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261219000001 | couple_links | Our places |
 | 20261219000002 | `couples.room_theme` | Room themes |
 | 20261219000003 | check-in columns on `profiles`, `check_in()`, `check_in` notification kind | How are you doing? |
+| 20261219000004 | `date_votes`, `date_matches()`, `date_match` notification kind | Date deck |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

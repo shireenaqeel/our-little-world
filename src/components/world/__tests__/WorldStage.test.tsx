@@ -52,8 +52,8 @@ describe('WorldStage', () => {
     await render(stage());
     await fireEvent.press(screen.getByRole('button', { name: /^Date deck:/ }));
     expect(await screen.findByText(OBJECT_INFO.deck.description)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Open Discover' }));
-    expect(router.push).toHaveBeenCalledWith('/discover');
+    await fireEvent.press(screen.getByRole('button', { name: 'Open the date deck' }));
+    expect(router.push).toHaveBeenCalledWith('/dates');
   });
 
   it('says when a place has nothing behind it yet', async () => {

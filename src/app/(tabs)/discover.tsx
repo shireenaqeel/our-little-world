@@ -10,8 +10,10 @@ import { useToast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
 import { IdeaCard, ideaImagePath } from '@/components/inspiration/IdeaCard';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Chip, ChipRow } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
+import { ListRow } from '@/components/ui/ListRow';
 import { SearchField } from '@/components/ui/SearchField';
 import { Text } from '@/components/ui/Text';
 import {
@@ -84,6 +86,15 @@ export default function DiscoverScreen() {
           }
         />
       </View>
+
+      <Card tone="alt">
+        <ListRow
+          icon="sparkles-outline"
+          label="Spin for a date idea"
+          detail="Over 140 ideas, including long-distance ones. Say yes together to match."
+          onPress={() => router.push('/dates')}
+        />
+      </Card>
 
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <View style={{ flex: 1 }}>

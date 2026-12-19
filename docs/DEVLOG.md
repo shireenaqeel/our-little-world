@@ -667,3 +667,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - What you're up to wears off after six hours and energy at the end of the day, so old check-ins never look current.
 - Only rough days notify. A notification for every check-in would quickly become noise.
 
+## 2026-12-19: Date ideas kaleidoscope and matching
+
+**Done**
+- 142 date ideas written for the app (`src/features/dates/ideas.ts`): 50 at home, around 60 out and over 40 that work across a distance (watch parties, cooking the same recipe on a call, breakfast-and-dinner dates across time zones, Spotify Jams, letters). Each is tagged with where, cost, length and vibe.
+- `/dates`: filter by long distance / at home / out / free and by vibe, spin a kaleidoscope for a random idea, and say "Yes please" or "Not for us". Each idea draws its own pattern, from a seed of its id. Spinning prefers ideas you haven't answered yet.
+- Migration `20261219000004_date_votes.sql`: your answers are private (RLS: own rows only), `date_matches()` shows only the ideas you both said yes to, and a new match notifies you both. 11 pgTAP tests (337 in total).
+- Matches show at the bottom with "Plan it", which opens a new event with the idea filled in. The room's date deck, Discover and the Us tab all link to it.
+- `useReducedMotion` moved to `src/lib/reduced-motion.ts`, shared by the room and the kaleidoscope. With reduced motion turned on, the kaleidoscope doesn't spin.
+
+**Checked**
+- Browser as both partners: Sam says yes to the blanket fort, Alex says yes, and Alex gets "It's a match". The match shows for both and in notifications. No console errors.
+- Fixed while testing: answering failed with a 403. An upsert asks to update every column, and only `yes` is updatable, so the app now updates first and inserts if there's nothing to update. The pattern also spilled past the ring, so it's now clipped to the circle.
+
+**Decisions**
+- The ideas are written by us rather than collected from other sites, so there are no copyright or scraping problems and every idea fits the app's tone. They ship with the app, so the database only stores ids.
+- Notification de-duplication normally keys on the sender. Matches use an id made from the couple and the idea instead, so two matches in the same moment both arrive.
+
