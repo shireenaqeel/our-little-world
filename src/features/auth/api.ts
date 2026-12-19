@@ -1,3 +1,4 @@
+import { clearWidget } from '@/features/widget/native';
 import { supabase } from '@/services/supabase/client';
 import { deviceTimezone } from '@/lib/timezone';
 
@@ -47,4 +48,6 @@ export async function resetPassword(email: string, token: string, newPassword: s
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
+  // Take your partner's details off the home screen too.
+  await clearWidget();
 }

@@ -5,15 +5,34 @@ import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import { CoupleCard } from '@/components/workspace/CoupleCard';
+import { useToast } from '@/components/feedback/Toast';
+import { pinWidget, widgetSupported } from '@/features/widget/native';
 import { useMyWorkspace } from '@/features/workspace/api';
 
 export default function UsScreen() {
   const { data: workspace } = useMyWorkspace();
+  const toast = useToast((s) => s.show);
+
+  const addWidget = async () => {
+    if (!(await pinWidget())) {
+      toast('Long-press your home screen, tap Widgets and find Our Little World', 'info');
+    }
+  };
 
   return (
     <Screen edges={['top']}>
       <Text variant="title">Us</Text>
       {workspace ? <CoupleCard workspace={workspace} /> : null}
+      {widgetSupported ? (
+        <Card tone="alt">
+          <ListRow
+            icon="apps-outline"
+            label="Add the home-screen widget"
+            detail="See how they're doing, their notes and today's question without opening the app"
+            onPress={addWidget}
+          />
+        </Card>
+      ) : null}
       <Card style={{ paddingVertical: 4 }}>
         <ListRow
           icon="mail-outline"

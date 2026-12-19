@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useWidgetSync } from '@/features/widget/use-widget-sync';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -17,6 +18,7 @@ const tabs: { name: string; title: string; icon: IconName; iconFocused: IconName
 export default function TabsLayout() {
   const { colors, fonts } = useTheme();
   const insets = useSafeAreaInsets();
+  useWidgetSync();
 
   return (
     <Tabs

@@ -61,6 +61,28 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     [
+      'react-native-android-widget',
+      {
+        widgets: [
+          {
+            name: 'Us',
+            label: 'Our Little World',
+            description: 'How your partner is doing, little notes and the question of the day',
+            minWidth: '250dp',
+            minHeight: '110dp',
+            targetCellWidth: 4,
+            targetCellHeight: 2,
+            maxResizeWidth: '480dp',
+            maxResizeHeight: '280dp',
+            resizeMode: 'horizontal|vertical',
+            // Android refreshes at most every 30 minutes; the app redraws it sooner when open.
+            updatePeriodMillis: 1800000,
+            previewImage: './assets/images/widget-preview.png',
+          },
+        ],
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         backgroundColor: '#F7F1E8',
