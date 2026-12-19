@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
+import { readFileBytes } from '@/lib/read-file';
 import { supabase } from '@/services/supabase/client';
 
 export const MEDIA_BUCKET = 'media';
@@ -68,7 +69,7 @@ async function jpeg(uri: string, size: { width: number; height: number } | null)
 }
 
 async function upload(path: string, uri: string, contentType: string) {
-  const body = await (await fetch(uri)).arrayBuffer();
+  const body = await readFileBytes(uri);
   const { error } = await supabase.storage
     .from(MEDIA_BUCKET)
     .upload(path, body, { contentType, upsert: false });

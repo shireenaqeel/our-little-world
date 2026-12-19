@@ -602,3 +602,17 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 - A built-in city list instead of geolocation or a geocoding service: no location permission, nothing sent to a third party, and a city is all the distance needs. If your city isn't listed, the nearest big one gives a close enough distance and the right clock.
 - The split room in the drawing itself is left for later; the two skies carry the same idea without redrawing the room for each zone.
+
+## 2026-12-19: Photos uploaded blank from Android
+
+**Found**
+- Memory photos added from an Android phone (Expo Go) showed as a grey box. On the hosted project every uploaded file, the photo, its thumbnail and an avatar, was exactly 14 bytes. Uploads read the picked file with `fetch(uri).arrayBuffer()`, which works in browsers and on iOS but on Android returned a 14-byte placeholder instead of the file.
+
+**Done**
+- `src/lib/read-file.native.ts` reads local files with `expo-file-system`'s `File.arrayBuffer()` and refuses an empty result; `read-file.ts` keeps `fetch` for the web, where the picker gives a blob URL. Every photo upload goes through it: memories, list items, event covers, inspiration and avatars. `expo-file-system` is now a direct dependency (it was already installed with Expo).
+- 2 unit tests for the phone reader.
+
+**Checked**
+- On the iPhone simulator in Expo Go, a JPEG written by the image manipulator read back as 3,529 bytes starting `ff d8 ff` (a real JPEG). Not yet checked on an Android device: there's no emulator on this machine.
+- Photos already uploaded from Android can't be recovered (the server only has the 14 bytes); they need adding again.
+
