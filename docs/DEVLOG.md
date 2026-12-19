@@ -701,3 +701,11 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Questions, like date ideas, ship with the app. The database only stores the question id with each answer. When your partner has already answered today, the app shows their question, so you're always answering the same one, even if your app version has a different list.
 - "Today" is the couple's home calendar, so you share one question a day even across time zones. The server accepts a day either side.
 
+## 2026-12-19: Release: check-ins, date ideas, grow together
+
+- Merged #53 (check-ins), #54 (date ideas) and #55 (grow together).
+- Live database: migrations `20261219000003` to `20261219000005` applied, and all 355 pgTAP tests pass against it.
+- Website deployed. `/check-in`, `/dates` and `/grow` respond on the live site.
+- Android build 9 started (personal profile).
+- Earlier today: #49 to #51 (photo fix, Our places, room themes) released as Android build 8.
+
