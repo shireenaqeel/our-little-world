@@ -33,6 +33,18 @@ export default function UsScreen() {
           onPress={() => router.push({ pathname: '/letters', params: { view: 'jar' } })}
         />
         <ListRow
+          icon="videocam-outline"
+          label="Our places"
+          detail="Your call link, watch room and Spotify Jam in one tap"
+          onPress={() => router.push('/places')}
+        />
+        <ListRow
+          icon="airplane-outline"
+          label="Long-distance mode"
+          detail={workspace?.distanceMode ? 'On' : 'Both clocks, distance, when to call'}
+          onPress={() => router.push('/settings/distance')}
+        />
+        <ListRow
           icon="barbell-outline"
           label="Gym"
           detail="Workouts, machine settings and progress"

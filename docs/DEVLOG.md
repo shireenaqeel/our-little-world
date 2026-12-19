@@ -616,3 +616,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - On the iPhone simulator in Expo Go, a JPEG written by the image manipulator read back as 3,529 bytes starting `ff d8 ff` (a real JPEG). Not yet checked on an Android device: there's no emulator on this machine.
 - Photos already uploaded from Android can't be recovered (the server only has the 14 bytes); they need adding again.
 
+## 2026-12-19: Our places, and finding long-distance mode
+
+**Why**
+- Long-distance mode was off by default and only reachable from Settings, so it looked missing. And couples who live apart keep hunting for the same call link, watch-party room and Spotify Jam.
+
+**Done**
+- Migration `20261219000001_couple_links.sql`: one saved link each for a call, watching together and listening together, https only. 9 pgTAP tests (313 in total).
+- "Our places" on Home: three tiles (📹 Our call, 🍿 Watch together, 🎧 Listen together) showing the service ("Google Meet", "Spotify"…). Tapping one opens the link and drops your partner a little note ("📹 I'm on our call, hop on!"), at most once every ten minutes per place. An empty tile opens the editor; a long press edits.
+- `/places`: paste a link for each (https:// is added if you leave it off; anything else is refused with a message), update or remove it. Reachable from the tiles and the Us tab.
+- When long-distance mode is off, the Home card says how far ahead your partner is if you're in different time zones and offers **Turn on long-distance mode** in one tap; otherwise it links to the setting. With the mode on, the tiles sit inside the "Miles apart" card. The Us tab lists both.
+- 4 unit tests for tidying links and naming the service.
+
+**Checked**
+- Browser against the local stack: an `http://` link was refused with the message; `meet.google.com/abc-defg-hij` was saved as `https://…`; the tile opened Google Meet in a new tab and created one ping note, and a second tap within ten minutes didn't send another; with Alex moved to Kolkata, Home offered long-distance mode and one tap turned it on. No console errors.
+- Fixed while testing: the Save button greyed out for an invalid link instead of saying what was wrong.
+
+**Decisions**
+- Saved links rather than call or watch-party APIs: every service already has a shareable room link, it needs no accounts or keys, and it opens in the app you already use. A Spotify "now playing" view is possible later but needs a Spotify developer app and their approval past 25 users (see API_INTEGRATIONS).
+

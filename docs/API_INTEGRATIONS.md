@@ -77,6 +77,12 @@ Flow: the app saves the URL immediately (works with no preview) → calls the `l
 - Results are cached per couple, and refreshes are rate-limited.
 - **Share-to-app:** on Android, the installed web app can appear in the share sheet through the Web Share Target API in the manifest (v1.4). iPhone web apps can't be share-sheet targets, so on iPhone the flow is "copy link" → tap **Paste link** in the app, which reads the clipboard after a tap.
 
+## Our places (call, watch and listen links)
+
+No API: you paste a link once (a Google Meet, Zoom, FaceTime or Teams room; a Teleparty, Discord or Rave watch room; a Spotify Jam or playlist) and the app opens it with the system's link handler, which hands off to the installed app where there is one. Links must be `https://` (checked in the app and by a database constraint), so nothing like `javascript:` can be stored. The service name shown ("Google Meet", "Spotify") is read from the host name.
+
+**Spotify "now playing" (not built):** showing what each of you is listening to needs the Spotify Web API with OAuth (PKCE, so no client secret in the app) and a Spotify developer app registered by the owner. Apps start in development mode, limited to 25 named users; going wider needs Spotify's extended quota approval. Spotify Jam sessions can't be started through the API, so the saved Jam link stays the way to listen together.
+
 ## H–J. Later integrations
 
 - **Google Calendar:** OAuth 2.0 with PKCE. Refresh tokens stored server-side in Supabase Vault, never on the device. Sync runs in an Edge Function. Needs Google OAuth consent screen setup; with only two test users, "testing" mode is enough.

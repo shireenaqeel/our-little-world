@@ -6,6 +6,7 @@ import { NotificationBell } from '@/components/home/NotificationBell';
 import { InstallCard } from '@/components/install/InstallCard';
 import { DistanceCard } from '@/components/distance/DistanceCard';
 import { NotesCard } from '@/components/notes/NotesCard';
+import { PlacesCard } from '@/components/places/PlacesCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
@@ -82,7 +83,11 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      {workspace?.distanceMode ? <DistanceCard workspace={workspace} /> : null}
+      {workspace?.distanceMode ? (
+        <DistanceCard workspace={workspace} />
+      ) : workspace ? (
+        <PlacesCard workspace={workspace} />
+      ) : null}
 
       {workspace ? <NotesCard /> : null}
 
