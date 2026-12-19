@@ -275,6 +275,15 @@ RLS: own response always; partner's response only if the caller has also answere
 - `date_matches()` (security definer) returns only the ideas you both said yes to.
 - A new match notifies you both, once per idea, even if someone flips their answer back and forth.
 
+**daily_answers**: `couple_id`, `user_id`, `day` (the couple's home calendar), `question_id` (the questions ship with the app), `answer` (1–500), timestamps. Primary key (couple, user, day).
+- A trigger only accepts today (one day either side, for travel). Only `answer` can be updated afterwards.
+- RLS: you always see your own answers, and your partner's only for days you've answered too (`private.answered_on`). `partner_answered(day)` says whether they've answered without showing what they wrote.
+- A new answer notifies the partner: "answer to see theirs", or "they answered too".
+
+**growth_goals**: shared goals. `emoji`, `title` (1–60), `per_week` (1–7; 7 means daily), `archived_at`, `created_by`, timestamps. At most 20 active goals per couple. Both of you can edit or stop a goal.
+
+**growth_checks**: (`goal_id`, `user_id`, `day`) ticks. Both of you can read all ticks; you can only add or remove your own, and only for today or the last three days.
+
 **little_notes** (built; the rest of this section is still planned): `id`, `couple_id`, `sender_id`, `recipient_id` (your partner), `body` (1–200, trimmed), `deliver_at` (now, or up to 24 h ahead for a surprise), `read_at`, `reaction` (one of ❤️ 🥹 😂 🤗 🔥), `created_at`. An insert trigger checks both people are in the workspace and the delivery window, and caps notes at 100 per sender a day. RLS: the sender always sees their notes and can delete them; the recipient sees a note once `deliver_at` has passed, and can then mark it read, react (only those two columns are granted) or delete it. A `note` notification is scheduled for `deliver_at` and removed if the note is taken back. pgTAP: `12_little_notes.test.sql`.
 
 ### 4.8 Map
@@ -436,4 +445,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261219000002 | `couples.room_theme` | Room themes |
 | 20261219000003 | check-in columns on `profiles`, `check_in()`, `check_in` notification kind | How are you doing? |
 | 20261219000004 | `date_votes`, `date_matches()`, `date_match` notification kind | Date deck |
+| 20261219000005 | `daily_answers`, `growth_goals`, `growth_checks`, `partner_answered()`, `daily_question` notification kind | Grow together |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

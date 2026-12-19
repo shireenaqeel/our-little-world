@@ -33,6 +33,12 @@ export default function UsScreen() {
           onPress={() => router.push({ pathname: '/letters', params: { view: 'jar' } })}
         />
         <ListRow
+          icon="leaf-outline"
+          label="Grow together"
+          detail="Question of the day, shared goals and your plant"
+          onPress={() => router.push('/grow')}
+        />
+        <ListRow
           icon="sparkles-outline"
           label="Date ideas"
           detail="Spin the kaleidoscope, match on the ones you both like"

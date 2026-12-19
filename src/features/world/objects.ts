@@ -74,8 +74,10 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
   plant: {
     label: 'Our plant',
     tag: 'Plant',
-    description: 'Grows a new leaf as you do things together.',
-    tab: null,
+    description:
+      'Grows a new leaf as you do things together: the question of the day and your shared goals.',
+    tab: { href: '/grow', name: 'Grow together' },
+    live: true,
   },
 };
 

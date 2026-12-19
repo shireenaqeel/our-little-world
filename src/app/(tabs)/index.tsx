@@ -6,6 +6,7 @@ import { NotificationBell } from '@/components/home/NotificationBell';
 import { InstallCard } from '@/components/install/InstallCard';
 import { DistanceCard } from '@/components/distance/DistanceCard';
 import { NotesCard } from '@/components/notes/NotesCard';
+import { QuestionCard, bothAnsweredDays } from '@/components/grow/QuestionCard';
 import { PlacesCard } from '@/components/places/PlacesCard';
 import { Screen } from '@/components/layout/Screen';
 import { Card } from '@/components/ui/Card';
@@ -16,6 +17,8 @@ import { WorldStage, type RoomPerson } from '@/components/world/WorldStage';
 import { useUserId } from '@/features/auth/auth-store';
 import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
 import { useGymStreak } from '@/features/gym/api';
+import { useGrowth } from '@/features/grow/api';
+import { growthPoints, plantStage } from '@/features/grow/progress';
 import { useUnreadNotes } from '@/features/notes/api';
 import { resolveLook } from '@/features/avatar/look';
 import { snapshot } from '@/features/world/check-in';
@@ -50,6 +53,15 @@ export default function HomeScreen() {
     hasNote: unreadNotes.some((n) => n.sender_id === m.userId),
   }));
   const gymStreak = useGymStreak();
+  const growth = useGrowth();
+  const partnerId = workspace?.members.find((m) => m.userId !== userId)?.userId ?? null;
+  const plant = plantStage(
+    growthPoints(
+      userId ? bothAnsweredDays(growth.answers.data ?? [], userId).size : 0,
+      growth.checks.data ?? [],
+      partnerId,
+    ),
+  );
   const hasOwnLook = !!profile?.avatar_look;
   const now = new Date();
 
@@ -74,6 +86,7 @@ export default function HomeScreen() {
           onCheckIn={() => router.push('/check-in')}
           gymStreak={gymStreak}
           themeId={workspace.roomTheme}
+          plant={plant}
         />
       ) : null}
 
@@ -82,6 +95,8 @@ export default function HomeScreen() {
       ) : workspace ? (
         <PlacesCard workspace={workspace} />
       ) : null}
+
+      {workspace ? <QuestionCard compact /> : null}
 
       {workspace ? <NotesCard /> : null}
 
