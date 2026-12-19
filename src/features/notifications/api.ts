@@ -38,6 +38,7 @@ export const KIND_GROUPS: { label: string; detail: string; kinds: NotificationKi
   { label: 'Check-ins', detail: 'When your partner is having a rough day', kinds: ['check_in'] },
   { label: 'Date matches', detail: 'When you both say yes to a date idea', kinds: ['date_match'] },
   { label: 'Question of the day', detail: 'When your partner answers', kinds: ['daily_question'] },
+  { label: 'Weekly recap', detail: 'Sunday evening, your week together', kinds: ['weekly_recap'] },
 ];
 
 export const KIND_ICONS: Record<NotificationKind, string> = {
@@ -53,6 +54,7 @@ export const KIND_ICONS: Record<NotificationKind, string> = {
   check_in: 'partly-sunny-outline',
   date_match: 'heart-circle-outline',
   daily_question: 'chatbubbles-outline',
+  weekly_recap: 'sparkles-outline',
 };
 
 export function useNotifications() {

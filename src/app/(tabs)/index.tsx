@@ -6,6 +6,7 @@ import { NotificationBell } from '@/components/home/NotificationBell';
 import { InstallCard } from '@/components/install/InstallCard';
 import { DistanceCard } from '@/components/distance/DistanceCard';
 import { NotesCard } from '@/components/notes/NotesCard';
+import { RecapHomeCard } from '@/components/recap/RecapHomeCard';
 import { QuestionCard, bothAnsweredDays } from '@/components/grow/QuestionCard';
 import { PlacesCard } from '@/components/places/PlacesCard';
 import { Screen } from '@/components/layout/Screen';
@@ -95,6 +96,8 @@ export default function HomeScreen() {
       ) : workspace ? (
         <PlacesCard workspace={workspace} />
       ) : null}
+
+      {workspace ? <RecapHomeCard /> : null}
 
       {workspace ? <QuestionCard compact /> : null}
 

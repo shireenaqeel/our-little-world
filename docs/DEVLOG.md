@@ -733,3 +733,29 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - The widget fetches its own data instead of only showing what the app last pushed, so it stays current between app opens, up to Android's 30-minute limit.
 - Note text shows on the home screen. If people ask for privacy, a "hide note text" setting is an easy follow-up.
 
+## 2026-12-19: Weekly recap
+
+**Done**
+- `/recap`: "Your week together" as one card you can share.
+  - A headline picked from the week ("A week full of memories", "A tough week, and you showed up for each other").
+  - The latest photo, if there is one.
+  - Your week in weather, one emoji a day for each of you, plus what you each did most.
+  - The six biggest stats (zeros are left out).
+  - New date matches.
+- Arrows go back through past weeks. "Share as a picture" (phones only) captures the card with `react-native-view-shot` and opens the share sheet (`expo-sharing`). Below the card, "a moment from this week" shows a question you both answered; it's deliberately kept out of the shared picture.
+- Migration `20261219000006_weekly_recap.sql`:
+  - `check_in_log`, so check-ins have a history.
+  - `weekly_recap()`, one call returning counts only.
+  - An hourly cron that sends "Your week together 💌" at 6pm on Sunday, in each couple's home time zone.
+  - 13 pgTAP tests (368 in total).
+- Home shows a recap card from Sunday 6pm to Tuesday. There's also a "Weekly recap" row in the Us tab and a notification setting.
+
+**Checked**
+- Browser as both partners with a week of test activity: the counts match what was added, an empty week reads kindly, and the week arrows work. No console errors. 327 app tests.
+- Not checked: "Share as a picture" (phones only; it needs a new APK) and the Sunday notification firing on the live database. Its timing logic is covered by a pgTAP test with a fixed clock.
+
+**Decisions**
+- The recap is computed in the database in one call, rather than from a dozen client queries. Private items are filtered there by the same rules the tables use.
+- Weeks run Monday to Sunday on the couple's home calendar. Before Sunday the default is last week, so you open a finished week rather than half of one.
+- The shared picture uses fixed colours rather than the app theme, so it looks the same whoever shares it, and it carries a small "Our Little World" mark.
+

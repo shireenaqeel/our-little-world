@@ -284,6 +284,14 @@ RLS: own response always; partner's response only if the caller has also answere
 
 **growth_checks**: (`goal_id`, `user_id`, `day`) ticks. Both of you can read all ticks; you can only add or remove your own, and only for today or the last three days.
 
+**check_in_log**: one row per check-in (`couple_id`, `user_id`, `mood`, `energy`, `activity`, `created_at`), written only by `check_in()`. Both of you can read it; nobody can write to it directly. Rows older than 400 days are pruned nightly. It feeds "your week in weather".
+
+**weekly_recap(p_week date)** (security definer) returns one JSON object of counts for the Monday-to-Sunday week on the couple's home calendar: memories, photos, a cover photo path, notes each, letters, questions you both answered, goals kept together, ticks each, new date matches (as idea ids), plans, list items done, workouts each, a mood per day for each of you, and each person's most common activity.
+- Only counts and things you could already see. Private memories and plans count only for whoever made them. No answer text and no one-sided date votes.
+- It raises `42501` for anyone not in a couple.
+
+**private.send_weekly_recaps(p_now)** runs every hour (cron `weekly-recaps`). At 6pm on Sunday in each couple's home time zone it sends both partners a `weekly_recap` notification, at most once in two days.
+
 **little_notes** (built; the rest of this section is still planned): `id`, `couple_id`, `sender_id`, `recipient_id` (your partner), `body` (1–200, trimmed), `deliver_at` (now, or up to 24 h ahead for a surprise), `read_at`, `reaction` (one of ❤️ 🥹 😂 🤗 🔥), `created_at`. An insert trigger checks both people are in the workspace and the delivery window, and caps notes at 100 per sender a day. RLS: the sender always sees their notes and can delete them; the recipient sees a note once `deliver_at` has passed, and can then mark it read, react (only those two columns are granted) or delete it. A `note` notification is scheduled for `deliver_at` and removed if the note is taken back. pgTAP: `12_little_notes.test.sql`.
 
 ### 4.8 Map
@@ -446,4 +454,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261219000003 | check-in columns on `profiles`, `check_in()`, `check_in` notification kind | How are you doing? |
 | 20261219000004 | `date_votes`, `date_matches()`, `date_match` notification kind | Date deck |
 | 20261219000005 | `daily_answers`, `growth_goals`, `growth_checks`, `partner_answered()`, `daily_question` notification kind | Grow together |
+| 20261219000006 | `check_in_log`, `weekly_recap()`, `private.send_weekly_recaps()`, `weekly_recap` notification kind, two cron jobs | Weekly recap |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

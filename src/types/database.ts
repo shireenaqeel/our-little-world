@@ -79,6 +79,52 @@ export type Database = {
           },
         ];
       };
+      check_in_log: {
+        Row: {
+          activity: string | null;
+          couple_id: string;
+          created_at: string;
+          energy: number | null;
+          id: number;
+          mood: Database['public']['Enums']['mood_weather_t'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity?: string | null;
+          couple_id: string;
+          created_at?: string;
+          energy?: number | null;
+          id?: never;
+          mood: Database['public']['Enums']['mood_weather_t'];
+          user_id: string;
+        };
+        Update: {
+          activity?: string | null;
+          couple_id?: string;
+          created_at?: string;
+          energy?: number | null;
+          id?: never;
+          mood?: Database['public']['Enums']['mood_weather_t'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'check_in_log_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'check_in_log_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       countdowns: {
         Row: {
           couple_id: string;
@@ -2530,6 +2576,7 @@ export type Database = {
         Returns: Json;
       };
       revoke_invitation: { Args: Record<PropertyKey, never>; Returns: undefined };
+      weekly_recap: { Args: { p_week: string }; Returns: Json };
     };
     Enums: {
       countdown_kind_t: 'next_meet' | 'date' | 'anniversary' | 'birthday' | 'holiday' | 'custom';
@@ -2555,7 +2602,8 @@ export type Database = {
         | 'note'
         | 'check_in'
         | 'date_match'
-        | 'daily_question';
+        | 'daily_question'
+        | 'weekly_recap';
       repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
       rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
@@ -2702,6 +2750,7 @@ export const Constants = {
         'check_in',
         'date_match',
         'daily_question',
+        'weekly_recap',
       ],
       repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
       rsvp_t: ['pending', 'accepted', 'declined'],
