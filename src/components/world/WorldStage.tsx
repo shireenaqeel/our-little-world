@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Platform,
@@ -31,6 +30,7 @@ import { moodLabel, type Mood } from '@/features/world/mood';
 import { OBJECT_INFO, OBJECT_ORDER, TAG_LABELS } from '@/features/world/objects';
 import { skyPhase } from '@/features/distance/time';
 import { roomLighting, roomTheme } from '@/features/world/room-themes';
+import { useReducedMotion } from '@/lib/reduced-motion';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -60,18 +60,6 @@ const START: Record<'me' | 'partner', Spot> = {
 };
 // Avatar height in room units (feet to the top of the hair).
 const FIGURE_H = 113;
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduced)
-      .catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => sub.remove();
-  }, []);
-  return reduced;
-}
 
 /** Milliseconds to walk between two spots. */
 const walkTime = (a: Spot, b: Spot) => {

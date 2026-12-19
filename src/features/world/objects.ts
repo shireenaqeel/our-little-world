@@ -24,8 +24,9 @@ export const OBJECT_INFO: Record<ObjectId, ObjectInfo> = {
   deck: {
     label: 'Date deck',
     tag: 'Date deck',
-    description: 'Swipe through date ideas. Only the ones you both like are shown together.',
-    tab: { href: '/discover', name: 'Discover' },
+    description:
+      'Spin for a date idea and say yes or no on your own. The ones you both love become matches.',
+    tab: { href: '/dates', name: 'the date deck' },
     live: true,
   },
   letters: {

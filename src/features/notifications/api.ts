@@ -36,6 +36,7 @@ export const KIND_GROUPS: { label: string; detail: string; kinds: NotificationKi
   { label: 'Gratitude', detail: 'Your turn, and when it opens', kinds: ['gratitude'] },
   { label: 'Little notes', detail: 'When your partner leaves you one', kinds: ['note'] },
   { label: 'Check-ins', detail: 'When your partner is having a rough day', kinds: ['check_in'] },
+  { label: 'Date matches', detail: 'When you both say yes to a date idea', kinds: ['date_match'] },
 ];
 
 export const KIND_ICONS: Record<NotificationKind, string> = {
@@ -49,6 +50,7 @@ export const KIND_ICONS: Record<NotificationKind, string> = {
   list_item: 'checkbox-outline',
   gratitude: 'flower-outline',
   check_in: 'partly-sunny-outline',
+  date_match: 'heart-circle-outline',
 };
 
 export function useNotifications() {

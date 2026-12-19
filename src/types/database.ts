@@ -284,6 +284,49 @@ export type Database = {
           },
         ];
       };
+      date_votes: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          idea_id: string;
+          updated_at: string;
+          user_id: string;
+          yes: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          idea_id: string;
+          updated_at?: string;
+          user_id?: string;
+          yes: boolean;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          idea_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          yes?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'date_votes_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'date_votes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       event_participants: {
         Row: {
           couple_id: string;
@@ -2235,6 +2278,13 @@ export type Database = {
       };
       create_recovery_code: { Args: { p_current_password: string }; Returns: Json };
       create_workspace: { Args: { p_home_timezone: string; p_name: string }; Returns: string };
+      date_matches: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          idea_id: string;
+          matched_at: string;
+        }[];
+      };
       draw_jar_note: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2364,7 +2414,8 @@ export type Database = {
         | 'list_item'
         | 'gratitude'
         | 'note'
-        | 'check_in';
+        | 'check_in'
+        | 'date_match';
       repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
       rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
@@ -2509,6 +2560,7 @@ export const Constants = {
         'gratitude',
         'note',
         'check_in',
+        'date_match',
       ],
       repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
       rsvp_t: ['pending', 'accepted', 'declined'],

@@ -205,6 +205,8 @@ Requested during M7; not in the original scope.
    - [x] Lighting from your local time (morning, day, evening, night) with the lamp, fairy lights and neon coming on; furniture shadows, skirting and wall shading
 4c. How are you doing? (asked for on 2026-12-19):
    - [x] Check-in with how you feel, your energy, what you're up to and a short line; shown on Home and over your avatar; a rough day nudges your partner, who can send a hug or a cheer from the same screen
+4d. Date ideas (asked for on 2026-12-19):
+   - [x] 142 built-in date ideas tagged long distance / at home / out, cost, length and vibe; a kaleidoscope to spin for one; private yes/no answers, with matches when you both say yes, and "Plan it" to turn one into an event
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
 ## 4. After v1.0
