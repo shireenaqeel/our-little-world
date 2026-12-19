@@ -29,6 +29,12 @@ export type Workspace = {
     timezone: string;
     mood: Database['public']['Enums']['mood_weather_t'] | null;
     moodSetAt: string | null;
+    energy: number | null;
+    energySetAt: string | null;
+    /** What they're up to, from ACTIVITIES, and a short line. */
+    activity: string | null;
+    statusText: string | null;
+    statusSetAt: string | null;
     /** Home city for long-distance mode, from the built-in list. */
     city: string | null;
     cityPoint: { lat: number; lng: number } | null;
@@ -67,7 +73,7 @@ export function useMyWorkspace() {
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select(
-          'id, display_name, avatar_path, avatar_look, pronouns, timezone, mood, mood_set_at, city, city_lat, city_lng',
+          'id, display_name, avatar_path, avatar_look, pronouns, timezone, mood, mood_set_at, energy, energy_set_at, activity, status_text, status_set_at, city, city_lat, city_lng',
         )
         .in('id', ids);
       if (profilesError) throw profilesError;
@@ -92,6 +98,11 @@ export function useMyWorkspace() {
             timezone: p?.timezone ?? 'UTC',
             mood: p?.mood ?? null,
             moodSetAt: p?.mood_set_at ?? null,
+            energy: p?.energy ?? null,
+            energySetAt: p?.energy_set_at ?? null,
+            activity: p?.activity ?? null,
+            statusText: p?.status_text ?? null,
+            statusSetAt: p?.status_set_at ?? null,
             city: p?.city ?? null,
             cityPoint:
               p?.city_lat != null && p?.city_lng != null
@@ -224,5 +235,32 @@ export function useLeaveWorkspace() {
       if (error) throw error;
     },
     onSuccess: invalidate,
+  });
+}
+
+export type CheckIn = {
+  mood: Database['public']['Enums']['mood_weather_t'] | null;
+  energy: number | null;
+  activity: string | null;
+  text: string | null;
+};
+
+/** Say how you're doing. Your partner sees it on Home; a rough day sends them a nudge. */
+export function useCheckIn() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (c: CheckIn) => {
+      const { error } = await supabase.rpc('check_in', {
+        p_mood: c.mood!,
+        p_energy: c.energy ?? undefined,
+        p_activity: c.activity ?? undefined,
+        p_text: c.text?.trim() || undefined,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: workspaceKeys.all });
+      qc.invalidateQueries({ queryKey: profileKeys.all });
+    },
   });
 }

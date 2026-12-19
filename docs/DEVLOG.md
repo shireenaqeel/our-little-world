@@ -652,3 +652,18 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - The theme is shared (it's your room), the lighting is personal (it's your time of day).
 - Themes are plain data, which keeps the door open to themes you unlock or buy later without touching the drawing.
 
+## 2026-12-19: "How are you doing?" check-ins
+
+**Done**
+- "How's your weather?" became a proper check-in. The six weather icons stay, now named for feelings (Great, Okay, Low, Stressed, Excited, Tired). You can also add your energy (five steps, from "Running on empty" to "Full power"), what you're up to (17 options, like working, at the gym, free to talk, missing you) and a short line.
+- Migration `20261219000003_check_in.sql`: new profile columns and `check_in()`. It goes through a function so every part is stamped with the server clock, even when you pick the same mood as this morning, and so the time can't be faked. Feeling low or stressed sends your partner a gentle notification, at most every six hours. 6 more pgTAP tests (326 in total).
+- On Home, under the room, there's a row for you ("How are you doing?") and one for your partner showing their feeling, activity, line and energy. What they're up to also floats over their avatar. Tapping either row opens the check-in screen: your partner's card at the top with "Send a hug" (or "Cheer them on" on a good day, or "Ask how they are" if they haven't checked in), then your own check-in.
+- New notification group "Check-ins", which can be muted in settings.
+
+**Checked**
+- Browser, as both partners: Sam checks in as stressed and working with a line; Alex sees it on Home, over Sam's avatar, on the check-in screen and as a notification. No console errors. 304 app tests.
+
+**Decisions**
+- What you're up to wears off after six hours and energy at the end of the day, so old check-ins never look current.
+- Only rough days notify. A notification for every check-in would quickly become noise.
+

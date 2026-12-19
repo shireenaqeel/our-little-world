@@ -18,12 +18,13 @@ import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
 import { useGymStreak } from '@/features/gym/api';
 import { useUnreadNotes } from '@/features/notes/api';
 import { resolveLook } from '@/features/avatar/look';
-import { currentMood, type Mood } from '@/features/world/mood';
-import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
-import { useToast } from '@/components/feedback/Toast';
-import { friendlyError } from '@/lib/errors';
+import { snapshot } from '@/features/world/check-in';
+import { useMyProfile } from '@/features/profile/api';
 import { useMyWorkspace } from '@/features/workspace/api';
 import { useTheme } from '@/theme/ThemeProvider';
+
+const pick = <T, K extends keyof T>(o: T, ...keys: K[]) =>
+  Object.fromEntries(keys.map((k) => [k, o[k]])) as Pick<T, K>;
 
 function greeting(date: Date): string {
   const h = date.getHours();
@@ -45,17 +46,10 @@ export default function HomeScreen() {
     name: m.displayName,
     look: resolveLook(m.avatarLook, m.userId),
     isMe: m.userId === userId,
-    mood: currentMood(m.mood, m.moodSetAt),
+    ...pick(snapshot(m), 'mood', 'energy', 'status'),
     hasNote: unreadNotes.some((n) => n.sender_id === m.userId),
   }));
-  const updateProfile = useUpdateProfile();
   const gymStreak = useGymStreak();
-  const toast = useToast((s) => s.show);
-  const setMood = (mood: Mood | null) =>
-    updateProfile.mutateAsync({ mood }).catch((e: unknown) => {
-      toast(friendlyError(e), 'error');
-      throw e;
-    });
   const hasOwnLook = !!profile?.avatar_look;
   const now = new Date();
 
@@ -77,8 +71,7 @@ export default function HomeScreen() {
       {workspace ? (
         <WorldStage
           people={people}
-          onSetMood={setMood}
-          savingMood={updateProfile.isPending}
+          onCheckIn={() => router.push('/check-in')}
           gymStreak={gymStreak}
           themeId={workspace.roomTheme}
         />
