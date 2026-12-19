@@ -22,6 +22,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="themes" options={{ title: 'Theme store' }} />
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
       <Stack.Screen name="distance" options={{ title: 'Long distance' }} />
+      <Stack.Screen name="room" options={{ title: 'Room theme' }} />
       <Stack.Screen name="theme/[id]" options={{ title: 'Theme' }} />
     </Stack>
   );

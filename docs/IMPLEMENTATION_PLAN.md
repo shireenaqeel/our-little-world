@@ -200,6 +200,9 @@ Requested during M7; not in the original scope.
    - [x] Our places: a saved call link, watch-together room and Spotify Jam / playlist; one tap opens it and pings your partner. Home suggests long-distance mode when you're in different time zones
    - [ ] Spotify "now playing" for each of you (needs a Spotify developer app)
 4. Avatar expansion: many more hairstyles, separate tops, bottoms, shoes and jackets, outfit sets, headwear, accessories and body shapes; original art, previewed for approval first.
+4b. Room themes and a nicer room (asked for on 2026-12-19):
+   - [x] Five themes for the shared room (Playful, Cosy cottage, Pastel dream, City loft, Beach house): walls, wallpaper, floor, furniture, window view and decorations; picked from previews in Settings → Room theme or the 🎨 button on the room
+   - [x] Lighting from your local time (morning, day, evening, night) with the lamp, fairy lights and neon coming on; furniture shadows, skirting and wall shading
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
 ## 4. After v1.0

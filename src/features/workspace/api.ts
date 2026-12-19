@@ -16,6 +16,8 @@ export type Workspace = {
   distanceMode: boolean;
   /** `YYYY-MM-DD`, the next day you'll see each other. */
   nextMeetOn: string | null;
+  /** The room theme you both see. */
+  roomTheme: string;
   members: {
     userId: string;
     role: 'owner' | 'member';
@@ -77,6 +79,7 @@ export function useMyWorkspace() {
         anniversaryDate: couple.anniversary_date,
         distanceMode: couple.distance_mode,
         nextMeetOn: couple.next_meet_on,
+        roomTheme: couple.room_theme,
         members: members.map((m) => {
           const p = profiles.find((x) => x.id === m.user_id);
           return {
@@ -118,7 +121,7 @@ export function useUpdateCouple() {
     mutationFn: async (
       patch: Pick<
         Database['public']['Tables']['couples']['Update'],
-        'distance_mode' | 'next_meet_on'
+        'distance_mode' | 'next_meet_on' | 'room_theme'
       >,
     ) => {
       const { error } = await supabase.from('couples').update(patch).eq('id', coupleId!);

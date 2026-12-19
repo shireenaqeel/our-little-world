@@ -95,7 +95,7 @@ RLS: read self + current partner; update self only. Row is created by a trigger 
 - `mood_set_at` is written only by a trigger when `mood` changes; clients can't set it. The app treats a mood from an earlier day (in the viewer's timezone) as unset.
 - Clients can update `display_name, avatar_path, timezone, birthday, onboarded_at, avatar_look, pronouns, mood` on their own row.
 
-**couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `distance_mode bool` (long-distance mode, for both), `next_meet_on date`, `created_by`, timestamps.
+**couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `distance_mode bool` (long-distance mode, for both), `next_meet_on date`, `room_theme` (default `playful`; the app holds the list, the database only checks the name's shape), `created_by`, timestamps.
 RLS: read/update if member. Insert only via `rpc('create_workspace')`.
 
 **couple_members**: `id`, `couple_id`, `user_id`, `role member_role_t`, `joined_at`, `left_at`.
@@ -427,4 +427,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261218000004 | little_notes; `note` notification kind | Little notes |
 | 20261218000005 | `profiles.city` / `city_lat` / `city_lng`; `couples.distance_mode` / `next_meet_on` | Long distance |
 | 20261219000001 | couple_links | Our places |
+| 20261219000002 | `couples.room_theme` | Room themes |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

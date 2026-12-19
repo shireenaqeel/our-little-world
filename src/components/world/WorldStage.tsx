@@ -1,5 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -27,8 +28,11 @@ import {
 } from '@/features/world/geometry';
 import { MOODS, moodLabel, type Mood } from '@/features/world/mood';
 import { OBJECT_INFO, OBJECT_ORDER, TAG_LABELS } from '@/features/world/objects';
-import { ROOM_PALETTES } from '@/features/world/palette';
+import { skyPhase } from '@/features/distance/time';
+import { roomLighting, roomTheme } from '@/features/world/room-themes';
 import { useTheme } from '@/theme/ThemeProvider';
+
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { RoomDrawing } from './RoomDrawing';
 import { WeatherIcon } from './WeatherIcon';
@@ -216,6 +220,20 @@ function NoteBubble({ h, w, reduced }: { h: number; w: number; reduced: boolean 
   );
 }
 
+/** Morning, day, evening or night where you are; checked every five minutes. */
+function useSkyPhase() {
+  const read = () => {
+    const d = new Date();
+    return skyPhase(d.getHours() + d.getMinutes() / 60);
+  };
+  const [phase, setPhase] = useState(read);
+  useEffect(() => {
+    const t = setInterval(() => setPhase(read()), 5 * 60_000);
+    return () => clearInterval(t);
+  }, []);
+  return phase;
+}
+
 /**
  * The shared room on Home. Tap the floor to walk; tap an object to see what it
  * holds. Objects always win over avatars, so an avatar never blocks a tap.
@@ -225,14 +243,20 @@ export function WorldStage({
   onSetMood,
   savingMood = false,
   gymStreak = 0,
+  themeId,
 }: {
   people: RoomPerson[];
   onSetMood?: (mood: Mood | null) => Promise<unknown>;
   savingMood?: boolean;
   gymStreak?: number;
+  /** The room theme you've both picked. */
+  themeId?: string | null;
 }) {
-  const { scheme, spacing, radii } = useTheme();
-  const palette = ROOM_PALETTES[scheme];
+  const { spacing, radii } = useTheme();
+  const palette = roomTheme(themeId);
+  const phase = useSkyPhase();
+  const lighting = useMemo(() => roomLighting(phase), [phase]);
+  const stageId = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduced = useReducedMotion();
   const box = useRef<ComponentRef<typeof Pressable>>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -306,7 +330,31 @@ export function WorldStage({
   };
 
   return (
-    <View style={{ backgroundColor: palette.stage, borderRadius: radii.xl, overflow: 'hidden' }}>
+    <View style={{ backgroundColor: palette.stage[1], borderRadius: radii.xl, overflow: 'hidden' }}>
+      <Svg
+        width="100%"
+        height="100%"
+        style={{ position: 'absolute' }}
+        preserveAspectRatio="none"
+        viewBox="0 0 10 10"
+        pointerEvents="none"
+      >
+        <Defs>
+          <LinearGradient id={`stage${stageId}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={palette.stage[0]} />
+            <Stop offset="1" stopColor={palette.stage[1]} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={10} height={10} fill={`url(#stage${stageId})`} />
+        {lighting.shadeOpacity ? (
+          <Rect
+            width={10}
+            height={10}
+            fill={lighting.shade}
+            opacity={lighting.shadeOpacity * 0.8}
+          />
+        ) : null}
+      </Svg>
       <Pressable
         ref={box}
         onPress={onPress}
@@ -319,7 +367,8 @@ export function WorldStage({
             <RoomDrawing
               width={size.w}
               height={size.h}
-              palette={palette}
+              theme={palette}
+              lighting={lighting}
               calendarNumber={new Date().getDate()}
               leaves={5}
               gymStreak={gymStreak}
@@ -328,6 +377,25 @@ export function WorldStage({
             {ordered.map((p) => (
               <RoomAvatar key={p.id} person={p} spot={spotOf(p)} size={size} reduced={reduced} />
             ))}
+            <View style={{ position: 'absolute', top: spacing.sm, right: spacing.sm }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Room theme: ${palette.name}. Change it`}
+                onPress={() => router.push('/settings/room')}
+                hitSlop={6}
+                style={({ pressed }) => ({
+                  width: 40,
+                  height: 40,
+                  borderRadius: 999,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: palette.chip,
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                <Ionicons name="color-palette-outline" size={20} color={palette.onStage} />
+              </Pressable>
+            </View>
           </>
         ) : null}
       </Pressable>

@@ -64,6 +64,12 @@ export default function UsScreen() {
           onPress={() => router.push('/settings/profile')}
         />
         <ListRow
+          icon="home-outline"
+          label="Room theme"
+          detail="Cosy cottage, pastel, city loft, beach house…"
+          onPress={() => router.push('/settings/room')}
+        />
+        <ListRow
           icon="color-palette-outline"
           label="Appearance & themes"
           onPress={() => router.push('/settings/appearance')}
