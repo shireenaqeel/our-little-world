@@ -4,6 +4,8 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { useUserId } from '@/features/auth/auth-store';
 import { profileKeys, workspaceKeys } from '@/lib/query-keys';
+import { readFileBytes } from '@/lib/read-file';
+
 import { supabase } from '@/services/supabase/client';
 import type { Database } from '@/types/database';
 
@@ -81,7 +83,7 @@ export function useUploadAvatar() {
       const image = await context.renderAsync();
       const result = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
 
-      const body = await (await fetch(result.uri)).arrayBuffer();
+      const body = await readFileBytes(result.uri);
       const path = `${userId}/${Crypto.randomUUID()}.jpg`;
       const { error } = await supabase.storage
         .from('avatars')
