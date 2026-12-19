@@ -635,3 +635,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Decisions**
 - Saved links rather than call or watch-party APIs: every service already has a shareable room link, it needs no accounts or keys, and it opens in the app you already use. A Spotify "now playing" view is possible later but needs a Spotify developer app and their approval past 25 users (see API_INTEGRATIONS).
 
+## 2026-12-19: Room themes and a nicer room
+
+**Done**
+- Migration `20261219000002_room_theme.sql`: `couples.room_theme`, shared by both of you. The list of themes lives in the app (`src/features/world/room-themes.ts`); the column only checks the name's shape, so adding a theme needs no migration. 2 more pgTAP tests (315 in total).
+- Five themes: **Playful** (the original), **Cosy cottage** (floral wallpaper, wood panelling, planks, sage sofa, garden view, fairy lights, a shelf), **Pastel dream** (hearts, bunting, pink checks), **City loft** (brick, dark boards, a skyline that lights up at night, a neon heart) and **Beach house** (waves, sand planks, a sea view with a sailboat). Each sets the stage gradient, walls, wallpaper, lower wall, floor, rug, sofa and pillows, curtains, door, table, lamp shade and pot.
+- Lighting follows the time on your device: morning, day, evening and night change the window sky, wash the room in warm or deep blue light, and turn on the lamp glow, fairy lights and neon. Daytime puts a patch of sunlight on the floor.
+- For every theme: soft contact shadows under the furniture, skirting boards, wall shading and a shadow where the floor meets the walls.
+- Settings → Room theme (also the 🎨 button on the room and the Us tab) shows a live preview of every theme, with Day / Evening / Night to see how each looks at night.
+
+**Checked**
+- Browser: all five themes in all three lights in the picker, picking one changes Home. No console errors.
+- Found and fixed: the SVG ids (patterns, gradients, the window clip) were fixed strings, so with several rooms on one page every room used the first room's wallpaper. Each drawing now uses its own ids from `useId()`.
+
+**Decisions**
+- The theme is shared (it's your room), the lighting is personal (it's your time of day).
+- Themes are plain data, which keeps the door open to themes you unlock or buy later without touching the drawing.
+

@@ -80,6 +80,7 @@ export default function HomeScreen() {
           onSetMood={setMood}
           savingMood={updateProfile.isPending}
           gymStreak={gymStreak}
+          themeId={workspace.roomTheme}
         />
       ) : null}
 

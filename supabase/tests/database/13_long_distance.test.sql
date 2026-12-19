@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email, aud, role) values
   ('a4a4a4a4-0000-4000-8000-00000000000a', 'ld-a@test.local', 'authenticated', 'authenticated'),
@@ -41,6 +41,15 @@ select lives_ok(
   $$ update public.couples set distance_mode = true, next_meet_on = current_date + 12
      where id = (select v::uuid from t where k = 'couple') $$,
   'either of you can turn on long-distance mode and set when you next meet'
+);
+
+select lives_ok(
+  $$ update public.couples set room_theme = 'cottage' where id = (select v::uuid from t where k = 'couple') $$,
+  'either of you can change the room theme'
+);
+select throws_ok(
+  $$ update public.couples set room_theme = '<script>' where id = (select v::uuid from t where k = 'couple') $$,
+  '23514', null, 'to a theme name, nothing else'
 );
 
 -- ---------------------------------------------------------------- B sees it
