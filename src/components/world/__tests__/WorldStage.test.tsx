@@ -56,11 +56,13 @@ describe('WorldStage', () => {
     expect(router.push).toHaveBeenCalledWith('/dates');
   });
 
-  it('says when a place has nothing behind it yet', async () => {
+  it('opens Grow together from the plant', async () => {
+    const { router } = jest.requireMock('expo-router') as { router: { push: jest.Mock } };
     await render(stage());
     await fireEvent.press(screen.getByRole('button', { name: /^Our plant:/ }));
-    expect(await screen.findByText('Coming soon.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Open / })).toBeNull();
+    expect(screen.queryByText(/Coming soon/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open Grow together' }));
+    expect(router.push).toHaveBeenCalledWith('/grow');
   });
 
   it('opens a finished place without the coming-soon note', async () => {

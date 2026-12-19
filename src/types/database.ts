@@ -284,6 +284,52 @@ export type Database = {
           },
         ];
       };
+      daily_answers: {
+        Row: {
+          answer: string;
+          couple_id: string;
+          created_at: string;
+          day: string;
+          question_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          couple_id: string;
+          created_at?: string;
+          day: string;
+          question_id: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          answer?: string;
+          couple_id?: string;
+          created_at?: string;
+          day?: string;
+          question_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'daily_answers_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'daily_answers_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       date_votes: {
         Row: {
           couple_id: string;
@@ -544,6 +590,98 @@ export type Database = {
           },
           {
             foreignKeyName: 'gratitude_rounds_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      growth_checks: {
+        Row: {
+          couple_id: string;
+          created_at: string;
+          day: string;
+          goal_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          couple_id: string;
+          created_at?: string;
+          day: string;
+          goal_id: string;
+          user_id?: string;
+        };
+        Update: {
+          couple_id?: string;
+          created_at?: string;
+          day?: string;
+          goal_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'growth_checks_goal_id_couple_id_fkey';
+            columns: ['goal_id', 'couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'growth_goals';
+            referencedColumns: ['id', 'couple_id'];
+          },
+          {
+            foreignKeyName: 'growth_checks_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      growth_goals: {
+        Row: {
+          archived_at: string | null;
+          couple_id: string;
+          created_at: string;
+          created_by: string | null;
+          emoji: string;
+          id: string;
+          per_week: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          couple_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          emoji?: string;
+          id?: string;
+          per_week?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          couple_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          emoji?: string;
+          id?: string;
+          per_week?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'growth_goals_couple_id_fkey';
+            columns: ['couple_id'];
+            isOneToOne: false;
+            referencedRelation: 'couples';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'growth_goals_created_by_fkey';
             columns: ['created_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
@@ -2361,6 +2499,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      partner_answered: { Args: { p_day: string }; Returns: boolean };
       random_memory: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2415,7 +2554,8 @@ export type Database = {
         | 'gratitude'
         | 'note'
         | 'check_in'
-        | 'date_match';
+        | 'date_match'
+        | 'daily_question';
       repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
       rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
@@ -2561,6 +2701,7 @@ export const Constants = {
         'note',
         'check_in',
         'date_match',
+        'daily_question',
       ],
       repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
       rsvp_t: ['pending', 'accepted', 'declined'],

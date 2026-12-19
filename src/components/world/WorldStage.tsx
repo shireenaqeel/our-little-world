@@ -255,6 +255,7 @@ export function WorldStage({
   onCheckIn,
   gymStreak = 0,
   themeId,
+  plant,
 }: {
   people: RoomPerson[];
   /** Opens "How are you doing?". */
@@ -262,6 +263,8 @@ export function WorldStage({
   gymStreak?: number;
   /** The room theme you've both picked. */
   themeId?: string | null;
+  /** How far your plant has grown from what you've done together. */
+  plant?: { leaves: number; blooms: number };
 }) {
   const { spacing, radii } = useTheme();
   const palette = roomTheme(themeId);
@@ -369,7 +372,8 @@ export function WorldStage({
               theme={palette}
               lighting={lighting}
               calendarNumber={new Date().getDate()}
-              leaves={5}
+              leaves={plant?.leaves ?? 5}
+              blooms={plant?.blooms ?? 0}
               gymStreak={gymStreak}
               showTags
             />

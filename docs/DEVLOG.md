@@ -684,3 +684,20 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - The ideas are written by us rather than collected from other sites, so there are no copyright or scraping problems and every idea fits the app's tone. They ship with the app, so the database only stores ids.
 - Notification de-duplication normally keys on the sender. Matches use an id made from the couple and the idea instead, so two matches in the same moment both arrive.
 
+## 2026-12-19: Grow together
+
+**Done**
+- A daily ritual, the habit that makes couple apps stick: a **question of the day** (95 of our own, across easy, deeper, memory lane, dreaming ahead and just for fun). You both get the same one, and it goes through all of them before repeating, starting at a different point for each couple. Your partner's answer stays locked until you've answered. Streaks count the days you've both answered. Past answers are kept on the Grow together screen. A small card on Home shows today's question and whether they've answered.
+- **Shared goals**: small habits kept side by side ("Read 10 pages" every day, "Work out" 3× a week), with your tick and your partner's, a weekly count and streaks. There are 16 suggestions, or you can write your own. Long-press a goal to stop it.
+- **The plant grows**: every day you both answer, and every goal you both keep on a day, counts as growth. The room's plant gets more leaves, then flowers, and is no longer "coming soon". Every object in the room now leads somewhere.
+- Gym training stays personal, linked from Grow together as "My training".
+- Migration `20261219000005_grow_together.sql`: 3 tables, `partner_answered()`, and a `daily_question` notification. 18 pgTAP tests (355 in total).
+
+**Checked**
+- Browser as both partners: Sam answers and adds two goals; Alex sees the question locked, answers, and both answers appear. Ticking the same goal shows "You both did it today" and a streak. Growth goes 0 → 2. No console errors.
+- Not yet seen on screen: the flowers, which need 30 growth points to appear. They're drawn by the same code as the leaves and covered by unit tests for the counts.
+
+**Decisions**
+- Questions, like date ideas, ship with the app. The database only stores the question id with each answer. When your partner has already answered today, the app shows their question, so you're always answering the same one, even if your app version has a different list.
+- "Today" is the couple's home calendar, so you share one question a day even across time zones. The server accepts a day either side.
+

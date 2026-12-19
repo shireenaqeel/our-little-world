@@ -55,13 +55,31 @@ function BoxShape({ box, fill }: { box: Box; fill: string }) {
   );
 }
 
-export function Leaves({ count, big = true }: { count: number; big?: boolean }) {
+const BLOOM_COLORS = ['#ff7eb6', '#ffd166', '#c39bff', '#ff9e6d', '#7fd8ff', '#ff6b8b'];
+
+/** The plant's leaves, and flowers on the tips once it has grown enough. */
+export function Leaves({
+  count,
+  blooms = 0,
+  big = true,
+}: {
+  count: number;
+  blooms?: number;
+  big?: boolean;
+}) {
   const n = Math.max(2, Math.min(13, count));
+  // Spread the flowers across the leaves, outermost first.
+  const flowered = new Set(
+    Array.from({ length: Math.min(blooms, n) }, (_, i) =>
+      Math.round(((i + 0.5) * n) / Math.min(blooms, n) - 0.5),
+    ),
+  );
   return (
     <G>
       {Array.from({ length: n }, (_, i) => {
         const angle = -75 + (i * 150) / (n - 1);
         const len = (big ? 30 : 22) + (i % 3) * (big ? 8 : 6);
+        const r = big ? 6 : 4.5;
         return (
           <G key={i} transform={`rotate(${angle.toFixed(1)})`}>
             <Ellipse
@@ -74,6 +92,22 @@ export function Leaves({ count, big = true }: { count: number; big?: boolean }) 
               strokeWidth={1.5}
             />
             <Path d={`M0 -4 L0 ${-len * 1.8}`} stroke="#145c36" strokeWidth={1.2} opacity={0.6} />
+            {flowered.has(i) ? (
+              <G transform={`translate(0 ${-len * 2})`}>
+                {[0, 72, 144, 216, 288].map((a) => (
+                  <Circle
+                    key={a}
+                    cx={Math.cos((a * Math.PI) / 180) * r}
+                    cy={Math.sin((a * Math.PI) / 180) * r}
+                    r={r}
+                    fill={BLOOM_COLORS[i % BLOOM_COLORS.length]}
+                    stroke="#7a2f52"
+                    strokeWidth={0.8}
+                  />
+                ))}
+                <Circle r={r * 0.75} fill="#fff3b0" stroke="#7a2f52" strokeWidth={0.8} />
+              </G>
+            ) : null}
           </G>
         );
       })}
@@ -550,6 +584,8 @@ type Props = {
   /** Number shown on the wall calendar. */
   calendarNumber: number;
   leaves: number;
+  /** Flowers on the plant, 0 to 6. */
+  blooms?: number;
   /** Weeks in a row you've both trained; shows a flame on the rack when above zero. */
   gymStreak?: number;
   showTags: boolean;
@@ -563,6 +599,7 @@ export const RoomDrawing = memo(function RoomDrawing({
   lighting: lit,
   calendarNumber,
   leaves,
+  blooms = 0,
   gymStreak = 0,
   showTags,
 }: Props) {
@@ -806,7 +843,7 @@ export const RoomDrawing = memo(function RoomDrawing({
       {/* plant */}
       <BoxShape box={FURNITURE.plantPot} fill={c.pot} />
       <G transform={`translate(${PLANT_TOP[0]} ${PLANT_TOP[1]})`}>
-        <Leaves count={leaves} />
+        <Leaves count={leaves} blooms={blooms} />
       </G>
 
       {/* sofa */}
