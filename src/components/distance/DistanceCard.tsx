@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useToast } from '@/components/feedback/Toast';
+import { OurPlaces } from '@/components/places/OurPlaces';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
@@ -127,6 +128,7 @@ export function DistanceCard({ workspace }: { workspace: Workspace }) {
           </Text>
         ) : null}
       </View>
+      <OurPlaces partner={partner.displayName} />
       <Button
         label="Send a hug 🤗"
         variant="secondary"

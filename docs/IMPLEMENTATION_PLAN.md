@@ -197,6 +197,8 @@ Requested during M7; not in the original scope.
 3. Long-distance mode: a split room lit for each local time and weather, both clocks, best time to call, "next time we meet" countdown, distance from a city set once (no location tracking), send a hug.
    - [x] A "Miles apart" card on Home: a sky for each of you by local time (sun, moon, stars) with clocks and weather, distance, time difference, the next window you're both awake, a countdown, and "Send a hug"; settings with a city picker that also sets your time zone
    - [ ] The room itself split and lit per time zone
+   - [x] Our places: a saved call link, watch-together room and Spotify Jam / playlist; one tap opens it and pings your partner. Home suggests long-distance mode when you're in different time zones
+   - [ ] Spotify "now playing" for each of you (needs a Spotify developer app)
 4. Avatar expansion: many more hairstyles, separate tops, bottoms, shoes and jackets, outfit sets, headwear, accessories and body shapes; original art, previewed for approval first.
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
