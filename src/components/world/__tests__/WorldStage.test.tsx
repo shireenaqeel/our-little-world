@@ -1,8 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
 import { randomLook } from '@/features/avatar/look';
-import type { Mood } from '@/features/world/mood';
 import { OBJECT_INFO, OBJECT_ORDER } from '@/features/world/objects';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
@@ -12,12 +11,23 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const people: RoomPerson[] = [
   { id: 'a', name: 'Sam', look: randomLook(() => 0), isMe: true, mood: null },
-  { id: 'b', name: 'Alex', look: randomLook(() => 0.5), isMe: false, mood: 'rainbow' },
+  {
+    id: 'b',
+    name: 'Alex',
+    look: randomLook(() => 0.5),
+    isMe: false,
+    mood: 'rainbow',
+    energy: 4,
+    status: {
+      activity: { id: 'gym', emoji: '🏋️', label: 'At the gym' },
+      text: 'Leg day, pray for me',
+    },
+  },
 ];
 
-const stage = (onSetMood?: (m: Mood | null) => Promise<unknown>) => (
+const stage = (onCheckIn?: () => void) => (
   <ThemeProvider>
-    <WorldStage people={people} onSetMood={onSetMood} />
+    <WorldStage people={people} onCheckIn={onCheckIn} />
   </ThemeProvider>
 );
 
@@ -63,13 +73,16 @@ describe('WorldStage', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/letters', params: { view: 'jar' } });
   });
 
-  it("shows your partner's weather and lets you set yours", async () => {
-    const onSetMood = jest.fn().mockResolvedValue(undefined);
-    await render(stage(onSetMood));
-    expect(screen.getByLabelText("Alex's weather today: Rainbow")).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Set your weather for today' }));
-    await fireEvent.press(screen.getByRole('radio', { name: 'Sleepy' }));
-    expect(onSetMood).toHaveBeenCalledWith('sleepy');
-    await waitFor(() => expect(screen.queryByRole('radiogroup')).toBeNull());
+  it('shows how your partner is doing and opens your check-in', async () => {
+    const onCheckIn = jest.fn();
+    await render(stage(onCheckIn));
+    expect(
+      screen.getByRole('button', {
+        name: 'Alex: Excited · 🏋️ At the gym, “Leg day, pray for me”',
+      }),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Energy 4 of 5')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Check in: how are you doing?' }));
+    expect(onCheckIn).toHaveBeenCalled();
   });
 });

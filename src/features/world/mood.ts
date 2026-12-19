@@ -2,13 +2,14 @@ import type { Database } from '@/types/database';
 
 export type Mood = Database['public']['Enums']['mood_weather_t'];
 
+/** How you're feeling, drawn as a little weather. */
 export const MOODS: { id: Mood; label: string }[] = [
-  { id: 'sun', label: 'Sunny' },
-  { id: 'part', label: 'A bit cloudy' },
-  { id: 'rain', label: 'Rainy' },
-  { id: 'storm', label: 'Stormy' },
-  { id: 'rainbow', label: 'Rainbow' },
-  { id: 'sleepy', label: 'Sleepy' },
+  { id: 'sun', label: 'Great' },
+  { id: 'part', label: 'Okay' },
+  { id: 'rain', label: 'Low' },
+  { id: 'storm', label: 'Stressed' },
+  { id: 'rainbow', label: 'Excited' },
+  { id: 'sleepy', label: 'Tired' },
 ];
 
 export const moodLabel = (m: Mood) => MOODS.find((x) => x.id === m)?.label ?? m;

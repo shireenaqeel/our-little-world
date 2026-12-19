@@ -203,6 +203,8 @@ Requested during M7; not in the original scope.
 4b. Room themes and a nicer room (asked for on 2026-12-19):
    - [x] Five themes for the shared room (Playful, Cosy cottage, Pastel dream, City loft, Beach house): walls, wallpaper, floor, furniture, window view and decorations; picked from previews in Settings → Room theme or the 🎨 button on the room
    - [x] Lighting from your local time (morning, day, evening, night) with the lamp, fairy lights and neon coming on; furniture shadows, skirting and wall shading
+4c. How are you doing? (asked for on 2026-12-19):
+   - [x] Check-in with how you feel, your energy, what you're up to and a short line; shown on Home and over your avatar; a rough day nudges your partner, who can send a hug or a cheer from the same screen
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
 ## 4. After v1.0

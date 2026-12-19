@@ -30,6 +30,6 @@ describe('mood weather', () => {
       .match(/'([^']+)'/g)!
       .map((v) => v.slice(1, -1));
     expect(MOODS.map((m) => m.id)).toEqual(values);
-    expect(moodLabel('part')).toBe('A bit cloudy');
+    expect(moodLabel('part')).toBe('Okay');
   });
 });

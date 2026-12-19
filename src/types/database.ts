@@ -1811,6 +1811,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          activity: string | null;
           avatar_look: Json | null;
           avatar_path: string | null;
           birthday: string | null;
@@ -1819,17 +1820,22 @@ export type Database = {
           city_lng: number | null;
           created_at: string;
           display_name: string;
+          energy: number | null;
+          energy_set_at: string | null;
           id: string;
           mood: Database['public']['Enums']['mood_weather_t'] | null;
           mood_set_at: string | null;
           onboarded_at: string | null;
           pronouns: string | null;
+          status_set_at: string | null;
+          status_text: string | null;
           timezone: string;
           updated_at: string;
           weight_unit: string;
         };
         ComputedFields: never;
         Insert: {
+          activity?: string | null;
           avatar_look?: Json | null;
           avatar_path?: string | null;
           birthday?: string | null;
@@ -1838,16 +1844,21 @@ export type Database = {
           city_lng?: number | null;
           created_at?: string;
           display_name?: string;
+          energy?: number | null;
+          energy_set_at?: string | null;
           id: string;
           mood?: Database['public']['Enums']['mood_weather_t'] | null;
           mood_set_at?: string | null;
           onboarded_at?: string | null;
           pronouns?: string | null;
+          status_set_at?: string | null;
+          status_text?: string | null;
           timezone?: string;
           updated_at?: string;
           weight_unit?: string;
         };
         Update: {
+          activity?: string | null;
           avatar_look?: Json | null;
           avatar_path?: string | null;
           birthday?: string | null;
@@ -1856,11 +1867,15 @@ export type Database = {
           city_lng?: number | null;
           created_at?: string;
           display_name?: string;
+          energy?: number | null;
+          energy_set_at?: string | null;
           id?: string;
           mood?: Database['public']['Enums']['mood_weather_t'] | null;
           mood_set_at?: string | null;
           onboarded_at?: string | null;
           pronouns?: string | null;
+          status_set_at?: string | null;
+          status_text?: string | null;
           timezone?: string;
           updated_at?: string;
           weight_unit?: string;
@@ -2176,6 +2191,15 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: Json };
+      check_in: {
+        Args: {
+          p_activity?: string;
+          p_energy?: number;
+          p_mood: Database['public']['Enums']['mood_weather_t'];
+          p_text?: string;
+        };
+        Returns: undefined;
+      };
       claim_notifications: {
         Args: { p_limit?: number };
         Returns: {
@@ -2339,7 +2363,8 @@ export type Database = {
         | 'memory'
         | 'list_item'
         | 'gratitude'
-        | 'note';
+        | 'note'
+        | 'check_in';
       repeat_t: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
       rsvp_t: 'pending' | 'accepted' | 'declined';
       theme_mode_t: 'light' | 'dark' | 'system';
@@ -2483,6 +2508,7 @@ export const Constants = {
         'list_item',
         'gratitude',
         'note',
+        'check_in',
       ],
       repeat_t: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
       rsvp_t: ['pending', 'accepted', 'declined'],

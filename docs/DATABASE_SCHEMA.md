@@ -89,10 +89,11 @@ erDiagram
   profiles ||--|| notification_preferences : has
 ```
 
-**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, `avatar_look jsonb`, `pronouns` (1–24, trimmed), `mood mood_weather_t`, `mood_set_at`, `city` (1–80) with `city_lat` / `city_lng` (`numeric(4,1)`, both or neither, only with a city) for long-distance mode, timestamps.
+**profiles**: `id` (= auth user), `display_name` (1–50), `avatar_path`, `timezone` (IANA, default `'UTC'`), `birthday date`, `avatar_look jsonb`, `pronouns` (1–24, trimmed), `mood mood_weather_t`, `mood_set_at`, `energy` (1–5) with `energy_set_at`, `activity` (`^[a-z_]{1,24}$`, the app's list), `status_text` (≤ 80) with `status_set_at`, `city` (1–80) with `city_lat` / `city_lng` (`numeric(4,1)`, both or neither, only with a city) for long-distance mode, timestamps.
 RLS: read self + current partner; update self only. Row is created by a trigger on `auth.users` insert.
 - `avatar_look` describes the drawn avatar: exactly the keys `skin, face, hair, hairColor, eyes, brows, mouth, facial, glasses, top, topColor, extra`, each a string from a fixed list. `private.is_valid_avatar_look()` enforces this in a check constraint, so a look can't hold anything else. `null` means the app picks a default look.
 - `mood_set_at` is written only by a trigger when `mood` changes; clients can't set it. The app treats a mood from an earlier day (in the viewer's timezone) as unset.
+- Check-ins go through `check_in(p_mood, p_energy, p_activity, p_text)` (security definer), which stamps all three `*_set_at` columns with the server clock, even when the mood is the same as before. The energy, activity and status columns aren't granted for direct update. Feeling `rain` or `storm` notifies the partner (`check_in` kind), at most once every six hours. The app hides the activity and line after six hours, and energy after the day ends.
 - Clients can update `display_name, avatar_path, timezone, birthday, onboarded_at, avatar_look, pronouns, mood` on their own row.
 
 **couples** (the workspace): `id`, `name`, `home_timezone` (used for "today" in shared features such as the daily question), `anniversary_date date`, `distance_mode bool` (long-distance mode, for both), `next_meet_on date`, `room_theme` (default `playful`; the app holds the list, the database only checks the name's shape), `created_by`, timestamps.
@@ -428,4 +429,5 @@ Migrations are added per phase. Each one is reversible in spirit (a follow-up mi
 | 20261218000005 | `profiles.city` / `city_lat` / `city_lng`; `couples.distance_mode` / `next_meet_on` | Long distance |
 | 20261219000001 | couple_links | Our places |
 | 20261219000002 | `couples.room_theme` | Room themes |
+| 20261219000003 | check-in columns on `profiles`, `check_in()`, `check_in` notification kind | How are you doing? |
 | 0014+ | map, capsules, garden, challenges, rituals, reading, fandom, soundtrack, scrapbook, theme_assets | 4–6 |

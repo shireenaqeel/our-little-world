@@ -26,7 +26,8 @@ import {
   roomToPixel,
   type ObjectId,
 } from '@/features/world/geometry';
-import { MOODS, moodLabel, type Mood } from '@/features/world/mood';
+import { currentStatus, energyBar } from '@/features/world/check-in';
+import { moodLabel, type Mood } from '@/features/world/mood';
 import { OBJECT_INFO, OBJECT_ORDER, TAG_LABELS } from '@/features/world/objects';
 import { skyPhase } from '@/features/distance/time';
 import { roomLighting, roomTheme } from '@/features/world/room-themes';
@@ -44,6 +45,10 @@ export type RoomPerson = {
   isMe: boolean;
   /** Today's mood, already checked with currentMood(). */
   mood: Mood | null;
+  /** Today's energy, 1 to 5. */
+  energy?: number | null;
+  /** What they're up to and their line, while it's fresh. */
+  status?: ReturnType<typeof currentStatus>;
   /** They've left you a note you haven't read; shows an envelope over their head. */
   hasNote?: boolean;
 };
@@ -177,6 +182,25 @@ function RoomAvatar({
           <WeatherIcon mood={person.mood} size={h * 0.28} />
         </View>
       ) : null}
+      {person.status?.activity ? (
+        <View
+          style={{
+            position: 'absolute',
+            top: -h * 0.3,
+            left: w / 2 + (person.mood ? h * 0.13 : -h * 0.12),
+            width: h * 0.24,
+            height: h * 0.24,
+            borderRadius: 999,
+            backgroundColor: 'rgba(255,255,255,0.92)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontSize: h * 0.14, lineHeight: h * 0.2 }}>
+            {person.status.activity.emoji}
+          </Text>
+        </View>
+      ) : null}
       {person.hasNote ? <NoteBubble h={h} w={w} reduced={reduced} /> : null}
     </Animated.View>
   );
@@ -240,14 +264,13 @@ function useSkyPhase() {
  */
 export function WorldStage({
   people,
-  onSetMood,
-  savingMood = false,
+  onCheckIn,
   gymStreak = 0,
   themeId,
 }: {
   people: RoomPerson[];
-  onSetMood?: (mood: Mood | null) => Promise<unknown>;
-  savingMood?: boolean;
+  /** Opens "How are you doing?". */
+  onCheckIn?: () => void;
   gymStreak?: number;
   /** The room theme you've both picked. */
   themeId?: string | null;
@@ -317,18 +340,6 @@ export function WorldStage({
   );
   const info = open ? OBJECT_INFO[open] : null;
   const partner = people.find((p) => !p.isMe);
-  const [picking, setPicking] = useState(false);
-
-  const chooseMood = async (m: Mood | null) => {
-    if (!onSetMood) return;
-    try {
-      await onSetMood(m);
-      setPicking(false);
-    } catch {
-      // The caller shows the error; keep the picker open so they can retry.
-    }
-  };
-
   return (
     <View style={{ backgroundColor: palette.stage[1], borderRadius: radii.xl, overflow: 'hidden' }}>
       <Svg
@@ -400,124 +411,81 @@ export function WorldStage({
         ) : null}
       </Pressable>
 
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: spacing.sm,
-          paddingHorizontal: spacing.md,
-          paddingBottom: spacing.md,
-        }}
-      >
-        {me ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              me.mood
-                ? `Your weather today: ${moodLabel(me.mood)}. Change it`
-                : 'Set your weather for today'
-            }
-            accessibilityState={{ expanded: picking }}
-            disabled={!onSetMood}
-            onPress={() => setPicking((v) => !v)}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.xs,
-              minHeight: 44,
-              paddingHorizontal: spacing.md,
-              borderRadius: radii.pill,
-              backgroundColor: '#fffdf7',
-              opacity: pressed ? 0.8 : 1,
-            })}
-          >
-            {me.mood ? <WeatherIcon mood={me.mood} size={26} /> : null}
-            <Text variant="small" strong style={{ color: '#1d1535' }}>
-              {me.mood ? `You: ${moodLabel(me.mood)}` : "How's your weather?"}
-            </Text>
-          </Pressable>
-        ) : null}
-        {partner ? (
-          <View
-            accessible
-            accessibilityLabel={
-              partner.mood
-                ? `${partner.name}'s weather today: ${moodLabel(partner.mood)}`
-                : `${partner.name} hasn't set their weather today`
-            }
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: spacing.xs,
-              minHeight: 44,
-              paddingHorizontal: spacing.md,
-              borderRadius: radii.pill,
-              backgroundColor: palette.chip,
-            }}
-          >
-            {partner.mood ? <WeatherIcon mood={partner.mood} size={26} /> : null}
-            <Text variant="small" strong style={{ color: palette.onStage }}>
-              {partner.mood
-                ? `${partner.name}: ${moodLabel(partner.mood)}`
-                : `${partner.name}: not set yet`}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      {picking && me ? (
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel="Your weather today"
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: spacing.sm,
-            marginHorizontal: spacing.md,
-            marginBottom: spacing.md,
-            padding: spacing.md,
-            borderRadius: radii.lg,
-            backgroundColor: '#fffdf7',
-          }}
-        >
-          {MOODS.map((m) => {
-            const selected = me.mood === m.id;
-            return (
-              <Pressable
-                key={m.id}
-                accessibilityRole="radio"
-                accessibilityLabel={m.label}
-                accessibilityState={{ checked: selected, disabled: savingMood }}
-                disabled={savingMood}
-                onPress={() => chooseMood(m.id)}
-                style={{
-                  width: 72,
-                  alignItems: 'center',
-                  gap: 2,
-                  paddingVertical: spacing.sm,
-                  borderRadius: radii.md,
-                  borderWidth: 2,
-                  borderColor: selected ? '#1d1535' : 'transparent',
-                  backgroundColor: selected ? '#ffe9a8' : 'transparent',
-                }}
-              >
-                <WeatherIcon mood={m.id} size={36} />
-                <Text variant="small" center style={{ color: '#1d1535' }}>
-                  {m.label}
+      <View style={{ gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
+        {[me, partner].map((p) => {
+          if (!p) return null;
+          const doing = p.status?.activity;
+          const said = p.isMe
+            ? p.mood
+              ? `You: ${moodLabel(p.mood)}${doing ? ` · ${doing.emoji} ${doing.label}` : ''}`
+              : 'How are you doing?'
+            : p.mood || doing
+              ? `${p.name}: ${p.mood ? moodLabel(p.mood) : ''}${p.mood && doing ? ' · ' : ''}${doing ? `${doing.emoji} ${doing.label}` : ''}`
+              : `${p.name} hasn’t checked in yet`;
+          return (
+            <Pressable
+              key={p.id}
+              accessibilityRole="button"
+              accessibilityLabel={
+                p.isMe
+                  ? p.mood
+                    ? `${said}. Check in again`
+                    : 'Check in: how are you doing?'
+                  : `${said}${p.status?.text ? `, “${p.status.text}”` : ''}`
+              }
+              accessibilityHint={p.isMe ? undefined : 'Opens how you’re both doing'}
+              disabled={!onCheckIn}
+              onPress={onCheckIn}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+                minHeight: 48,
+                paddingHorizontal: spacing.md,
+                paddingVertical: spacing.xs,
+                borderRadius: radii.lg,
+                backgroundColor: p.isMe ? '#fffdf7' : palette.chip,
+                opacity: pressed ? 0.8 : 1,
+              })}
+            >
+              {p.mood ? (
+                <WeatherIcon mood={p.mood} size={30} />
+              ) : (
+                <Text style={{ fontSize: 22 }}>{p.isMe ? '💭' : '🌫️'}</Text>
+              )}
+              <View style={{ flex: 1 }}>
+                <Text
+                  variant="small"
+                  strong
+                  style={{ color: p.isMe ? '#1d1535' : palette.onStage }}
+                  numberOfLines={1}
+                >
+                  {said}
                 </Text>
-              </Pressable>
-            );
-          })}
-          {me.mood ? (
-            <Button
-              label="Clear"
-              variant="secondary"
-              disabled={savingMood}
-              onPress={() => chooseMood(null)}
-            />
-          ) : null}
-        </View>
-      ) : null}
+                {p.status?.text ? (
+                  <Text
+                    variant="small"
+                    numberOfLines={2}
+                    style={{ color: p.isMe ? '#1d1535' : palette.onStage, opacity: 0.85 }}
+                  >
+                    “{p.status.text}”
+                  </Text>
+                ) : null}
+              </View>
+              {p.energy ? (
+                <Text
+                  variant="small"
+                  accessibilityLabel={`Energy ${p.energy} of 5`}
+                  style={{ color: p.isMe ? '#1d1535' : palette.onStage }}
+                >
+                  {energyBar(p.energy)}
+                </Text>
+              ) : null}
+              {p.isMe ? <Ionicons name="chevron-forward" size={18} color="#1d1535" /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
 
       {info ? (
         <View
