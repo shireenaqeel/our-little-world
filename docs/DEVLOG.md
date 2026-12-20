@@ -759,3 +759,22 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Weeks run Monday to Sunday on the couple's home calendar. Before Sunday the default is last week, so you open a finished week rather than half of one.
 - The shared picture uses fixed colours rather than the app theme, so it looks the same whoever shares it, and it carries a small "Our Little World" mark.
 
+
+## 2026-12-20: Release: home-screen widget and weekly recap
+
+**Done**
+- Merged #57 (home-screen widget) and #58 (weekly recap), each green on CI.
+- Live database: applied `20261219000006_weekly_recap`, which also schedules the hourly `weekly-recaps` and nightly `prune-check-in-log` cron jobs. All 368 pgTAP tests pass against it.
+- Website deployed. `/recap` responds on the live site, and the recap bundle it serves matches the build.
+- Android build 10 (personal profile, APK), the first build with the widget. Built on EAS without errors.
+- Implementation plan: the status line was still at M1.5; it now reflects what's live.
+
+**Found**
+- #58 had been opened against `feat/home-widget` rather than `main`. Merging #57 with branch deletion removed its base, and GitHub closed #58. The branch was restored, #58 reopened and pointed at `main`, CI ran again (green) and it was merged.
+
+**Decisions**
+- Stacked PRs get retargeted to `main` before the one below them is merged, and branches are deleted only once the whole stack is in.
+
+**Not yet checked**
+- The widget on a phone and "Share as a picture", which both need build 10 installed.
+- The first Sunday 6pm recap notification on the live database (next due 2026-12-20, 6pm in each couple's home time zone).
