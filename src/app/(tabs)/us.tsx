@@ -58,6 +58,12 @@ export default function UsScreen() {
           onPress={() => router.push('/grow')}
         />
         <ListRow
+          icon="calendar-number-outline"
+          label="Weekly recap"
+          detail="Your week together, ready to share"
+          onPress={() => router.push('/recap')}
+        />
+        <ListRow
           icon="sparkles-outline"
           label="Date ideas"
           detail="Spin the kaleidoscope, match on the ones you both like"

@@ -213,6 +213,8 @@ Requested during M7; not in the original scope.
    - [x] The room's plant grows leaves, then flowers, from things you do together; the gym stays as "My training"
 4f. Home-screen widget (asked for on 2026-12-19):
    - [x] Android widget: partner's check-in, latest note or today's question, days together or until you meet, question streak; refreshes from the app and every 30 minutes; "Add the home-screen widget" in the Us tab
+4g. Weekly recap (asked for on 2026-12-19):
+   - [x] "Your week together" card: headline, cover photo, week in weather, top stats, date matches; past weeks; share as a picture on phones; a moment from the week (kept off the picture); Sunday 6pm notification; Home card Sunday evening to Tuesday
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
 ## 4. After v1.0
