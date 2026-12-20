@@ -282,6 +282,15 @@ The same codebase also ships as native Android and iOS apps (decision D10). Ther
 - **Why cloud builds:** this repo sits in a folder synced by iCloud Drive, which tags new files with attributes that Apple's code signing rejects, so local iOS builds fail there. Cloud builds avoid that and need no Android SDK locally.
 - **iPhone:** installing on a real iPhone needs an Apple Developer account (TestFlight). Until then the iPhone uses the web app.
 
+### Home-screen widget (Android)
+
+- Built with `react-native-android-widget`, configured in `app.config.ts`. It shows how your partner is doing, their latest note or the state of today's question, and a days-together or days-until-you-meet counter. Tapping a part opens that screen through the `ourlittleworld://` scheme.
+- `src/features/widget/snapshot.ts` builds the data (`fetchSnapshot`) and the wording (`widgetLines`). Both are plain TypeScript and unit-tested. `UsWidget.android.tsx` lays it out.
+- **Updates:** the app redraws the widget shortly after any workspace, note or question query changes, and when it goes to the background (`useWidgetSync`). Android also wakes the widget's headless handler about every 30 minutes, which draws the cached snapshot (MMKV, `olw-widget`) and then tries a fresh fetch with the stored session.
+- `index.js` is the entry point: it loads Expo Router and then registers the widget handler. The library throws on import if its native module is missing (Expo Go), so `native.android.tsx` only requires it after checking that the module exists. Web and iOS get no-op versions (`native.tsx`, `register.ts`).
+- Signing out clears the widget, so your partner's details don't stay on the home screen.
+- iPhone widgets would need a WidgetKit extension; `expo-widgets` is a candidate once there are iPhone builds.
+
 ## 9. Visual direction: our world
 
 Decided 2026-12-07 (IMPLEMENTATION_PLAN.md D9). The app should feel like a small, cosy game for two, not a productivity app.

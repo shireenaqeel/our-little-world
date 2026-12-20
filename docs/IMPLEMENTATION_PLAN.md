@@ -211,6 +211,8 @@ Requested during M7; not in the original scope.
    - [x] Question of the day (95 questions): your partner's answer unlocks once you've answered; streaks; past answers
    - [x] Shared goals (daily or a few times a week) with a tick for each of you, streaks and 16 suggestions
    - [x] The room's plant grows leaves, then flowers, from things you do together; the gym stays as "My training"
+4f. Home-screen widget (asked for on 2026-12-19):
+   - [x] Android widget: partner's check-in, latest note or today's question, days together or until you meet, question streak; refreshes from the app and every 30 minutes; "Add the home-screen widget" in the Us tab
 5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
 
 ## 4. After v1.0

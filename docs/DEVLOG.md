@@ -709,3 +709,27 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Android build 9 started (personal profile).
 - Earlier today: #49 to #51 (photo fix, Our places, room themes) released as Android build 8.
 
+## 2026-12-19: Home-screen widget (Android)
+
+**Done**
+- An Android home-screen widget (4×2, resizable) showing:
+  - your partner's feeling, what they're up to and their line
+  - their latest note, or where today's question stands ("Alex answered, answer to see it")
+  - days together, or days until you meet in long-distance mode
+  - the question streak
+- Each part opens the right screen. In the Us tab, "Add the home-screen widget" asks the launcher to place it, with instructions when the launcher can't.
+- `react-native-android-widget` 0.26.1, plus a preview image for the launcher's widget picker. One more moderate `npm audit` finding, also in build-time tooling; none high.
+- The entry point is now `index.js`, so the widget's background handler is registered at start-up.
+
+**Checked**
+- Unit tests for the snapshot and the wording (5).
+- `expo prebuild` in a scratch copy produces the receiver, the provider XML and the preview drawable.
+- The Android JS bundle builds with the widget code, and the web bundle contains none of it.
+- In Expo Go on a real Android phone, the app still starts after the entry point change, with no errors.
+- Not checked yet: the widget itself on a phone. It needs a new APK, and there's no Android emulator on this machine.
+
+**Decisions**
+- `react-native-android-widget` rather than `expo-widgets`. It's Android-only but mature, and it needs no new UI layer. Our only native users are on Android; `expo-widgets` (which also does iPhone) can come with iPhone builds.
+- The widget fetches its own data instead of only showing what the app last pushed, so it stays current between app opens, up to Android's 30-minute limit.
+- Note text shows on the home screen. If people ask for privacy, a "hide note text" setting is an easy follow-up.
+

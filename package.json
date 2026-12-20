@@ -2,7 +2,7 @@
   "name": "our-little-world",
   "version": "0.1.0",
   "private": true,
-  "main": "expo-router/entry",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -51,6 +51,7 @@
     "react-dom": "19.3.0",
     "react-hook-form": "^7.93.0",
     "react-native": "0.88.1",
+    "react-native-android-widget": "^0.26.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-mmkv": "^4.3.2",
     "react-native-nitro-modules": "^0.37.2",

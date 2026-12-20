@@ -12,6 +12,16 @@ export const MOODS: { id: Mood; label: string }[] = [
   { id: 'sleepy', label: 'Tired' },
 ];
 
+/** For plain-text places like the home-screen widget. */
+export const MOOD_EMOJI: Record<Mood, string> = {
+  sun: '☀️',
+  part: '⛅',
+  rain: '🌧️',
+  storm: '⛈️',
+  rainbow: '🌈',
+  sleepy: '😴',
+};
+
 export const moodLabel = (m: Mood) => MOODS.find((x) => x.id === m)?.label ?? m;
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
