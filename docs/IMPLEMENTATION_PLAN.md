@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: **M1 complete (2026-12-04). M1.5, Our world (avatars and the room), in progress.** The visual direction changed on 2026-12-07; see decision D9.
+Status (2026-12-20): **M1 to M6 are live, apart from the unticked items under each. M7 (hardening and release) hasn't started. Of the extra features asked for on 2026-12-18 and 19 ("Next" below), everything is live except the avatar expansion and the unticked items.** The visual direction changed on 2026-12-07; see decision D9.
 
 Related: [ARCHITECTURE](ARCHITECTURE.md) · [DATABASE_SCHEMA](DATABASE_SCHEMA.md) · [SECURITY](SECURITY.md) · [API_INTEGRATIONS](API_INTEGRATIONS.md) · [DEVLOG](DEVLOG.md)
 
@@ -215,7 +215,7 @@ Requested during M7; not in the original scope.
    - [x] Android widget: partner's check-in, latest note or today's question, days together or until you meet, question streak; refreshes from the app and every 30 minutes; "Add the home-screen widget" in the Us tab
 4g. Weekly recap (asked for on 2026-12-19):
    - [x] "Your week together" card: headline, cover photo, week in weather, top stats, date matches; past weeks; share as a picture on phones; a moment from the week (kept off the picture); Sunday 6pm notification; Home card Sunday evening to Tuesday
-5. Then: recommendations for each other with a taste match, swipe-to-match on date ideas and films, wishlists with secret claiming, a room that grows with what you do together, weekly co-op challenges, a weekly recap card, "on this day" memories, and a home-screen widget.
+5. Then: recommendations for each other with a taste match, swipe-to-match on films, wishlists with secret claiming, weekly co-op challenges and "on this day" memories. (Date matching, the growing room, the weekly recap and the widget shipped as 4d to 4g.)
 
 ## 4. After v1.0
 
