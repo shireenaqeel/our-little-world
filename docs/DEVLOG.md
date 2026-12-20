@@ -778,3 +778,14 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Not yet checked**
 - The widget on a phone and "Share as a picture", which both need build 10 installed.
 - The first Sunday 6pm recap notification on the live database (next due 2026-12-20, 6pm in each couple's home time zone).
+
+## 2026-12-20: Dependency updates
+
+**Done**
+- Minor and patch updates from Dependabot's group (#60): Fraunces font, `@hookform/resolvers`, `supabase-js`, `expo` 58.1.4, `expo-notifications`, `expo-router` 58.1, `@types/node`, Prettier and the Supabase CLI.
+- `npx expo install --fix` then moved the packages the Expo SDK pins to the versions it expects: `react-native` 0.88.2, `react-native-worklets` 0.13.3 and `jest-expo` 58.0.17.
+- `react-native-view-shot` stays on 6.1.1. #60 wanted 6.4.1, which Expo SDK 58 hasn't been tested with. It's now on the Dependabot ignore list with the other native modules Expo pins.
+
+**Checked**
+- `expo install --check` is clean. Lint, types, formatting and the 327 app tests pass. The web and Android bundles build. `npm audit`: 26 moderate findings, the same as before, none high.
+- Not checked on a phone yet: these versions are newer than Android build 10.
