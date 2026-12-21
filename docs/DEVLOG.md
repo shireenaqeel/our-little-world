@@ -860,3 +860,23 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next**
 - Avatar system v2 (plan step 4): the new art gets approved before anything is built.
+
+## 2026-12-21: Avatars, furniture and labels
+
+**Done**
+- Avatars no longer walk among each theme's floor pieces along the right wall (Monsoon's plants, Pastel's pouf, Playful's beanbag, the loft's record crate, the beach surfboard, the cottage nook). These are part of the room picture, so an avatar standing there was drawn over them.
+- More room in front of and to the left of the coffee table. An avatar is much taller than the table, so standing close to its front edge put the body across the table top and looked like walking over it.
+- Room labels are drawn above the avatars and fade while someone stands under one, so "Date deck" and the others are never hidden.
+
+**Decisions**
+- One blocked strip along the right wall covers every theme, rather than a footprint per theme from the render script. All six themes already put their floor pieces in that strip (the render script keeps them there on purpose), and one rule is easier to test. A future theme's floor pieces must stay inside it; the comment in `walking.ts` says so.
+- Labels fade rather than move. Moving them would change where they can be tapped.
+- No re-render was needed: only walking and drawing order changed.
+
+**Checked**
+- In the browser with Monsoon: walking from the front-left of the table to beside the partner goes round it with space, a tap among the plants stops in front of them, and the date deck label fades while you stand at the table. 359 app tests pass, including new ones for the right-wall strip, the table clearance, every object still being reachable and the label overlap.
+- Not checked on an Android phone yet.
+
+**Next**
+- Avatar system v2 (plan step 4) in the chosen style: parts modelled and lit in Blender, moved by a jointed 2D rig, with outfit packs downloaded only when worn.
+

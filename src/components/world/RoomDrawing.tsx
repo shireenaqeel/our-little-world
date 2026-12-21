@@ -34,6 +34,7 @@ import {
   tagWidth,
   up,
   type Box,
+  type ObjectId,
   type Pt,
 } from '@/features/world/geometry';
 import { TAG_LABELS } from '@/features/world/objects';
@@ -1240,6 +1241,36 @@ export const RoomDrawing = memo(function RoomDrawing({
       {lit.lightsOn ? <WallLights theme={c} uid={uid} animate={animate} /> : null}
 
       {showTags ? OBJECTS.map((o) => <Tag key={o.id} at={o.tag} label={TAG_LABELS[o.id]} />) : null}
+    </Svg>
+  );
+});
+
+/**
+ * The room's labels on their own layer, so the stage can draw them above the
+ * avatars. A label someone is standing under fades so their face shows through.
+ */
+export const RoomTags = memo(function RoomTags({
+  width,
+  height,
+  faded = [],
+}: {
+  width: number;
+  height: number;
+  faded?: ObjectId[];
+}) {
+  return (
+    <Svg
+      width={width}
+      height={height}
+      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0 }}
+    >
+      {OBJECTS.map((o) => (
+        <G key={o.id} opacity={faded.includes(o.id) ? 0.35 : 1}>
+          <Tag at={o.tag} label={TAG_LABELS[o.id]} />
+        </G>
+      ))}
     </Svg>
   );
 });

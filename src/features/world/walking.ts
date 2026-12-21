@@ -1,7 +1,19 @@
 // Where avatars go in the room, how they get there, and what they stand behind.
 // Everything is in floor units (u, v), like geometry.ts.
 
-import { FURNITURE, P, WALK, boxFaces, type Box, type Pt } from './geometry';
+import {
+  FURNITURE,
+  OBJECTS,
+  P,
+  WALK,
+  boxFaces,
+  tagRect,
+  up,
+  type Box,
+  type ObjectId,
+  type Pt,
+  type Rect,
+} from './geometry';
 
 /** A place in the room. `seat` means sitting on the sofa at that u. */
 export type Spot = { u: number; v: number; seat?: boolean };
@@ -34,11 +46,22 @@ const around = (b: Box, m: number, extra: Partial<Area> = {}): Area => ({
   ...extra,
 });
 
-// Floor you can't stand on: the coffee table, and the gym rack with its kettlebell.
+// Floor you can't stand on.
 const MARGIN = 0.03;
 export const OBSTACLES: Area[] = [
-  around(FURNITURE.table, MARGIN),
+  // The table is low and an avatar is tall: standing close in front of it or to
+  // its left, the body would be drawn across the table top. Keep more room there.
+  around(FURNITURE.table, MARGIN, {
+    u0: FURNITURE.table.u - 0.07,
+    v1: FURNITURE.table.v + FURNITURE.table.d + 0.09,
+  }),
+  // The gym rack with its kettlebell.
   around(FURNITURE.rack, MARGIN, { u0: 0, v1: 0.72 }),
+  // Every theme puts its own floor pieces along the right wall under the calendar
+  // (plants, a pouf, a beanbag, a record crate, a surfboard, a reading nook; see
+  // build_signature_pieces in tools/room-art). They're part of the room picture,
+  // so an avatar standing among them would be drawn over them.
+  { u0: 0.84, u1: 1, v0: 0.22, v1: 0.62 },
 ];
 
 const inside = (a: Area, u: number, v: number) => u > a.u0 && u < a.u1 && v > a.v0 && v < a.v1;
@@ -141,6 +164,28 @@ export function pathTime(from: Spot, path: Spot[]) {
 }
 export const stepTime = (a: Spot, b: Spot) =>
   Math.min(1600, Math.max(a.seat || b.seat ? 300 : 250, (dist(a, b) / 240) * 1000));
+
+/** How tall a standing avatar is drawn, in room units. */
+export const FIGURE_H = 113;
+
+/** Roughly where an avatar's body is on screen, in room units. */
+export function figureRect(s: Spot): Rect {
+  const w = FIGURE_H * 0.6;
+  // A sitting avatar's feet hang over the front of the seat.
+  const [x, bottom] = s.seat ? up(P(s.u, s.v), SEAT_H - FIGURE_H * 0.12) : P(s.u, s.v);
+  return { x: x - w / 2, y: bottom - FIGURE_H, w, h: FIGURE_H };
+}
+
+const overlap = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** The room labels an avatar is standing under, so they can step back. */
+export function tagsOver(spots: Spot[], labels: Record<ObjectId, string>): ObjectId[] {
+  const bodies = spots.map(figureRect);
+  return OBJECTS.filter((o) => bodies.some((b) => overlap(b, tagRect(o.tag, labels[o.id])))).map(
+    (o) => o.id,
+  );
+}
 
 /** Half an avatar's body width, in floor units along the screen. */
 const HALF_BODY = 0.09;
