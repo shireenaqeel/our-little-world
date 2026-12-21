@@ -7,7 +7,9 @@ Every part is rendered three ways:
   masks   one per colour (skin, hair, top, ...), anti-aliased
 After rendering, light and shine are folded into one overlay (grey plus alpha)
 that the app lays over the tinted masks. Each item (a hairstyle, a top, a face
-shape) becomes one sheet image, and the index of what's where is written to
+shape) becomes one sheet image: full detail in public/avatar-packs, which the
+app downloads when the item is worn, and a half-size preview in assets/avatar,
+which ships with the app. The index of what's where is written to
 src/features/avatar/avatar-art.ts.
 
 Coordinates: one unit of the rig's 120 x 200 canvas (feet at y 196) is 0.1
@@ -17,6 +19,7 @@ camera looking along +Y from the front.
   blender --background --factory-startup --python build_parts.py -- \
       --out assets/avatar --ts src/features/avatar/avatar-art.ts [--only NAME] [--draft]
 """
+import hashlib
 import json
 import math
 import os
@@ -38,6 +41,8 @@ def arg(name, default=None):
 
 
 OUT = arg("--out", "assets/avatar")
+# Full-detail sheets, served by the web app and downloaded when an item is worn.
+HOSTED = arg("--hosted", "public/avatar-packs")
 TS = arg("--ts", "src/features/avatar/avatar-art.ts")
 ONLY = arg("--only")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -649,8 +654,11 @@ def pack(name, info, tmp, gain):
         for slot, arr in part_layers:
             layers.append((part, slot, arr))
     # one column of layers, 2 px apart
+    # Even sizes, so the half-size preview lines up exactly.
     width = max(a.shape[1] for _, _, a in layers)
+    width += width % 2
     height = sum(a.shape[0] + 2 for _, _, a in layers)
+    height += height % 2
     sheet = np.zeros((height, width, 4), np.float32)
     y = 0
     for part, slot, arr in layers:
@@ -661,9 +669,21 @@ def pack(name, info, tmp, gain):
         y += h + 2
     png = os.path.join(tmp, f"{name}.sheet.png")
     save_png(sheet, png)
-    webp = os.path.join(OUT, f"{name}.webp")
-    subprocess.run(["cwebp", "-quiet", "-q", "88", "-alpha_q", "100", "-exact", png, "-o", webp], check=True)
-    return {"sheet": f"{name}.webp", "w": width, "h": height, "parts": placed}
+    webp = ["cwebp", "-quiet", "-q", "88", "-alpha_q", "100", "-exact"]
+    # The full sheet is named by its content, so a changed item is a new file
+    # and nothing cached can go stale.
+    full = os.path.join(tmp, f"{name}.full.webp")
+    subprocess.run(webp + [png, "-o", full], check=True)
+    digest = hashlib.sha256(open(full, "rb").read()).hexdigest()[:12]
+    hosted = f"{name}.{digest}.webp"
+    for old in os.listdir(HOSTED):
+        if old.startswith(f"{name}.") and old.count(".") == 2 and old != hosted:
+            os.remove(os.path.join(HOSTED, old))
+    shutil.copy(full, os.path.join(HOSTED, hosted))
+    # The app ships a half-size preview, shown until the full sheet is on the phone.
+    preview = os.path.join(OUT, f"{name}.webp")
+    subprocess.run(webp + ["-resize", str(width // 2), str(height // 2), png, "-o", preview], check=True)
+    return {"sheet": f"{name}.webp", "hosted": hosted, "w": width, "h": height, "parts": placed}
 
 
 def measure_gain(names_info, tmp):
@@ -699,13 +719,20 @@ def write_ts(index, gain, tint):
         "/** How the grey renders were lit, so colours can be lit the same way. */",
         f"export const ART_LIGHT = {{ gain: {gain:.4f}, tint: [{', '.join(f'{c:.4f}' for c in tint)}] as const }};",
         "",
-        "const sheet = (src: ImageSourcePropType, w: number, h: number) => ({ src, w, h });",
+        "const sheet = (preview: ImageSourcePropType, file: string, w: number, h: number) => ({",
+        "  preview,",
+        "  file,",
+        "  w,",
+        "  h,",
+        "});",
         "",
         "export const AVATAR_ART: Record<string, ItemArt> = {",
     ]
     for name, item in sorted(index.items()):
         lines.append(f"  '{name}': {{")
-        lines.append(f"    sheet: sheet(require('../../../assets/avatar/{item['sheet']}'), {item['w']}, {item['h']}),")
+        lines.append(
+            f"    sheet: sheet(require('../../../assets/avatar/{item['sheet']}'), '{item['hosted']}', {item['w']}, {item['h']}),"
+        )
         lines.append("    parts: {")
         for part, p in item["parts"].items():
             pivot = f"[{p['pivot'][0]:g}, {p['pivot'][1]:g}]" if p["pivot"] else "null"
@@ -720,6 +747,7 @@ def write_ts(index, gain, tint):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    os.makedirs(HOSTED, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="avatar-art-")
     try:
         todo = [(n, b) for n, b in items() if not ONLY or n.startswith(ONLY)]

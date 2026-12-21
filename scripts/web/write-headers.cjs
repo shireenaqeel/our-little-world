@@ -58,6 +58,9 @@ const headers = `/*
 
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+/avatar-packs/*
+  Cache-Control: public, max-age=31536000, immutable
 `;
 
 const out = path.join(__dirname, '..', '..', 'dist', '_headers');

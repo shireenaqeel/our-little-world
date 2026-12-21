@@ -170,6 +170,7 @@ function Studio({
                   look={{ ...look, [part]: value } as AvatarLook}
                   size={FULL_BODY.has(part) ? 70 : 64}
                   framing={FULL_BODY.has(part) ? 'full' : 'head'}
+                  detail="preview"
                 />
               )}
             </Pressable>

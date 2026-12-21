@@ -909,3 +909,25 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Download outfit packs on demand.
 - More outfits and a bigger maker (build, height, separate tops and bottoms, shoes, headwear).
 
+## 2026-12-21: Avatar outfits downloaded when worn
+
+**Done**
+- The app now ships only a half-size preview of each avatar item (384 KB for all 46, down from 804 KB). Full-detail sheets live on the web app under `/avatar-packs/` and are fetched when an avatar is shown full size: in the room, or in the maker's big preview.
+- Picking something in the maker fetches just that item. Thumbnails never download; they use the previews.
+- `packs.ts` keeps one download per item: on a phone in the app's documents folder (sheets from older art are deleted), on the web in the browser cache, which the service worker now keeps for offline use. `/avatar-packs/*` is served with a one-year immutable cache header.
+- Sheet names include a content hash, written by `tools/avatar-art/render.sh`, so a re-rendered item is a new file and nothing goes stale.
+- Phone builds get the site's address from `EXPO_PUBLIC_SITE_URL` (added to `eas.json` and `.env.example`). Without it they show previews only.
+- Loosened the head close-up so the afro fits its thumbnail.
+
+**Decisions**
+- *Ship previews of everything rather than nothing.* An avatar always appears straight away, offline too, and the maker's thumbnails need every option anyway. The full sheets are where the size goes, and those are only fetched for what's worn.
+- *Host the sheets on our own site.* They're generic art with no personal data, so they don't belong in a private storage bucket. Serving them from the web app keeps one origin and one deploy.
+
+**Checked**
+- Typecheck, lint, format and all tests pass, including new tests for downloading once, reusing a saved sheet, clearing old versions, retrying after a failure, refusing an empty download, and builds without the site address.
+- iPhone simulator (Expo Go, on a temporary test screen): the shaded avatars render with the right colours, the joints bend, and the hug, high five, arm round and stretch play. Full sheets downloaded and were saved with no partial files left over.
+- Web: Home fetched only the 7 sheets the two of you wear; the maker's thumbnails fetched nothing; picking long hair fetched just that hairstyle.
+
+**Not yet checked**
+- Android (there's no Android SDK on this machine). It needs build 11 on a phone.
+

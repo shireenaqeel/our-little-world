@@ -171,7 +171,9 @@ Cross-Origin-Resource-Policy: same-origin
 X-Robots-Tag: noindex, nofollow
 ```
 
-`index.html`, `sw.js` and the manifest are served `no-cache`; content-hashed bundles under `/_expo/static/` are cached for a year.
+`index.html`, `sw.js` and the manifest are served `no-cache`. Content-hashed bundles under `/_expo/static/` and avatar outfit sheets under `/avatar-packs/` are cached for a year.
+
+**Avatar outfit downloads.** Phone builds fetch full-detail outfit sheets from the web app's own address (`EXPO_PUBLIC_SITE_URL`, over HTTPS) and keep them in the app's documents folder. Only names listed in the bundled index are ever requested, so nothing a person types or a server sends can choose the path. A download goes to a `.part` file and is only used once it's complete and non-empty. The sheets are generic art with no personal data. They're public on the site like the rest of the app's images, so the requests carry no session.
 
 Relaxations and why:
 

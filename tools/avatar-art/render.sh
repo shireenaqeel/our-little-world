@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Renders the avatar's body parts with Blender and writes one sheet per item to
-# assets/avatar, plus the index in src/features/avatar/avatar-art.ts.
+# Renders the avatar's body parts with Blender. Each item gets a full-detail
+# sheet in public/avatar-packs (downloaded when it's worn) and a half-size
+# preview in assets/avatar (shipped in the app), plus the index in
+# src/features/avatar/avatar-art.ts.
 #
 #   tools/avatar-art/render.sh                 every item
 #   tools/avatar-art/render.sh --only hair-bob  items whose name starts with this
@@ -18,6 +20,7 @@ command -v cwebp >/dev/null || { echo "cwebp is missing: brew install webp" >&2;
 "$BLENDER" --background --factory-startup --python-exit-code 1 \
   --python tools/avatar-art/build_parts.py -- \
   --out assets/avatar \
+  --hosted public/avatar-packs \
   --ts src/features/avatar/avatar-art.ts \
   "$@"
 

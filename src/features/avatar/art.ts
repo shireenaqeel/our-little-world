@@ -55,13 +55,13 @@ export function slotColours(look: AvatarLook): SlotColours {
   ) as SlotColours;
 }
 
-/** A part, with the sheet it lives on. */
-export type PlacedPart = { item: ItemArt; part: PartArt; name: string };
+/** A part, with the item (and so the sheet) it belongs to. */
+export type PlacedPart = { id: string; item: ItemArt; part: PartArt };
 
 const find = (item: string, part: string): PlacedPart | null => {
   const art = AVATAR_ART[item];
   const p = art?.parts[part];
-  return art && p ? { item: art, part: p, name: `${item}/${part}` } : null;
+  return art && p ? { id: item, item: art, part: p } : null;
 };
 
 /** Every part the rig draws for a look, by where it goes on the body. */
@@ -96,3 +96,13 @@ export function partsFor(look: AvatarLook) {
 }
 
 export type LookParts = ReturnType<typeof partsFor>;
+
+/** The items a look is made of, to fetch their full sheets. */
+export function itemsOf(parts: LookParts): string[] {
+  const all: (PlacedPart | null)[] = [];
+  for (const v of Object.values(parts)) {
+    if (v && 'L' in v) all.push(v.L, v.R);
+    else all.push(v as PlacedPart | null);
+  }
+  return [...new Set(all.filter((p): p is PlacedPart => !!p).map((p) => p.id))].sort();
+}
