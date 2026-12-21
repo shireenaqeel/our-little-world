@@ -838,3 +838,25 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next**
 - Avatars among the furniture (plan step 3).
+
+## 2026-12-21: Avatars among the furniture
+
+**Done**
+- Avatars can now stand behind the coffee table and the gym rack, which are drawn back over them. Both pieces are cut out of each theme's render.
+- Walks go round the table and the rack instead of through them. A tap on the furniture walks you to the floor beside it.
+- Poses: sitting (feet dangling from the seat) and waving. Tap the sofa to sit.
+- Where you rest without being moved: both on the sofa in the evening (with a heart over you when you're both sitting), your partner by the fridge when they've left you an unread note, and at the door in long-distance mode.
+- Softer, two-layer contact shadows.
+
+**Decisions**
+- Only the table and the gym rack are cut out. Everything else is outside the walk area, so an avatar can never be behind it, and the room stays one picture.
+- The first "who's in front" check treated an avatar as a flat card at its own depth. That put avatars behind the table while they were walking along its front edge. The rule now is simpler: you're in front of a piece if you're past its front or left face.
+- The cut-outs are rendered with the floor and walls still bouncing light but hidden from the camera. Without that they came out about 8 levels darker than the room picture.
+- Spots stay on each phone; sitting down doesn't move your partner's avatar on their phone. Sharing positions would need realtime presence, which isn't worth it for this.
+
+**Checked**
+- In the browser: sitting together in the evening with the heart, the partner waving by the fridge with an unread note and at the door in long-distance mode (switched back off after), walking round and behind the table, the gym rack covering your legs at the plant, sitting down by day. 354 app tests pass, including new ones for routes, hiding behind furniture, resting spots and poses.
+- Not checked on an Android phone yet, including the tinted cut-outs (React Native's `tintColor`) at night.
+
+**Next**
+- Avatar system v2 (plan step 4): the new art gets approved before anything is built.

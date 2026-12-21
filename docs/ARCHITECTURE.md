@@ -334,5 +334,14 @@ Until a feature exists, its object says which milestone brings it.
 
 **Small moving things.** Each theme has one: clouds drifting past (day), waves and a bobbing boat, rain on the glass, city windows switching on and off, twinkling fairy lights, a stuttering neon sign, a flickering lantern. Each moving piece runs its own ten-a-second timer (`useTick` in `RoomDrawing.tsx`) and only that piece redraws; the furniture image and the rest of the room don't. Home passes `animate` only when the phone isn't asking for reduced motion; the theme picker never animates.
 
+**Avatars among the furniture (2026-12-21).** Avatars are drawn over the room picture, so anything that should stand in front of them is drawn again on top. Only two pieces can: the coffee table (with the date deck and anything on it) and the gym rack with its kettlebell. Everything else sits behind the walk area. `render.sh` cuts those two out of each theme's render (`front-table.webp`, `front-gym.webp`, about 8 KB each). They're rendered with the rest of the room still blocking and shadowing them, and with the floor and walls still bouncing light, so they match the room picture to within render noise. `src/features/world/walking.ts` has the rules:
+
+- `walkPath` routes a walk round the table and the rack (via their corners) and steps down from or up onto the sofa. `freeSpot` moves a tap on the furniture to the floor beside it.
+- `isBehind` decides, for an avatar at a floor point, whether a piece hides it: you're in front if you're past the piece's front or left face, otherwise behind it, if you overlap on screen at all. While walking, the avatar checks this as it moves and draws the pieces it's behind over itself, with the same time-of-day wash as the room (a tinted copy of the picture at the wash's strength).
+- `restingSpot` says where each of you is when you haven't moved: in the evening you're both on the sofa; your partner waits by the fridge, waving, when they've left you a note you haven't read, and at the front door in long-distance mode. Tap the sofa to sit down; when you're both sitting, a heart floats over you. Your own spot is only on your phone and isn't shared.
+
+Poses (`stand`, `sit`, `wave`) are drawn by `AvatarFigure`. Sitting puts the front edge of the seat at a fixed height on the avatar (`SEAT_EDGE_Y`), so the legs dangle from it. A soft two-layer contact shadow sits under a standing avatar.
+
+
 **Performance.** The room is one SVG with a few hundred simple shapes and no filters or blend modes, plus one WebP of the furniture (around 200 KB at twice the room's size) and a handful of small leaf pictures, which keeps it smooth on older Android phones. Avatars animate with transforms only, using React Native's built-in `Animated` (native driver on phones), so the room adds no animation library.
 

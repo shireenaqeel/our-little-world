@@ -87,6 +87,7 @@ export default function HomeScreen() {
           onCheckIn={() => router.push('/check-in')}
           gymStreak={gymStreak}
           themeId={workspace.roomTheme}
+          apart={!!workspace.distanceMode}
           plant={plant}
         />
       ) : null}
