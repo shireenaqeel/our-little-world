@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useEffect, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { router, useIsFocused } from 'expo-router';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Animated,
   Easing,
@@ -13,10 +13,13 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { AVATAR_H, AVATAR_W, AvatarFigure, SEAT_EDGE_Y } from '@/components/avatar/AvatarFigure';
+import { ShadedAvatar, avatarBox, type AvatarRig } from '@/components/avatar/ShadedAvatar';
+import { useAvatarLoop } from '@/components/avatar/useAvatarLoop';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import type { AvatarLook } from '@/features/avatar/look';
+import { pickMoment, withReach, type Pick, type Sparkle } from '@/features/avatar/moments';
+import { FEET_Y, Motion, SEAT_Y, sitDown, standUp, stillPose, wave } from '@/features/avatar/rig';
 import {
   OBJECTS,
   P,
@@ -57,6 +60,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { RoomDrawing, RoomTags } from './RoomDrawing';
+import { Sparkles, type Spark } from './Sparkles';
 import { WeatherIcon } from './WeatherIcon';
 
 export type RoomPerson = {
@@ -114,8 +118,11 @@ function RoomAvatar({
   person,
   spot,
   pose,
+  facing,
+  motion,
   size,
   reduced,
+  active,
   fronts,
   lighting,
   onSettle,
@@ -124,8 +131,13 @@ function RoomAvatar({
   spot: Spot;
   /** How they stand once they've arrived. */
   pose: Pose;
+  /** Which way they face once settled: -1 left, 0 at you, 1 right. */
+  facing: number;
+  motion: Motion;
   size: { w: number; h: number };
   reduced: boolean;
+  /** False while the room is off screen, so nothing moves for no one. */
+  active: boolean;
   fronts?: Record<FrontPiece, ArtLayer>;
   lighting: RoomLighting;
   /** Called with true once they've sat down, and false when they get up. */
@@ -133,28 +145,34 @@ function RoomAvatar({
 }) {
   const scale = Math.min(size.w / VIEW.w, size.h / VIEW.h);
   const h = FIGURE_H * scale;
-  const w = (h * AVATAR_W) / AVATAR_H;
-  /** Top-left of the figure at a spot, in pixels. */
+  const box = avatarBox(h);
+  const w = box.width;
+  /** Top-left of the avatar's box at a spot, in pixels: feet (or seat) on the spot. */
   const place = (s: Spot) => {
-    if (s.seat) {
-      const [x, y] = up(P(s.u, s.v), SEAT_H);
-      const px = roomToPixel(x, y, size.w, size.h);
-      return { x: px.x - w / 2, y: px.y - (h * SEAT_EDGE_Y) / AVATAR_H };
-    }
-    const [x, y] = P(s.u, s.v);
+    const [x, y] = s.seat ? up(P(s.u, s.v), SEAT_H) : P(s.u, s.v);
     const px = roomToPixel(x, y, size.w, size.h);
-    return { x: px.x - w / 2, y: px.y - h };
+    return { x: px.x - w / 2, y: px.y - box.feetY };
   };
   const [pos] = useState(() => new Animated.ValueXY(place(spot)));
   // Where they are on the floor, to know what they're standing behind.
   const [floor] = useState(() => new Animated.ValueXY({ x: spot.u, y: spot.v }));
-  const [bob] = useState(() => new Animated.Value(0));
-  const [y] = useState(() => Animated.add(pos.y, bob));
-  const [facingLeft, setFacingLeft] = useState(false);
   const [walking, setWalking] = useState(false);
+  const walkingNow = useRef(false);
   const [behind, setBehind] = useState<FrontPiece[]>(() => piecesInFront(spot.u, spot.v));
+  const rig = useRef<AvatarRig>(null);
   const last = useRef(spot);
   const lastSize = useRef(size);
+  const facingNow = useRef(facing);
+  useEffect(() => {
+    facingNow.current = facing;
+  }, [facing]);
+
+  useAvatarLoop(motion, rig, { still: reduced || !active, walking: walkingNow });
+
+  const walk = (on: boolean) => {
+    walkingNow.current = on;
+    setWalking(on);
+  };
 
   useEffect(() => {
     const id = floor.addListener(({ x, y: v }) => {
@@ -170,8 +188,10 @@ function RoomAvatar({
     if (resized || reduced || sameSpot(last.current, spot)) {
       pos.setValue(place(spot));
       floor.setValue({ x: spot.u, y: spot.v });
+      if (!sameSpot(last.current, spot) || !resized)
+        motion.snap(stillPose(spot.seat ? 'sit' : 'stand', facingNow.current));
       last.current = spot;
-      setWalking(false);
+      walk(false);
       return;
     }
     const from = last.current;
@@ -180,24 +200,27 @@ function RoomAvatar({
     const native = Platform.OS !== 'web';
     let stopped = false;
     let current: Animated.CompositeAnimation | null = null;
-    const steps = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bob, { toValue: -4 * scale * 2, duration: 140, useNativeDriver: native }),
-        Animated.timing(bob, { toValue: 0, duration: 140, useNativeDriver: native }),
-      ]),
-      { iterations: Math.max(1, Math.round(pathTime(from, path) / 280)) },
-    );
     const step = (i: number) => {
       if (stopped) return;
       const to = path[i];
       if (!to) {
-        setWalking(false);
+        walk(false);
         return;
       }
       const at = i ? path[i - 1]! : from;
       const dx = P(to.u, to.v)[0] - P(at.u, at.v)[0];
-      if (Math.abs(dx) > 1) setFacingLeft(dx < 0);
       const duration = stepTime(at, to);
+      if (to.seat) {
+        // The hop onto the seat is the sitting down.
+        walk(false);
+        void motion.play(sitDown(facingNow.current, duration + 250), performance.now(), {
+          keep: true,
+        });
+      } else {
+        if (at.seat) void motion.play(standUp(duration), performance.now(), { keep: true });
+        if (Math.abs(dx) > 1) motion.rest({ turn: dx < 0 ? -0.9 : 0.9 });
+        walk(true);
+      }
       const easing = Easing.inOut(Easing.quad);
       current = Animated.parallel([
         Animated.timing(pos, { toValue: place(to), duration, easing, useNativeDriver: native }),
@@ -210,14 +233,10 @@ function RoomAvatar({
       ]);
       current.start(({ finished }) => finished && step(i + 1));
     };
-    setWalking(true);
-    steps.start();
     step(0);
     return () => {
       stopped = true;
       current?.stop();
-      steps.stop();
-      bob.setValue(0);
     };
     // Size changes are handled above; only a new spot should start a walk.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,6 +246,33 @@ function RoomAvatar({
   const seated = shown === 'sit';
   useEffect(() => onSettle?.(seated), [seated, onSettle]);
 
+  // Once settled, turn to face the way they should (usually each other).
+  useEffect(() => {
+    if (walking) return;
+    if (reduced) motion.snap({ turn: facing });
+    else motion.rest({ turn: facing });
+  }, [walking, facing, motion, reduced]);
+
+  // Waving from the door when you're apart.
+  useEffect(() => {
+    if (walking || shown !== 'wave') return;
+    if (reduced) {
+      motion.snap(stillPose('wave'));
+      return () => motion.snap(stillPose('stand', facingNow.current));
+    }
+    const hello = () => {
+      if (!motion.busy) void motion.play(wave(1), performance.now());
+    };
+    const first = setTimeout(hello, 700);
+    const again = setInterval(hello, 7000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(again);
+    };
+  }, [walking, shown, motion, reduced]);
+
+  // Bubbles sit over the head, which is lower once they've sat down.
+  const top = seated ? (FEET_Y - SEAT_Y) * box.k : 0;
   return (
     <>
       <Animated.View
@@ -237,7 +283,7 @@ function RoomAvatar({
           top: 0,
           width: w,
           height: h,
-          transform: [{ translateX: pos.x }, { translateY: y }],
+          transform: [{ translateX: pos.x }, { translateY: pos.y }],
         }}
       >
         {seated ? null : (
@@ -246,9 +292,9 @@ function RoomAvatar({
             <View
               style={{
                 position: 'absolute',
-                bottom: -h * 0.06,
-                left: w * 0.18,
-                width: w * 0.64,
+                top: box.feetY - h * 0.09,
+                left: w * 0.14,
+                width: w * 0.72,
                 height: h * 0.15,
                 borderRadius: 999,
                 backgroundColor: 'rgba(20,10,40,0.12)',
@@ -257,9 +303,9 @@ function RoomAvatar({
             <View
               style={{
                 position: 'absolute',
-                bottom: -h * 0.035,
-                left: w * 0.3,
-                width: w * 0.4,
+                top: box.feetY - h * 0.045,
+                left: w * 0.28,
+                width: w * 0.44,
                 height: h * 0.08,
                 borderRadius: 999,
                 backgroundColor: 'rgba(20,10,40,0.18)',
@@ -267,14 +313,12 @@ function RoomAvatar({
             />
           </>
         )}
-        <View style={{ transform: [{ scaleX: facingLeft && !seated ? -1 : 1 }] }}>
-          <AvatarFigure look={person.look} size={h} pose={shown} />
-        </View>
+        <ShadedAvatar look={person.look} size={h} rig={rig} />
         {person.mood ? (
           <View
             style={{
               position: 'absolute',
-              top: -h * 0.36,
+              top: top - h * 0.36,
               left: w / 2 - h * 0.17,
               width: h * 0.34,
               height: h * 0.34,
@@ -291,7 +335,7 @@ function RoomAvatar({
           <View
             style={{
               position: 'absolute',
-              top: -h * 0.3,
+              top: top - h * 0.3,
               left: w / 2 + (person.mood ? h * 0.13 : -h * 0.12),
               width: h * 0.24,
               height: h * 0.24,
@@ -306,7 +350,11 @@ function RoomAvatar({
             </Text>
           </View>
         ) : null}
-        {person.hasNote ? <NoteBubble h={h} w={w} reduced={reduced} /> : null}
+        {person.hasNote ? (
+          <View style={{ position: 'absolute', left: 0, top, width: w, height: h }}>
+            <NoteBubble h={h} w={w} reduced={reduced} />
+          </View>
+        ) : null}
       </Animated.View>
       {fronts
         ? behind.map((k) => (
@@ -441,8 +489,27 @@ export function WorldStage({
   const [open, setOpen] = useState<ObjectId | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const me = people.find((p) => p.isMe);
+  const focused = useIsFocused();
 
   useEffect(() => () => void (openTimer.current && clearTimeout(openTimer.current)), []);
+
+  // One set of movements per person, kept for as long as the room is up.
+  const [motions] = useState(() => new Map<string, Motion>());
+  const motionOf = useCallback(
+    (id: string) => {
+      let m = motions.get(id);
+      if (!m) motions.set(id, (m = new Motion({}, motions.size * 1.7)));
+      return m;
+    },
+    [motions],
+  );
+  const [front, setFront] = useState<string | null>(null);
+  const [sparks, setSparks] = useState<Spark[]>([]);
+  const sparkId = useRef(0);
+  const dropSpark = useCallback(
+    (id: number) => setSparks((all) => all.filter((s) => s.id !== id)),
+    [],
+  );
 
   const evening = phase === 'dusk' || phase === 'night';
   const resting = (p: RoomPerson) => restingSpot(p, { evening, apart });
@@ -458,6 +525,9 @@ export function WorldStage({
 
   const walkMeTo = (to: Spot) => {
     if (!me) return 0;
+    // Walking off ends whatever the two of you were doing.
+    for (const m of motions.values()) m.stop();
+    setFront(null);
     const from = spotOf(me);
     setSpots((s) => ({ ...s, [me.id]: to }));
     return reduced ? 0 : pathTime(from, walkPath(from, to));
@@ -504,9 +574,114 @@ export function WorldStage({
     } else if (hit.kind === 'floor') walkMeTo(freeSpot({ u: hit.u, v: hit.v }));
   };
 
-  // Nearer people (further down the screen) are drawn last.
+  // Where each person's feet (or seat) are on screen, and how big an avatar is.
+  const groundOf = (p: RoomPerson) => {
+    const s = spotOf(p);
+    const [x, y] = s.seat ? up(P(s.u, s.v), SEAT_H) : P(s.u, s.v);
+    return size ? roomToPixel(x, y, size.w, size.h) : { x: 0, y: 0, scale: 1 };
+  };
+  const unit = size ? avatarBox(FIGURE_H * Math.min(size.w / VIEW.w, size.h / VIEW.h)).k : 1;
+  const facingOf = (p: RoomPerson) => {
+    const other = people.find((o) => o.id !== p.id);
+    if (!other) return 0.15;
+    const turn = spotOf(p).seat ? 0.35 : 0.6;
+    return groundOf(other).x >= groundOf(p).x ? turn : -turn;
+  };
+
+  // The latest of everything, for the timers below.
+  const latest = useRef({ people, groundOf, seated, unit });
+  useEffect(() => {
+    latest.current = { people, groundOf, seated, unit };
+  });
+
+  const sparkle = useCallback((kind: Sparkle, x: number, y: number, count = 1) => {
+    setSparks((all) => [
+      ...all,
+      ...Array.from({ length: count }, (_, i) => ({
+        id: ++sparkId.current,
+        kind,
+        x: x + (i % 2 ? 1 : -1) * i * 4,
+        y,
+        delay: i * 220,
+      })),
+    ]);
+  }, []);
+
+  const play = useCallback(
+    (pick: Pick, timers: ReturnType<typeof setTimeout>[]) => {
+      const { people: all, groundOf: at, unit: k, seated: sat } = latest.current;
+      const now = performance.now();
+      const { moment } = pick;
+      const lead = moment.a.some(([, p]) => p.z)
+        ? pick.a
+        : moment.b?.some(([, p]) => p.z)
+          ? pick.b
+          : null;
+      setFront(lead ?? null);
+      const runs = [motionOf(pick.a).play(withReach(moment.a, pick.reach), now)];
+      if (pick.b && moment.b)
+        runs.push(motionOf(pick.b).play(withReach(moment.b, pick.reach), now));
+      void Promise.all(runs).then(() => setFront((f) => (f === lead ? null : f)));
+      const headOf = (id: string) => {
+        const p = all.find((o) => o.id === id);
+        if (!p) return null;
+        const g = at(p);
+        return { x: g.x, y: g.y - ((sat[id] ? SEAT_Y : FEET_Y) - 22) * k };
+      };
+      for (const s of moment.sparkles ?? []) {
+        const a = headOf(pick.a);
+        const b = pick.b ? headOf(pick.b) : null;
+        const from =
+          s.from === 'a'
+            ? a
+            : s.from === 'b'
+              ? b
+              : a && b
+                ? { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) }
+                : a;
+        if (from) timers.push(setTimeout(() => sparkle(s.kind, from.x, from.y, s.count), s.at));
+      }
+    },
+    [sparkle, motionOf],
+  );
+
+  // Now and then, when they're both free, the two of you do something together.
+  const moving = !reduced && focused && !!size;
+  useEffect(() => {
+    if (!moving) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms));
+    // A wave hello when the room opens: from your partner, or from you if you're on your own.
+    later(() => {
+      const { people: all } = latest.current;
+      const who = all.find((p) => !p.isMe) ?? all[0];
+      const m = who && motionOf(who.id);
+      if (m && !m.busy && !m.walking) void m.play(wave(1), performance.now());
+    }, 900);
+    const next = () =>
+      later(
+        () => {
+          const { people: all, groundOf: at, seated: sat, unit: k } = latest.current;
+          const pick = pickMoment(
+            all.map((p) => {
+              const m = motionOf(p.id);
+              return { id: p.id, x: at(p).x / k, seated: !!sat[p.id], free: !m.busy && !m.walking };
+            }),
+          );
+          if (pick) play(pick, timers);
+          next();
+        },
+        7000 + Math.random() * 6000,
+      );
+    next();
+    return () => timers.forEach(clearTimeout);
+  }, [moving, play, motionOf]);
+
+  // Nearer people (further down the screen) are drawn last, and anyone leaning in for a hug.
   const ordered = [...people].sort(
-    (a, b) => P(spotOf(a).u, spotOf(a).v)[1] - P(spotOf(b).u, spotOf(b).v)[1],
+    (a, b) =>
+      (a.id === front ? 1 : 0) - (b.id === front ? 1 : 0) ||
+      P(spotOf(a).u, spotOf(a).v)[1] - P(spotOf(b).u, spotOf(b).v)[1],
   );
   const info = open ? OBJECT_INFO[open] : null;
   const partner = people.find((p) => !p.isMe);
@@ -563,8 +738,11 @@ export function WorldStage({
                 person={p}
                 spot={spotOf(p)}
                 pose={poseOf(p)}
+                facing={facingOf(p)}
+                motion={motionOf(p.id)}
                 size={size}
                 reduced={reduced}
+                active={focused}
                 fronts={FRONT_ART[palette.id]}
                 lighting={lighting}
                 onSettle={settle(p.id)}
@@ -575,6 +753,7 @@ export function WorldStage({
               height={size.h}
               faded={tagsOver(people.map(spotOf), TAG_LABELS)}
             />
+            <Sparkles sparks={sparks} size={unit * 18} onDone={dropSpark} />
             {people.length === 2 && people.every((p) => seated[p.id]) ? (
               <SofaHeart size={size} reduced={reduced} />
             ) : null}
