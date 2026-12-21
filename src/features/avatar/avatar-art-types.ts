@@ -28,6 +28,10 @@ export type PartArt = {
 };
 
 export type ItemArt = {
-  sheet: { src: ImageSourcePropType; w: number; h: number };
+  /**
+   * `preview` is a half-size copy that ships with the app; `file` is the
+   * full sheet on our site (see packs.ts). `w` and `h` are the full sheet's size.
+   */
+  sheet: { preview: ImageSourcePropType; file: string; w: number; h: number };
   parts: Record<string, PartArt>;
 };

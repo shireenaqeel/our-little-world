@@ -10,11 +10,16 @@ export const ART_SCALE = 4;
 /** How the grey renders were lit, so colours can be lit the same way. */
 export const ART_LIGHT = { gain: 1.2346, tint: [1.0018, 0.9725, 1.0257] as const };
 
-const sheet = (src: ImageSourcePropType, w: number, h: number) => ({ src, w, h });
+const sheet = (preview: ImageSourcePropType, file: string, w: number, h: number) => ({
+  preview,
+  file,
+  w,
+  h,
+});
 
 export const AVATAR_ART: Record<string, ItemArt> = {
   body: {
-    sheet: sheet(require('../../../assets/avatar/body.webp'), 140, 2448),
+    sheet: sheet(require('../../../assets/avatar/body.webp'), 'body.b40e09fe025f.webp', 140, 2448),
     parts: {
       neck: {
         x: 52.75,
@@ -111,7 +116,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-cap-oval': {
-    sheet: sheet(require('../../../assets/avatar/extra-cap-oval.webp'), 280, 266),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-cap-oval.webp'),
+      'extra-cap-oval.19755433c6aa.webp',
+      280,
+      266,
+    ),
     parts: {
       headwear: {
         x: 25,
@@ -127,7 +137,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-cap-round': {
-    sheet: sheet(require('../../../assets/avatar/extra-cap-round.webp'), 280, 266),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-cap-round.webp'),
+      'extra-cap-round.9aaf408aaf65.webp',
+      280,
+      266,
+    ),
     parts: {
       headwear: {
         x: 25,
@@ -143,7 +158,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-cap-square': {
-    sheet: sheet(require('../../../assets/avatar/extra-cap-square.webp'), 280, 266),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-cap-square.webp'),
+      'extra-cap-square.48cbe1f7b65f.webp',
+      280,
+      266,
+    ),
     parts: {
       headwear: {
         x: 25,
@@ -159,7 +179,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-flower': {
-    sheet: sheet(require('../../../assets/avatar/extra-flower.webp'), 76, 237),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-flower.webp'),
+      'extra-flower.3399479f2223.webp',
+      76,
+      238,
+    ),
     parts: {
       headwear: {
         x: 74.5,
@@ -176,7 +201,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-headphones-oval': {
-    sheet: sheet(require('../../../assets/avatar/extra-headphones-oval.webp'), 297, 660),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-headphones-oval.webp'),
+      'extra-headphones-oval.ae028658c458.webp',
+      298,
+      660,
+    ),
     parts: {
       headwear: {
         x: 23,
@@ -193,7 +223,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-headphones-round': {
-    sheet: sheet(require('../../../assets/avatar/extra-headphones-round.webp'), 304, 660),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-headphones-round.webp'),
+      'extra-headphones-round.2d8525ddb6f2.webp',
+      304,
+      660,
+    ),
     parts: {
       headwear: {
         x: 22,
@@ -210,7 +245,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'extra-headphones-square': {
-    sheet: sheet(require('../../../assets/avatar/extra-headphones-square.webp'), 304, 660),
+    sheet: sheet(
+      require('../../../assets/avatar/extra-headphones-square.webp'),
+      'extra-headphones-square.2d8525ddb6f2.webp',
+      304,
+      660,
+    ),
     parts: {
       headwear: {
         x: 22,
@@ -227,7 +267,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'face-oval': {
-    sheet: sheet(require('../../../assets/avatar/face-oval.webp'), 222, 756),
+    sheet: sheet(
+      require('../../../assets/avatar/face-oval.webp'),
+      'face-oval.5db36f4cfd90.webp',
+      222,
+      756,
+    ),
     parts: {
       head: {
         x: 32.25,
@@ -265,7 +310,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'face-round': {
-    sheet: sheet(require('../../../assets/avatar/face-round.webp'), 244, 728),
+    sheet: sheet(
+      require('../../../assets/avatar/face-round.webp'),
+      'face-round.c1257155ac89.webp',
+      244,
+      728,
+    ),
     parts: {
       head: {
         x: 29.5,
@@ -303,7 +353,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'face-square': {
-    sheet: sheet(require('../../../assets/avatar/face-square.webp'), 244, 732),
+    sheet: sheet(
+      require('../../../assets/avatar/face-square.webp'),
+      'face-square.7e761fc648ea.webp',
+      244,
+      732,
+    ),
     parts: {
       head: {
         x: 29.5,
@@ -341,7 +396,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-afro-back': {
-    sheet: sheet(require('../../../assets/avatar/hair-afro-back.webp'), 430, 794),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-afro-back.webp'),
+      'hair-afro-back.c46d1f2f108f.webp',
+      430,
+      794,
+    ),
     parts: {
       hairBack: {
         x: 6.25,
@@ -357,7 +417,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-afro-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-afro-oval.webp'), 263, 318),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-afro-oval.webp'),
+      'hair-afro-oval.9ad3eeb6ae57.webp',
+      264,
+      318,
+    ),
     parts: {
       hair: {
         x: 27,
@@ -373,7 +438,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-afro-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-afro-round.webp'), 263, 300),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-afro-round.webp'),
+      'hair-afro-round.e829b7a3c93c.webp',
+      264,
+      300,
+    ),
     parts: {
       hair: {
         x: 27,
@@ -389,7 +459,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-afro-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-afro-square.webp'), 263, 300),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-afro-square.webp'),
+      'hair-afro-square.288bfe03333e.webp',
+      264,
+      300,
+    ),
     parts: {
       hair: {
         x: 27,
@@ -405,7 +480,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bob-back': {
-    sheet: sheet(require('../../../assets/avatar/hair-bob-back.webp'), 280, 526),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bob-back.webp'),
+      'hair-bob-back.7d4646b12dd2.webp',
+      280,
+      526,
+    ),
     parts: {
       hairBack: {
         x: 25,
@@ -421,7 +501,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bob-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-bob-oval.webp'), 280, 438),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bob-oval.webp'),
+      'hair-bob-oval.88f9cf60e788.webp',
+      280,
+      438,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -437,7 +522,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bob-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-bob-round.webp'), 280, 424),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bob-round.webp'),
+      'hair-bob-round.862f55d2725e.webp',
+      280,
+      424,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -453,7 +543,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bob-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-bob-square.webp'), 280, 406),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bob-square.webp'),
+      'hair-bob-square.496b1a83cb57.webp',
+      280,
+      406,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -469,7 +564,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-braids-back': {
-    sheet: sheet(require('../../../assets/avatar/hair-braids-back.webp'), 296, 765),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-braids-back.webp'),
+      'hair-braids-back.922b42c4fb78.webp',
+      296,
+      766,
+    ),
     parts: {
       hairBack: {
         x: 23,
@@ -486,7 +586,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-braids-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-braids-oval.webp'), 266, 364),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-braids-oval.webp'),
+      'hair-braids-oval.fa0b79c0c0f1.webp',
+      266,
+      364,
+    ),
     parts: {
       hair: {
         x: 26.75,
@@ -502,7 +607,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-braids-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-braids-round.webp'), 266, 344),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-braids-round.webp'),
+      'hair-braids-round.8359305cc6eb.webp',
+      266,
+      344,
+    ),
     parts: {
       hair: {
         x: 26.75,
@@ -518,7 +628,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-braids-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-braids-square.webp'), 266, 338),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-braids-square.webp'),
+      'hair-braids-square.73b2155677d3.webp',
+      266,
+      338,
+    ),
     parts: {
       hair: {
         x: 26.75,
@@ -534,7 +649,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bun-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-bun-oval.webp'), 266, 462),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bun-oval.webp'),
+      'hair-bun-oval.18ea70864fae.webp',
+      266,
+      462,
+    ),
     parts: {
       hair: {
         x: 26.75,
@@ -550,7 +670,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bun-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-bun-round.webp'), 266, 442),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bun-round.webp'),
+      'hair-bun-round.bb36a2ef9df3.webp',
+      266,
+      442,
+    ),
     parts: {
       hair: {
         x: 26.75,
@@ -566,7 +691,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-bun-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-bun-square.webp'), 266, 436),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-bun-square.webp'),
+      'hair-bun-square.aa60f8b50e2e.webp',
+      266,
+      436,
+    ),
     parts: {
       hair: {
         x: 26.75,
@@ -582,7 +712,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-buzz-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-buzz-oval.webp'), 260, 342),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-buzz-oval.webp'),
+      'hair-buzz-oval.5e9b31f9ad84.webp',
+      260,
+      342,
+    ),
     parts: {
       hair: {
         x: 27.5,
@@ -598,7 +733,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-buzz-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-buzz-round.webp'), 260, 320),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-buzz-round.webp'),
+      'hair-buzz-round.de305294e922.webp',
+      260,
+      320,
+    ),
     parts: {
       hair: {
         x: 27.5,
@@ -614,7 +754,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-buzz-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-buzz-square.webp'), 260, 316),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-buzz-square.webp'),
+      'hair-buzz-square.552046444105.webp',
+      260,
+      316,
+    ),
     parts: {
       hair: {
         x: 27.5,
@@ -630,7 +775,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-crop-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-crop-oval.webp'), 272, 424),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-crop-oval.webp'),
+      'hair-crop-oval.09a17a452083.webp',
+      272,
+      424,
+    ),
     parts: {
       hair: {
         x: 26,
@@ -646,7 +796,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-crop-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-crop-round.webp'), 272, 406),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-crop-round.webp'),
+      'hair-crop-round.a7b913301f88.webp',
+      272,
+      406,
+    ),
     parts: {
       hair: {
         x: 26,
@@ -662,7 +817,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-crop-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-crop-square.webp'), 272, 386),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-crop-square.webp'),
+      'hair-crop-square.986139cfbafc.webp',
+      272,
+      386,
+    ),
     parts: {
       hair: {
         x: 26,
@@ -678,7 +838,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-curly-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-curly-oval.webp'), 315, 398),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-curly-oval.webp'),
+      'hair-curly-oval.693169273314.webp',
+      316,
+      398,
+    ),
     parts: {
       hair: {
         x: 20.5,
@@ -694,7 +859,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-curly-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-curly-round.webp'), 315, 392),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-curly-round.webp'),
+      'hair-curly-round.92de96268b70.webp',
+      316,
+      392,
+    ),
     parts: {
       hair: {
         x: 20.5,
@@ -710,7 +880,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-curly-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-curly-square.webp'), 315, 390),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-curly-square.webp'),
+      'hair-curly-square.13d29db98d3e.webp',
+      316,
+      390,
+    ),
     parts: {
       hair: {
         x: 20.5,
@@ -726,7 +901,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-long-back': {
-    sheet: sheet(require('../../../assets/avatar/hair-long-back.webp'), 266, 830),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-long-back.webp'),
+      'hair-long-back.14a1a236151b.webp',
+      266,
+      830,
+    ),
     parts: {
       hairBack: {
         x: 26.75,
@@ -742,7 +922,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-long-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-long-oval.webp'), 280, 420),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-long-oval.webp'),
+      'hair-long-oval.e149aeab8ba1.webp',
+      280,
+      420,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -758,7 +943,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-long-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-long-round.webp'), 280, 406),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-long-round.webp'),
+      'hair-long-round.882d9204df18.webp',
+      280,
+      406,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -774,7 +964,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-long-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-long-square.webp'), 280, 390),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-long-square.webp'),
+      'hair-long-square.d188cc99f078.webp',
+      280,
+      390,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -790,7 +985,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-side-oval': {
-    sheet: sheet(require('../../../assets/avatar/hair-side-oval.webp'), 280, 430),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-side-oval.webp'),
+      'hair-side-oval.3d63bb1becdd.webp',
+      280,
+      430,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -806,7 +1006,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-side-round': {
-    sheet: sheet(require('../../../assets/avatar/hair-side-round.webp'), 280, 416),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-side-round.webp'),
+      'hair-side-round.7eb98e893869.webp',
+      280,
+      416,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -822,7 +1027,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'hair-side-square': {
-    sheet: sheet(require('../../../assets/avatar/hair-side-square.webp'), 280, 398),
+    sheet: sheet(
+      require('../../../assets/avatar/hair-side-square.webp'),
+      'hair-side-square.c71e01f7288e.webp',
+      280,
+      398,
+    ),
     parts: {
       hair: {
         x: 25,
@@ -838,7 +1048,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'top-hoodie': {
-    sheet: sheet(require('../../../assets/avatar/top-hoodie.webp'), 152, 2046),
+    sheet: sheet(
+      require('../../../assets/avatar/top-hoodie.webp'),
+      'top-hoodie.7539d3abf746.webp',
+      152,
+      2046,
+    ),
     parts: {
       torso: {
         x: 41,
@@ -901,7 +1116,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'top-overalls': {
-    sheet: sheet(require('../../../assets/avatar/top-overalls.webp'), 152, 2134),
+    sheet: sheet(
+      require('../../../assets/avatar/top-overalls.webp'),
+      'top-overalls.8771d232ab56.webp',
+      152,
+      2134,
+    ),
     parts: {
       torso: {
         x: 41,
@@ -965,7 +1185,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'top-stripes': {
-    sheet: sheet(require('../../../assets/avatar/top-stripes.webp'), 152, 2409),
+    sheet: sheet(
+      require('../../../assets/avatar/top-stripes.webp'),
+      'top-stripes.b8221055edb9.webp',
+      152,
+      2410,
+    ),
     parts: {
       torso: {
         x: 41,
@@ -1032,7 +1257,12 @@ export const AVATAR_ART: Record<string, ItemArt> = {
     },
   },
   'top-tee': {
-    sheet: sheet(require('../../../assets/avatar/top-tee.webp'), 152, 1698),
+    sheet: sheet(
+      require('../../../assets/avatar/top-tee.webp'),
+      'top-tee.a96310a335a0.webp',
+      152,
+      1698,
+    ),
     parts: {
       torso: {
         x: 41,

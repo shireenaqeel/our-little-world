@@ -28,7 +28,12 @@ self.addEventListener('activate', (event) => {
 });
 
 function isImmutableAsset(url) {
-  return url.pathname.startsWith('/_expo/static/') || url.pathname.startsWith('/assets/');
+  // Avatar outfit sheets are named by their content too (see features/avatar/packs.ts).
+  return (
+    url.pathname.startsWith('/_expo/static/') ||
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/avatar-packs/')
+  );
 }
 
 self.addEventListener('fetch', (event) => {

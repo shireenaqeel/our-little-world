@@ -5,11 +5,14 @@ import { z } from 'zod';
 const schema = z.object({
   supabaseUrl: z.url(),
   supabasePublishableKey: z.string().min(20),
+  /** The web app's address. Phone builds download avatar outfits from it; optional. */
+  siteUrl: z.url().optional(),
 });
 
 const parsed = schema.safeParse({
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
   supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  siteUrl: process.env.EXPO_PUBLIC_SITE_URL || undefined,
 });
 
 if (!parsed.success) {

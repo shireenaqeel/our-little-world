@@ -1,8 +1,19 @@
-import { memo, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import { Animated, Image, View, type ViewStyle } from 'react-native';
 import Svg, { G } from 'react-native-svg';
 
 import {
+  itemsOf,
   partsFor,
   slotColours,
   type LookParts,
@@ -11,6 +22,7 @@ import {
 } from '@/features/avatar/art';
 import { ART_SCALE } from '@/features/avatar/avatar-art';
 import type { AvatarLook } from '@/features/avatar/look';
+import { sheetSource, usePacks } from '@/features/avatar/packs';
 import { BODY, FEET_Y, HIP_Y, rigFrame, stillPose, type Pose } from '@/features/avatar/rig';
 
 import { AvatarFace, type FaceState } from './AvatarFace';
@@ -25,8 +37,11 @@ import { AvatarFace, type FaceState } from './AvatarFace';
 const NECK = [60, 86] as const;
 /** The part of the rig's canvas a full-length avatar shows: top of the hair to just under the feet. */
 const FULL = { top: 16, bottom: FEET_Y + 2 };
-/** A head-and-shoulders close-up. */
-const HEAD = { left: 8, top: 4, size: 104 };
+/** A head-and-shoulders close-up, roomy enough for the afro. */
+const HEAD = { left: 4, top: -6, size: 112 };
+
+/** Changes when a full sheet arrives, so parts swap their preview for it. */
+const Sheets = createContext(0);
 
 export type Framing = 'full' | 'head';
 
@@ -171,8 +186,10 @@ const Part = memo(function Part({
   k: number;
   colours: SlotColours;
 }) {
+  useContext(Sheets);
   if (!p) return null;
   const { part, item } = p;
+  const src = sheetSource(p.id) ?? item.sheet.preview;
   const s = k / ART_SCALE;
   return (
     <View
@@ -189,7 +206,7 @@ const Part = memo(function Part({
       {part.layers.map((l) => (
         <Image
           key={l.slot}
-          source={item.sheet.src}
+          source={src}
           fadeDuration={0}
           resizeMode="stretch"
           style={{
@@ -296,6 +313,7 @@ export function ShadedAvatar({
   look,
   size,
   framing = 'full',
+  detail = 'full',
   pose,
   rig,
   accessibilityLabel,
@@ -304,6 +322,11 @@ export function ShadedAvatar({
   /** Height in pixels: head to toe for a full avatar, the box for a close-up. */
   size: number;
   framing?: Framing;
+  /**
+   * `full` fetches the full sheets for this look (once; they're kept).
+   * `preview` makes do with what's here, for thumbnails.
+   */
+  detail?: 'full' | 'preview';
   pose?: Pose;
   rig?: Ref<AvatarRig>;
   accessibilityLabel?: string;
@@ -355,6 +378,8 @@ export function ShadedAvatar({
 
   const parts = useMemo(() => partsFor(look), [look]);
   const colours = useMemo(() => slotColours(look), [look]);
+  const items = useMemo(() => (detail === 'full' ? itemsOf(parts) : []), [parts, detail]);
+  const sheets = usePacks(items);
   const head = (front: boolean) => (
     <Joint
       x={0}
@@ -401,46 +426,48 @@ export function ShadedAvatar({
       : { left: 0, top: -FULL.top * k };
 
   return (
-    <View
-      accessible={!!accessibilityLabel}
-      accessibilityRole={accessibilityLabel ? 'image' : undefined}
-      accessibilityLabel={accessibilityLabel}
-      pointerEvents="none"
-      style={{
-        width: box.width,
-        height: box.height,
-        overflow: framing === 'head' ? 'hidden' : 'visible',
-      }}
-    >
-      <View style={{ position: 'absolute', ...offset }}>
-        <Joint
-          x={60 * k}
-          y={FEET_Y * k}
-          transform={[
-            { translateX: v.shift },
-            { translateY: v.bob },
-            { scaleX: v.sx },
-            { scaleY: v.sy },
-          ]}
-        >
-          <Joint x={0} y={0} transform={[{ translateY: v.drop }]}>
-            <Leg parts={parts} side="R" k={k} colours={colours} v={v} knees={shown.knees} />
-            <Leg parts={parts} side="L" k={k} colours={colours} v={v} knees={shown.knees} />
-            <Part p={parts.hips} at={[60, FEET_Y]} k={k} colours={colours} />
-            <Joint x={0} y={(HIP_Y - FEET_Y) * k} transform={[{ rotate: v.deg.lean }]}>
-              {head(false)}
-              {shown.behind ? arm('R') : null}
-              <Part p={parts.neck} at={origin} k={k} colours={colours} />
-              <Joint x={0} y={0} transform={[{ scaleX: v.torso }]}>
-                <Part p={parts.torso} at={origin} k={k} colours={colours} />
+    <Sheets.Provider value={sheets}>
+      <View
+        accessible={!!accessibilityLabel}
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
+        accessibilityLabel={accessibilityLabel}
+        pointerEvents="none"
+        style={{
+          width: box.width,
+          height: box.height,
+          overflow: framing === 'head' ? 'hidden' : 'visible',
+        }}
+      >
+        <View style={{ position: 'absolute', ...offset }}>
+          <Joint
+            x={60 * k}
+            y={FEET_Y * k}
+            transform={[
+              { translateX: v.shift },
+              { translateY: v.bob },
+              { scaleX: v.sx },
+              { scaleY: v.sy },
+            ]}
+          >
+            <Joint x={0} y={0} transform={[{ translateY: v.drop }]}>
+              <Leg parts={parts} side="R" k={k} colours={colours} v={v} knees={shown.knees} />
+              <Leg parts={parts} side="L" k={k} colours={colours} v={v} knees={shown.knees} />
+              <Part p={parts.hips} at={[60, FEET_Y]} k={k} colours={colours} />
+              <Joint x={0} y={(HIP_Y - FEET_Y) * k} transform={[{ rotate: v.deg.lean }]}>
+                {head(false)}
+                {shown.behind ? arm('R') : null}
+                <Part p={parts.neck} at={origin} k={k} colours={colours} />
+                <Joint x={0} y={0} transform={[{ scaleX: v.torso }]}>
+                  <Part p={parts.torso} at={origin} k={k} colours={colours} />
+                </Joint>
+                {arm('L')}
+                {shown.behind ? null : arm('R')}
+                {head(true)}
               </Joint>
-              {arm('L')}
-              {shown.behind ? null : arm('R')}
-              {head(true)}
             </Joint>
           </Joint>
-        </Joint>
+        </View>
       </View>
-    </View>
+    </Sheets.Provider>
   );
 }
