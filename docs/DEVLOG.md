@@ -789,3 +789,26 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Checked**
 - `expo install --check` is clean. Lint, types, formatting and the 327 app tests pass. The web and Android bundles build. `npm audit`: 26 moderate findings, the same as before, none high.
 - Not checked on a phone yet: these versions are newer than Android build 10.
+
+## 2026-12-21: Rendered room furniture
+
+**Done**
+- The room's furniture and wall pieces are now rendered in Blender instead of drawn as flat shapes: sofa, lamp, fridge with notes and the jar on top, coffee table with the date deck, gym rack and kettlebell, window and curtains, photo wall, calendar, chore board, door, doormat with letters, and each theme's extras (fairy lights, bunting, shelf). All five room themes have their own render.
+- The walls, floor, rug, window sky, calendar date, evening and night wash, lamp glow, fairy-light and neon glow, streak flame and labels stay as vectors, so they still change with the time of day and the data.
+- The plant is one small picture per leaf and per flower, so it still grows a leaf at a time and blooms (13 leaves, a flower on any of them).
+- `tools/room-art/render.sh` rebuilds everything from `tools/room-art/build_room.py` and writes `assets/room/*` and the generated index `src/features/world/room-art.ts`. A full render of all themes takes about four minutes.
+- Flower placement moved to `src/features/world/plant.ts` so the vector plant (Grow screen) and the rendered plant share it.
+
+**Decisions**
+- The Blender scene uses the room's own coordinates and an orthographic camera matched to `P(u, v)`. The script checks every corner of the room against the drawing before rendering (off by less than 0.001 units), so tap areas, labels, walking and the accessible button list didn't need to change.
+- Shadows are caught on invisible walls and floor, so the rendered furniture casts soft shadows onto the vector room underneath.
+- Each theme renders in its own Blender run. Reloading the scene within one run crashed Cycles on Metal while it prepared the GPU.
+- The `.blend` file isn't committed: the script rebuilds the scene from scratch, so it's the single source.
+- Size: about 220 KB of WebP per theme at twice the room's size, 1.2 MB for all of `assets/room`.
+
+**Checked**
+- In the browser at phone and desktop widths: every theme by day and night, the fully grown plant with flowers, labels and avatars lining up with the furniture, and the date on the calendar. Lint, types and all 331 app tests pass, including new tests for the art index and flower placement.
+- Not checked on an Android phone yet.
+
+**Next**
+- Room themes with their own shapes and signature pieces (plan step 2), then avatars standing among the furniture instead of always in front of it.

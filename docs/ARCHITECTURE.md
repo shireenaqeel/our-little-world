@@ -322,5 +322,13 @@ Until a feature exists, its object says which milestone brings it.
 - The room has a day and a night palette that follow the app's light/dark mode.
 - Until a feature is built, its object opens a small card that says what will live there and, where one exists, links to the tab that holds it today.
 
-**Performance.** The room is one SVG with a few hundred simple shapes and no filters or blend modes, which keeps it smooth on older Android phones. Avatars animate with transforms only, using React Native's built-in `Animated` (native driver on phones), so the room adds no animation library.
+**Rendered furniture (2026-12-21).** The walls, floor, rug and anything that changes during the day (the sky in the window, the evening wash, the lamp's glow, fairy lights and neon) are still drawn as vectors. The furniture and the things on the walls are pictures rendered in Blender and laid into the same SVG with `<Image>`:
+
+- `tools/room-art/build_room.py` builds the furniture in Blender from simple shapes, in a space that matches `geometry.ts`: a floor point (u, v) sits at (u × S, −v × S, 0), heights use the drawing's own units, and the orthographic camera is set so every point lands exactly where `P(u, v)` puts it. The script checks this before rendering and stops if it's off.
+- `tools/room-art/render.sh` exports `ROOM_THEMES`, runs Blender in the background (Cycles), and writes WebP images to `assets/room/` plus the index `src/features/world/room-art.ts` (generated; don't edit it).
+- Each theme gets one full-frame picture of its furniture, rendered over invisible shadow-catching walls and floor so the shadows fall on the drawn room. Pieces that don't depend on the theme are rendered once: the lit lamp shade, and the plant as one small picture per leaf and per flower, so it can grow and bloom without a picture for every stage. Leaves are drawn back to front; furniture in front of them is cut out at render time.
+- Because the art matches the geometry, tap areas, labels, walking and the screen-reader buttons are unchanged. A theme without rendered art falls back to the vector furniture.
+- Re-render after changing a theme's colours, a furniture position in `geometry.ts` (and its copy at the top of the script), or a model. It takes a few minutes and needs Blender 4.2+ and `cwebp`.
+
+**Performance.** The room is one SVG with a few hundred simple shapes and no filters or blend modes, plus one WebP of the furniture (around 200 KB at twice the room's size) and a handful of small leaf pictures, which keeps it smooth on older Android phones. Avatars animate with transforms only, using React Native's built-in `Animated` (native driver on phones), so the room adds no animation library.
 
