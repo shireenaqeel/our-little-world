@@ -1,4 +1,4 @@
-import { memo, useId } from 'react';
+import { memo, useEffect, useId, useState } from 'react';
 import Svg, {
   Circle,
   ClipPath,
@@ -39,7 +39,7 @@ import {
 import { TAG_LABELS } from '@/features/world/objects';
 import { floweredSlots, leafCount } from '@/features/world/plant';
 import { BLOOM_ART, LAMP_LIT, LEAF_ART, ROOM_ART, type ArtLayer } from '@/features/world/room-art';
-import type { RoomLighting, RoomTheme } from '@/features/world/room-themes';
+import type { RoomLighting, RoomTheme, RugShape } from '@/features/world/room-themes';
 
 const INK = '#1d1535';
 const pts = (a: Pt[]) => a.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
@@ -274,6 +274,14 @@ function WallPatterns({ theme: c, uid }: { theme: RoomTheme; uid: string }) {
         ))}
       </Pattern>
     ),
+    jaali: (
+      <Pattern id={`upper${uid}`} width={28} height={28} patternUnits="userSpaceOnUse">
+        <Path d="M14 0 L28 14 L14 28 L0 14 Z" stroke={c.pattern} strokeWidth={2} fill="none" />
+        <Circle cx={14} cy={14} r={3} fill={c.pattern} />
+        <Circle cx={0} cy={0} r={2} fill={c.pattern} />
+        <Circle cx={28} cy={28} r={2} fill={c.pattern} />
+      </Pattern>
+    ),
     waves: (
       <Pattern id={`upper${uid}`} width={40} height={22} patternUnits="userSpaceOnUse">
         <Path d="M0 11 Q10 3 20 11 T40 11" stroke={c.pattern} strokeWidth={3} fill="none" />
@@ -388,9 +396,50 @@ const STARS = [
   [30, 40],
 ] as const;
 
+/**
+ * Seconds since the room appeared, ticking a few times a second while `on`.
+ * Only the small parts that move use it, so the rest of the room isn't redrawn.
+ */
+function useTick(on: boolean, fps = 10) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (!on) return;
+    const start = Date.now();
+    const id = setInterval(() => setT((Date.now() - start) / 1000), 1000 / fps);
+    return () => clearInterval(id);
+  }, [on, fps]);
+  return on ? t : 0;
+}
+
+const CITY = [
+  [8, 70, 16, 42],
+  [25, 56, 15, 56],
+  [41, 76, 18, 36],
+  [60, 48, 15, 64],
+  [76, 66, 20, 46],
+] as const;
+
+const RAIN = Array.from({ length: 22 }, (_, i) => [(i * 37) % 92, (i * 53) % 110] as const);
+
 /** What you see through the window, by theme and time of day. */
-function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting: RoomLighting }) {
+function WindowView({
+  view,
+  lighting: lit,
+  animate,
+}: {
+  view: RoomTheme['view'];
+  lighting: RoomLighting;
+  animate: boolean;
+}) {
   const night = lit.phase === 'night';
+  const moves =
+    animate &&
+    (view === 'rain' ||
+      view === 'sea' ||
+      (view === 'sky' && lit.phase === 'day') ||
+      (view === 'city' && lit.lightsOn));
+  const t = useTick(moves);
+  const drift = ((t * 4) % 130) - 30;
   const sky =
     lit.phase === 'night' ? (
       <G>
@@ -407,10 +456,13 @@ function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting
     ) : (
       <G>
         <Circle cx={70} cy={30} r={12} fill="#ffd23f" />
-        <Ellipse cx={32} cy={42} rx={16} ry={6} fill="#ffffff" opacity={0.9} />
-        <Ellipse cx={42} cy={38} rx={10} ry={6} fill="#ffffff" opacity={0.9} />
+        <G transform={`translate(${animate ? drift : 0} 0)`}>
+          <Ellipse cx={32} cy={42} rx={16} ry={6} fill="#ffffff" opacity={0.9} />
+          <Ellipse cx={42} cy={38} rx={10} ry={6} fill="#ffffff" opacity={0.9} />
+        </G>
       </G>
     );
+  const swell = Math.sin(t * 1.4);
   const ground = {
     sky: <Ellipse cx={30} cy={92} rx={22} ry={8} fill="#ffffff" opacity={night ? 0.15 : 0.85} />,
     garden: (
@@ -423,15 +475,7 @@ function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting
     ),
     city: (
       <G>
-        {(
-          [
-            [8, 70, 16, 42],
-            [25, 56, 15, 56],
-            [41, 76, 18, 36],
-            [60, 48, 15, 64],
-            [76, 66, 20, 46],
-          ] as const
-        ).map(([x, y, w, h]) => (
+        {CITY.map(([x, y, w, h]) => (
           <G key={x}>
             <Rect
               x={x}
@@ -442,8 +486,11 @@ function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting
             />
             {lit.lightsOn
               ? [0, 1, 2, 3].map((r) =>
-                  [0, 1].map((col) =>
-                    (x + r + col) % 3 ? (
+                  [0, 1].map((col) => {
+                    // A light now and then switches on or off.
+                    const k = (x + r * 7 + col * 3) % 11;
+                    const on = ((x + r + col) % 3 !== 0) !== (k === Math.floor(t / 1.5) % 11);
+                    return on ? (
                       <Rect
                         key={`${r}-${col}`}
                         x={x + 3 + col * 6}
@@ -452,8 +499,8 @@ function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting
                         height={4}
                         fill="#ffd978"
                       />
-                    ) : null,
-                  ),
+                    ) : null;
+                  }),
                 )
               : null}
           </G>
@@ -476,9 +523,41 @@ function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting
           strokeOpacity={0.5}
           strokeWidth={1.5}
           fill="none"
+          transform={`translate(${(swell * 3).toFixed(2)} 0)`}
         />
-        <Path d="M60 72 L60 52 L72 72 Z" fill="#ffffff" opacity={night ? 0.4 : 0.95} />
-        <Path d="M54 73 H76 L72 78 H58 Z" fill={night ? '#2a2f45' : '#c0563f'} />
+        <G transform={`translate(0 ${(Math.sin(t * 1.1) * 1.2).toFixed(2)})`}>
+          <Path d="M60 72 L60 52 L72 72 Z" fill="#ffffff" opacity={night ? 0.4 : 0.95} />
+          <Path d="M54 73 H76 L72 78 H58 Z" fill={night ? '#2a2f45' : '#c0563f'} />
+        </G>
+      </G>
+    ),
+    rain: (
+      <G>
+        <Rect
+          x={0}
+          y={0}
+          width={104}
+          height={118}
+          fill={night ? '#0b1324' : '#5d7286'}
+          opacity={0.55}
+        />
+        <Path d="M8 84 Q30 70 52 80 T100 74 V112 H8 Z" fill={night ? '#1b2a2c' : '#4f7d6a'} />
+        <Path d="M8 96 Q36 86 66 96 T100 92 V112 H8 Z" fill={night ? '#142224' : '#3f6c59'} />
+        <Rect x={74} y={66} width={4} height={22} fill={night ? '#1b1712' : '#4a3a2a'} />
+        <Circle cx={76} cy={60} r={13} fill={night ? '#183026' : '#356b4d'} />
+        {RAIN.map(([x, y0], i) => {
+          const y = (y0 + t * 70) % 118;
+          return (
+            <Path
+              key={i}
+              d={`M${8 + x} ${y.toFixed(1)} l-3 9`}
+              stroke="#e6f0f7"
+              strokeOpacity={night ? 0.35 : 0.7}
+              strokeWidth={1.2}
+              strokeLinecap="round"
+            />
+          );
+        })}
       </G>
     ),
   }[view];
@@ -488,6 +567,20 @@ function WindowView({ view, lighting: lit }: { view: RoomTheme['view']; lighting
       {ground}
     </G>
   );
+}
+
+/** The rug's outline on the floor, `inset` in from its edge. */
+function rugOutline(shape: RugShape, inset = 0): Pt[] {
+  const [cu, cv, a, b] = [0.51, 0.445, 0.23 - inset, 0.175 - inset];
+  if (shape === 'rect') {
+    return [P(cu - a, cv - b), P(cu + a, cv - b), P(cu + a, cv + b), P(cu - a, cv + b)];
+  }
+  return Array.from({ length: 96 }, (_, i) => {
+    const th = (i / 96) * Math.PI * 2;
+    // Cloud: scalloped edge. Oval: a plain ellipse.
+    const k = shape === 'cloud' ? 0.9 + 0.1 * Math.abs(Math.cos(5 * th)) : 1;
+    return P(cu + a * k * Math.cos(th), cv + b * k * Math.sin(th));
+  });
 }
 
 const BULB_COLOURS = ['#ffd23f', '#ff8fc7', '#9fe3c4', '#ffb26b', '#b8e2ff'];
@@ -591,14 +684,28 @@ function WallExtras({
   );
 }
 
+/** Where the Monsoon theme's lantern hangs (it's in the rendered art). */
+const LANTERN = up(P(0.415, 0.055), 210);
+
 /** Lights that shine through the evening and night wash. */
-function WallLights({ theme: c, uid }: { theme: RoomTheme; uid: string }) {
+function WallLights({
+  theme: c,
+  uid,
+  animate,
+}: {
+  theme: RoomTheme;
+  uid: string;
+  animate: boolean;
+}) {
+  const t = useTick(animate);
+  // The neon sign stutters for a moment every few seconds.
+  const neon = animate && t % 6 > 4.1 && t % 6 < 4.35 ? 0.35 : 1;
   return (
     <G>
       {c.extras.includes('fairyLights') ? (
         <G transform={leftWallMatrix(0, WALL_HEIGHT)}>
           {FAIRY_BULBS.map(([x, y], i) => (
-            <G key={i}>
+            <G key={i} opacity={animate ? 0.7 + 0.3 * Math.sin(t * 2.2 + i * 1.7) : 1}>
               <Circle cx={x} cy={y + 3} r={9} fill={`url(#bulb${uid})`} />
               <Circle cx={x} cy={y + 3} r={2.6} fill="#fffbe0" />
             </G>
@@ -606,7 +713,7 @@ function WallLights({ theme: c, uid }: { theme: RoomTheme; uid: string }) {
         </G>
       ) : null}
       {c.extras.includes('neon') ? (
-        <G transform={rightWallMatrix(0.05, 292)}>
+        <G transform={rightWallMatrix(0.05, 292)} opacity={neon}>
           <Path
             d={NEON_HEART}
             stroke="#ff5fae"
@@ -622,6 +729,12 @@ function WallLights({ theme: c, uid }: { theme: RoomTheme; uid: string }) {
             fill="none"
             strokeLinejoin="round"
           />
+        </G>
+      ) : null}
+      {c.extras.includes('lantern') ? (
+        <G opacity={animate ? 0.85 + 0.15 * Math.sin(t * 3.1) : 1}>
+          <Circle cx={LANTERN[0]} cy={LANTERN[1]} r={46} fill={`url(#bulb${uid})`} />
+          <Circle cx={LANTERN[0]} cy={LANTERN[1]} r={5} fill="#fff3c4" />
         </G>
       ) : null}
     </G>
@@ -641,6 +754,8 @@ type Props = {
   /** Weeks in a row you've both trained; shows a flame on the rack when above zero. */
   gymStreak?: number;
   showTags: boolean;
+  /** Let the small things move (rain, waves, twinkling lights). Off for reduced motion. */
+  animate?: boolean;
 };
 
 /** The static room. Avatars are drawn on top of it by the stage. */
@@ -654,6 +769,7 @@ export const RoomDrawing = memo(function RoomDrawing({
   blooms = 0,
   gymStreak = 0,
   showTags,
+  animate = false,
 }: Props) {
   // Several rooms can share a page (the theme picker), and SVG ids are global there.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -697,7 +813,11 @@ export const RoomDrawing = memo(function RoomDrawing({
           <Stop offset="1" stopColor="#ffcf5a" stopOpacity={0} />
         </RadialGradient>
         <ClipPath id={`pane${uid}`}>
-          <Rect x={8} y={8} width={88} height={102} rx={4} />
+          {c.window === 'porthole' && art ? (
+            <Circle cx={52} cy={59} r={45} />
+          ) : (
+            <Rect x={8} y={8} width={88} height={102} rx={4} />
+          )}
         </ClipPath>
       </Defs>
 
@@ -750,7 +870,7 @@ export const RoomDrawing = memo(function RoomDrawing({
         {art ? null : <Rect width={104} height={118} rx={8} fill="#ffffff" />}
         <G clipPath={`url(#pane${uid})`}>
           <Rect x={8} y={8} width={88} height={102} fill={`url(#sky${uid})`} />
-          <WindowView view={c.view} lighting={lit} />
+          <WindowView view={c.view} lighting={lit} animate={animate} />
         </G>
         {art ? null : (
           <>
@@ -871,16 +991,14 @@ export const RoomDrawing = memo(function RoomDrawing({
       )}
 
       {/* rug */}
+      <Polygon points={pts(rugOutline(c.rugShape))} fill={c.rug} />
       <Polygon
-        points={pts([P(0.28, 0.27), P(0.74, 0.27), P(0.74, 0.62), P(0.28, 0.62)])}
-        fill={c.rug}
-      />
-      <Polygon
-        points={pts([P(0.31, 0.3), P(0.71, 0.3), P(0.71, 0.59), P(0.31, 0.59)])}
+        points={pts(rugOutline(c.rugShape, 0.03))}
         fill="none"
         stroke={c.rugTrim}
         strokeWidth={4}
-        strokeDasharray="10 8"
+        strokeDasharray={c.rugShape === 'cloud' ? undefined : '10 8'}
+        opacity={c.rugShape === 'cloud' ? 0.8 : 1}
       />
 
       {/* sunlight from the window */}
@@ -1119,7 +1237,7 @@ export const RoomDrawing = memo(function RoomDrawing({
           opacity={0.85}
         />
       ) : null}
-      {lit.lightsOn ? <WallLights theme={c} uid={uid} /> : null}
+      {lit.lightsOn ? <WallLights theme={c} uid={uid} animate={animate} /> : null}
 
       {showTags ? OBJECTS.map((o) => <Tag key={o.id} at={o.tag} label={TAG_LABELS[o.id]} />) : null}
     </Svg>

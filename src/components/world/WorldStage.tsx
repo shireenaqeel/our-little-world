@@ -376,6 +376,7 @@ export function WorldStage({
               blooms={plant?.blooms ?? 0}
               gymStreak={gymStreak}
               showTags
+              animate={!reduced}
             />
             {ordered.map((p) => (
               <RoomAvatar key={p.id} person={p} spot={spotOf(p)} size={size} reduced={reduced} />

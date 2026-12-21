@@ -1,11 +1,37 @@
 import type { SkyPhase } from '@/features/distance/time';
 
-export type RoomThemeId = 'playful' | 'cottage' | 'pastel' | 'loft' | 'beach';
+export type RoomThemeId = 'playful' | 'cottage' | 'pastel' | 'loft' | 'beach' | 'monsoon';
 
-export type WallPattern = 'dots' | 'floral' | 'brick' | 'hearts' | 'waves';
+export type WallPattern = 'dots' | 'floral' | 'brick' | 'hearts' | 'waves' | 'jaali';
 export type LowerWall = 'stripe' | 'panels' | 'boards' | 'brick';
-export type WindowView = 'sky' | 'garden' | 'city' | 'sea';
-export type Extra = 'fairyLights' | 'neon' | 'shelf' | 'bunting';
+export type WindowView = 'sky' | 'garden' | 'city' | 'sea' | 'rain';
+/** How the window is built; also sets the shape of the glass. */
+export type WindowStyle = 'classic' | 'cottage' | 'steel' | 'porthole' | 'shutters';
+export type RugShape = 'rect' | 'cloud' | 'oval';
+/**
+ * Pieces only some themes have. The first four are also in the vector room;
+ * the rest exist only in the rendered art (tools/room-art).
+ */
+export type Extra =
+  | 'fairyLights'
+  | 'neon'
+  | 'shelf'
+  | 'bunting'
+  | 'beanbag'
+  | 'starGarland'
+  | 'beams'
+  | 'readingNook'
+  | 'wreath'
+  | 'heartMirror'
+  | 'pouf'
+  | 'pipes'
+  | 'recordPlayer'
+  | 'surfboard'
+  | 'lifeRing'
+  | 'plants'
+  | 'chai'
+  | 'toran'
+  | 'lantern';
 
 export type RoomTheme = {
   id: RoomThemeId;
@@ -38,6 +64,8 @@ export type RoomTheme = {
   lampShade: string;
   pot: string;
   view: WindowView;
+  window: WindowStyle;
+  rugShape: RugShape;
   extras: Extra[];
 };
 
@@ -71,131 +99,174 @@ export const ROOM_THEMES: RoomTheme[] = [
     lampShade: '#fff1c9',
     pot: '#e2733f',
     view: 'sky',
-    extras: [],
+    window: 'classic',
+    rugShape: 'rect',
+    extras: ['beanbag', 'starGarland'],
   },
   {
     id: 'cottage',
     name: 'Cosy cottage',
-    description: 'Warm wood, sage and fairy lights',
-    stage: ['#8c6a52', '#5e4535'],
-    onStage: '#fff8ee',
+    description: 'Oak beams, a reading nook and fairy lights',
+    stage: ['#4f6e52', '#304a36'],
+    onStage: '#fbf6ea',
     chip: 'rgba(0,0,0,0.22)',
-    wallLeft: '#f3e3c8',
-    wallRight: '#ead6b5',
+    wallLeft: '#f1e4cc',
+    wallRight: '#e6d3b2',
     wallCap: '#fffaf0',
     pattern: '#d9a7a0',
     leftPattern: 'floral',
     lowerWall: 'panels',
     floor: 'planks',
     floorA: '#c8935e',
-    floorB: '#b98552',
-    slabLeft: '#8a5a33',
-    slabRight: '#764b29',
-    rug: '#c96f4a',
-    rugTrim: '#f4d3b8',
+    floorB: '#b5814f',
+    slabLeft: '#7d5232',
+    slabRight: '#6a4429',
+    rug: '#b8553a',
+    rugTrim: '#f2d9b0',
     sofa: '#8fae8b',
-    sofaArm: '#7b9a77',
-    pillows: ['#f4d3b8', '#d9a7a0'],
+    sofaArm: '#7a9a76',
+    pillows: ['#e3b04b', '#c96f4a'],
     curtain: '#c96f4a',
-    door: '#6f8f6b',
-    table: '#9a6a43',
-    lampShade: '#fff3d6',
+    door: '#5f7f5b',
+    table: '#8a5a37',
+    lampShade: '#fff1d0',
     pot: '#b8643f',
     view: 'garden',
-    extras: ['fairyLights', 'shelf'],
+    window: 'cottage',
+    rugShape: 'oval',
+    extras: ['fairyLights', 'shelf', 'beams', 'readingNook', 'wreath'],
   },
   {
     id: 'pastel',
     name: 'Pastel dream',
-    description: 'Soft lilac, hearts and clouds',
-    stage: ['#f7c6dd', '#c9b6f2'],
+    description: 'Lilac, a cloud rug and a heart mirror',
+    stage: ['#f9c9dd', '#c7b5f5'],
     onStage: '#3b2350',
     chip: 'rgba(255,255,255,0.45)',
-    wallLeft: '#e6d5ff',
-    wallRight: '#d9c4fb',
+    wallLeft: '#ead9ff',
+    wallRight: '#dccbfb',
     wallCap: '#fff7fd',
-    pattern: '#ffb8d9',
+    pattern: '#ffbcd9',
     leftPattern: 'hearts',
     lowerWall: 'stripe',
     floor: 'checker',
-    floorA: '#ffe3ef',
-    floorB: '#fbd0e2',
-    slabLeft: '#e3a6c4',
-    slabRight: '#d391b3',
-    rug: '#b8e2ff',
+    floorA: '#ffe6f0',
+    floorB: '#fcd3e4',
+    slabLeft: '#e4a9c6',
+    slabRight: '#d494b5',
+    rug: '#bfe6ff',
     rugTrim: '#ffffff',
-    sofa: '#ffc7dd',
-    sofaArm: '#f7b3cf',
-    pillows: ['#b8e2ff', '#fff2a8'],
-    curtain: '#b8e2ff',
-    door: '#c3a6f2',
-    table: '#f2e1c9',
-    lampShade: '#fff2a8',
+    sofa: '#ffc2da',
+    sofaArm: '#f6aecb',
+    pillows: ['#bfe6ff', '#fff0a3'],
+    curtain: '#bfe6ff',
+    door: '#c2a5f2',
+    table: '#f4e3cc',
+    lampShade: '#fff0a3',
     pot: '#f7a8c4',
     view: 'sky',
-    extras: ['bunting'],
+    window: 'classic',
+    rugShape: 'cloud',
+    extras: ['bunting', 'heartMirror', 'pouf'],
   },
   {
     id: 'loft',
     name: 'City loft',
-    description: 'Brick, dark wood and a neon glow',
-    stage: ['#1f2438', '#0e111d'],
+    description: 'Brick, a steel window and records',
+    stage: ['#232842', '#10131f'],
     onStage: '#f3f1ff',
     chip: 'rgba(255,255,255,0.12)',
     wallLeft: '#b4553f',
-    wallRight: '#5a6073',
-    wallCap: '#d9d6cf',
+    wallRight: '#4d5363',
+    wallCap: '#cfccc4',
     pattern: '#94402f',
     leftPattern: 'brick',
     lowerWall: 'boards',
     floor: 'planks',
     floorA: '#5b4030',
-    floorB: '#4e3628',
+    floorB: '#4b3426',
     slabLeft: '#2e2019',
-    slabRight: '#231812',
-    rug: '#2c3e57',
-    rugTrim: '#e7c26b',
-    sofa: '#3d4a5c',
-    sofaArm: '#334050',
-    pillows: ['#e7c26b', '#d9694f'],
-    curtain: '#2c3e57',
-    door: '#2a2d36',
-    table: '#3b2a20',
+    slabRight: '#221711',
+    rug: '#1f2a36',
+    rugTrim: '#e7b84b',
+    sofa: '#2f5d62',
+    sofaArm: '#264e52',
+    pillows: ['#e7b84b', '#d9694f'],
+    curtain: '#1f2a36',
+    door: '#1e2129',
+    table: '#2b211b',
     lampShade: '#ffe7a8',
-    pot: '#2a2d36',
+    pot: '#3a3f4b',
     view: 'city',
-    extras: ['neon', 'shelf'],
+    window: 'steel',
+    rugShape: 'rect',
+    extras: ['neon', 'shelf', 'pipes', 'recordPlayer'],
   },
   {
     id: 'beach',
     name: 'Beach house',
-    description: 'Sea breeze, sand and blue stripes',
-    stage: ['#7fd3f0', '#3aa6d6'],
+    description: 'A porthole, a surfboard and sea air',
+    stage: ['#86d8f2', '#38a3d4'],
     onStage: '#08324a',
     chip: 'rgba(255,255,255,0.4)',
-    wallLeft: '#f7fbff',
-    wallRight: '#e6f3fb',
+    wallLeft: '#f6fbff',
+    wallRight: '#e3f1fa',
     wallCap: '#ffffff',
     pattern: '#bfe3f5',
     leftPattern: 'waves',
     lowerWall: 'stripe',
     floor: 'planks',
     floorA: '#efe0c4',
-    floorB: '#e5d3b2',
+    floorB: '#e3d0ac',
     slabLeft: '#c9a978',
     slabRight: '#b69665',
-    rug: '#d9c29a',
+    rug: '#e2cfa4',
     rugTrim: '#2f7fb5',
     sofa: '#ffffff',
-    sofaArm: '#e9eef2',
-    pillows: ['#2f7fb5', '#ffb37a'],
+    sofaArm: '#e6edf2',
+    pillows: ['#2f7fb5', '#ff8a65'],
     curtain: '#2f7fb5',
     door: '#2f7fb5',
     table: '#d8b98a',
     lampShade: '#ffffff',
-    pot: '#2f7fb5',
+    pot: '#ff8a65',
     view: 'sea',
-    extras: ['shelf'],
+    window: 'porthole',
+    rugShape: 'oval',
+    extras: ['shelf', 'surfboard', 'lifeRing'],
+  },
+  {
+    id: 'monsoon',
+    name: 'Monsoon',
+    description: 'Rain on the window, chai for two',
+    stage: ['#4a6a82', '#2a3f52'],
+    onStage: '#f4f8fb',
+    chip: 'rgba(255,255,255,0.16)',
+    wallLeft: '#5e9b8b',
+    wallRight: '#4f8a7b',
+    wallCap: '#f6efe2',
+    pattern: '#7cb8a6',
+    leftPattern: 'jaali',
+    lowerWall: 'panels',
+    floor: 'checker',
+    floorA: '#f1e3c8',
+    floorB: '#c96f43',
+    slabLeft: '#9a4f2e',
+    slabRight: '#7f4026',
+    rug: '#2e3a87',
+    rugTrim: '#f2a72b',
+    sofa: '#f2a72b',
+    sofaArm: '#de9420',
+    pillows: ['#e0457b', '#2e3a87'],
+    curtain: '#2c5f8a',
+    door: '#2c5f8a',
+    table: '#7a4a2a',
+    lampShade: '#ffe0a0',
+    pot: '#c96f43',
+    view: 'rain',
+    window: 'shutters',
+    rugShape: 'rect',
+    extras: ['plants', 'chai', 'toran', 'lantern'],
   },
 ];
 
