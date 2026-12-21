@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { AvatarFigure } from '@/components/avatar/AvatarFigure';
+import { LiveAvatar } from '@/components/avatar/LiveAvatar';
+import { ShadedAvatar } from '@/components/avatar/ShadedAvatar';
 import { useToast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
@@ -98,7 +99,7 @@ function Studio({
         />
         {/* Its own layer: on the web the positioned backdrop would otherwise paint over it. */}
         <View style={{ zIndex: 1 }}>
-          <AvatarFigure look={look} size={250} accessibilityLabel={`${name}'s avatar preview`} />
+          <LiveAvatar look={look} size={250} accessibilityLabel={`${name}'s avatar preview`} />
         </View>
       </View>
 
@@ -165,7 +166,7 @@ function Studio({
               }}
             >
               {colour ? null : (
-                <AvatarFigure
+                <ShadedAvatar
                   look={{ ...look, [part]: value } as AvatarLook}
                   size={FULL_BODY.has(part) ? 70 : 64}
                   framing={FULL_BODY.has(part) ? 'full' : 'head'}

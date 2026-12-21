@@ -880,3 +880,32 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Next**
 - Avatar system v2 (plan step 4) in the chosen style: parts modelled and lit in Blender, moved by a jointed 2D rig, with outfit packs downloaded only when worn.
 
+## 2026-12-21: Shaded avatars on a rig
+
+**Done**
+- Replaced the flat vector avatar with Blender-shaded parts on a jointed rig (`ShadedAvatar`), in the room and in the avatar maker. Same looks and options, so no database change.
+- `tools/avatar-art/` renders every part in grey with colour masks and a combined shading overlay, and packs one WebP sheet per item (46 sheets, 800 KB in total).
+- Colours are applied on the device by tinting the masks, so one set of art covers every colour.
+- Movement lives in `features/avatar/rig.ts`: walk cycle, sitting and standing up, breathing, blinking, and timed moves with easing.
+- Couple moments in `moments.ts` play while the room is idle, with floating hearts, stars and notes. Your partner waves when Home opens.
+- The maker's preview breathes, waves hello and bounces when you change something.
+- Removed `AvatarFigure`.
+
+**Decisions**
+- *Tint grey art instead of rendering every colour.* Eight skin tones, eleven hair colours and eight top colours would multiply the art many times over. The tinted result was checked against renders in the real colour and differs by a few levels at most.
+- *React Native's own `Animated` with one frame loop, not Reanimated.* The pose maths is plain TypeScript we can test, the rig only needs transforms, and setting values directly skips React rendering. Reanimated is installed but nothing uses it yet.
+- *The face stays vector.* Expressions, blinks and talking change often, and redrawing a small SVG is cheaper than more sheets.
+- *Moments only when you're both free and close enough.* Tapping to walk ends any moment, so the room never fights you.
+
+**Checked**
+- Typecheck, lint and format are clean, and all 380 tests pass. New tests cover the rig maths, moves, walking, blinking, moment picking, art coverage for every combination of options, and colour lighting.
+- In the web app: the maker preview and every hairstyle thumbnail render. In the room, an avatar walks to the sofa and sits and faces the other person. Solo moments play (a dance with notes, a stretch), and so do moments together: standing next to each other, one leans in and a star floats up.
+
+**Not yet checked**
+- Android and iOS, where `tintColor` and zero-size joint views should behave the same but haven't been tried.
+- Each moment frame by frame. The sofa moments were picked by the tests but not watched in the browser.
+
+**Next**
+- Download outfit packs on demand.
+- More outfits and a bigger maker (build, height, separate tops and bottoms, shoes, headwear).
+

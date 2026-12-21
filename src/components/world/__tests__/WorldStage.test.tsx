@@ -7,7 +7,7 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 
 import { WorldStage, type RoomPerson } from '../WorldStage';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useIsFocused: () => true }));
 
 const people: RoomPerson[] = [
   { id: 'a', name: 'Sam', look: randomLook(() => 0), isMe: true, mood: null },
