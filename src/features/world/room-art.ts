@@ -25,6 +25,13 @@ export const ROOM_ART: Partial<Record<RoomThemeId, ArtLayer>> = {
   pastel: { src: require('../../../assets/room/pastel/room.webp'), x: 40, y: -86, w: 720, h: 700 },
   loft: { src: require('../../../assets/room/loft/room.webp'), x: 40, y: -86, w: 720, h: 700 },
   beach: { src: require('../../../assets/room/beach/room.webp'), x: 40, y: -86, w: 720, h: 700 },
+  monsoon: {
+    src: require('../../../assets/room/monsoon/room.webp'),
+    x: 40,
+    y: -86,
+    w: 720,
+    h: 700,
+  },
 };
 
 export const LAMP_LIT: ArtLayer = {

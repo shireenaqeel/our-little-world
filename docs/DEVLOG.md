@@ -812,3 +812,29 @@ Running log of work on Our Little World. Newest entries at the bottom.
 
 **Next**
 - Room themes with their own shapes and signature pieces (plan step 2), then avatars standing among the furniture instead of always in front of it.
+
+## 2026-12-21: Room themes as places
+
+**Done**
+- Each room theme is now its own place, not just a palette. Themes choose a window style, a rug shape, the view outside and their own pieces, all rendered in Blender:
+  - Playful: a beanbag and a paper-star garland over the window.
+  - Cosy cottage: oak beams and posts, a wooden window with a flower box, a reading nook (knitted pouf, books, a mug), a wreath on the door. Stage colour moved from brown to forest green.
+  - Pastel dream: a cloud-shaped rug, a gold heart mirror, a fluffy pouf with cloud cushions.
+  - City loft: a black steel window, copper pipes, a record player on a crate. Teal sofa with mustard and brick-red cushions.
+  - Beach house: a brass porthole (the view is clipped round to match), a surfboard, a life ring, an oval jute rug.
+  - Monsoon (new): jade jaali walls, terracotta and cream tiles, a marigold sofa with rani pink and indigo cushions, painted shutters, rain outside, potted plants, chai for two on the table, a marigold garland over the door, a brass lantern that glows at night.
+- One small moving thing per theme (clouds, waves, rain, city lights, fairy lights, neon, lantern), off for reduced motion and in the theme picker.
+
+**Decisions**
+- Signature pieces only go where nothing is tapped or walked to, so tap areas and the walk area didn't change.
+- Each moving piece owns a small timer and redraws on its own; the furniture image never redraws for it.
+- A wall cloud and rainbow for Pastel was tried and dropped: the gap between the window and the photos was too narrow for it to read.
+- Door trim pieces no longer overlap (overlapping faces rendered as a dark notch at the corner).
+- No migration: `couples.room_theme` only checks the name's shape.
+
+**Checked**
+- In the browser: every theme by day and at night (lamp, fairy lights, neon and lantern glow), the rain moving on Home with Monsoon chosen, and that the timers stop when the room goes away. 341 app tests pass, including new ones that draw every theme at every time of day and check the theme data.
+- Not checked on an Android phone yet, including how the moving pieces feel on an older phone.
+
+**Next**
+- Avatars among the furniture (plan step 3).

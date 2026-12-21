@@ -560,19 +560,48 @@ def build_doormat(g):
 def build_window(t, g):
     side, s, h, w, ht = WALL_ITEMS["window"]
     W = Wall(side, s, h)
-    white = "#ffffff"
-    W.rect("window.top", 0, 0, w, 8, 0.07, white, g)
-    W.rect("window.bottom", 0, ht - 8, w, 8, 0.07, white, g)
-    W.rect("window.left", 0, 0, 8, ht, 0.07, white, g)
-    W.rect("window.right", w - 8, 0, 8, ht, 0.07, white, g)
-    W.rect("window.barV", 49.5, 8, 5, ht - 16, 0.05, white, g)
-    W.rect("window.barH", 8, 56.5, w - 16, 5, 0.05, white, g)
-    W.rect("window.sill", -6, ht - 6, w + 12, 9, 0.16, t["wallCap"], g, bevel=0.015)
-    W.rect("window.rod", -16, -9, w + 32, 5, 0.12, INK, g, d0=0.04, bevel=0.01)
-    for i, x0 in enumerate((-14, w - 10)):
-        for k in range(3):
-            W.rect(f"window.curtain{i}{k}", x0 + k * 8, -6, 9, ht + 8, 0.07, t["curtain"], g, d0=0.05 + 0.02 * (k % 2), bevel=0.03)
-        W.rect(f"window.tie{i}", x0 - 1, ht * 0.55, 26, 5, 0.1, mix(t["curtain"], "#ffffff", 0.45), g, d0=0.04, bevel=0.01)
+    style = t.get("window", "classic")
+    if style == "porthole":
+        # Round brass porthole; the drawing clips the view to the same circle.
+        c = W.at(52, 59, 0.06)
+        brass = "#c9a24a"
+        ring("window.porthole", c, 49 * WU, 6 * WU, brass, g, rot=(math.pi / 2, 0, 0))
+        ring("window.portholeInner", W.at(52, 59, 0.03), 45 * WU, 2.5 * WU, mix(brass, INK, 0.25), g, rot=(math.pi / 2, 0, 0))
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            W.ball(f"window.bolt{k}", 52 + 49 * math.cos(a), 59 + 49 * math.sin(a), 2.6, mix(brass, "#ffffff", 0.3), g, d0=0.1)
+        return
+    frame = {"classic": "#ffffff", "cottage": t["table"], "steel": "#23262e", "shutters": t["wallCap"]}[style]
+    bar = 4 if style == "steel" else 5
+    W.rect("window.top", 0, 0, w, 8, 0.07, frame, g)
+    W.rect("window.bottom", 0, ht - 8, w, 8, 0.07, frame, g)
+    W.rect("window.left", 0, 0, 8, ht, 0.07, frame, g)
+    W.rect("window.right", w - 8, 0, 8, ht, 0.07, frame, g)
+    cols = [49.5] if style in ("classic", "shutters") else [34, 66]
+    rows = [56.5] if style != "steel" else [37, 76]
+    for k, x in enumerate(cols):
+        W.rect(f"window.barV{k}", x, 8, bar, ht - 16, 0.05, frame, g)
+    for k, y in enumerate(rows):
+        W.rect(f"window.barH{k}", 8, y, w - 16, bar, 0.05, frame, g)
+    W.rect("window.sill", -6, ht - 6, w + 12, 9, 0.16, t["wallCap"] if style != "cottage" else t["table"], g, bevel=0.015)
+    if style == "cottage":
+        # a flower box under the sill
+        W.rect("window.box", 4, ht + 3, w - 8, 16, 0.14, mix(t["table"], "#000000", 0.15), g, bevel=0.012)
+        for k in range(9):
+            x = 10 + k * 10.5
+            W.ball(f"window.flowerLeaf{k}", x, ht + 1, 5.5, "#4f8a4a", g, d0=0.04)
+            W.ball(f"window.flower{k}", x + 2, ht - 4 - (k % 2) * 3, 3.6, ["#e8505b", "#f2c14e", "#f59bb5"][k % 3], g, d0=0.08)
+    if style in ("classic", "cottage"):
+        W.rect("window.rod", -16, -9, w + 32, 5, 0.12, INK, g, d0=0.04, bevel=0.01)
+        for i, x0 in enumerate((-14, w - 10)):
+            for k in range(3):
+                W.rect(f"window.curtain{i}{k}", x0 + k * 8, -6, 9, ht + 8, 0.07, t["curtain"], g, d0=0.05 + 0.02 * (k % 2), bevel=0.03)
+            W.rect(f"window.tie{i}", x0 - 1, ht * 0.55, 26, 5, 0.1, mix(t["curtain"], "#ffffff", 0.45), g, d0=0.04, bevel=0.01)
+    if style == "shutters":
+        for i, x0 in enumerate((-34, w + 4)):
+            W.rect(f"window.shutter{i}", x0, 0, 30, ht, 0.04, t["door"], g, bevel=0.012)
+            for k in range(11):
+                W.rect(f"window.louvre{i}{k}", x0 + 4, 8 + k * 9.6, 22, 4, 0.03, mix(t["door"], "#000000", 0.22), g, d0=0.04, bevel=0.006)
 
 
 def build_photos(g):
@@ -616,14 +645,23 @@ def build_door(t, g):
     side, s, h, w, ht = WALL_ITEMS["door"]
     W = Wall(side, s, h)
     trim = t["wallCap"]
-    W.rect("door.trimL", -7, -7, 7, ht + 7, 0.06, trim, g, bevel=0.012)
-    W.rect("door.trimR", w, -7, 7, ht + 7, 0.06, trim, g, bevel=0.012)
+    W.rect("door.trimL", -7, 0, 7, ht, 0.06, trim, g, bevel=0.012)
+    W.rect("door.trimR", w, 0, 7, ht, 0.06, trim, g, bevel=0.012)
     W.rect("door.trimT", -7, -7, w + 14, 7, 0.06, trim, g, bevel=0.012)
     W.rect("door.slab", 0, 0, w, ht, 0.04, t["door"], g, bevel=0.012)
     panel = mix(t["door"], "#ffffff", 0.16)
     W.rect("door.panelTop", 10, 14, 52, 70, 0.012, panel, g, d0=0.04, bevel=0.01)
     W.rect("door.panelBottom", 10, 100, 52, 90, 0.012, panel, g, d0=0.04, bevel=0.01)
-    W.shape("door.heart", heart_outline(36, 46, 24), 0.014, "#ffd6e8", g, d0=0.05)
+    if "wreath" in t["extras"]:
+        c = W.at(36, 44, 0.07)
+        ring("door.wreath", c, 15 * WU, 5 * WU, "#4f7a45", g, rot=(0, math.pi / 2, 0))
+        for k in range(10):
+            a = 2 * math.pi * k / 10
+            W.ball(f"door.berry{k}", 36 + 15 * math.cos(a), 44 + 15 * math.sin(a), 2.2, "#c0392b", g, d0=0.1)
+        for k, dx in enumerate((-4, 4)):
+            W.ball(f"door.bow{k}", 36 + dx, 30, 3.6, "#c0392b", g, d0=0.1)
+    else:
+        W.shape("door.heart", heart_outline(36, 46, 24), 0.014, "#ffd6e8", g, d0=0.05)
     W.rect("door.slot", 18, 91, 34, 7, 0.02, INK, g, d0=0.04, bevel=0.005)
     W.ball("door.knob", 61, 112, 5.5, "#ffd23f", g, d0=0.04)
 
@@ -651,6 +689,7 @@ def build_extras(t, g):
             tt = (x - 6) / 248
             y = 12 + 36 * tt * (1 - tt)
             W.shape(f"bunting.flag{i}", [(x - 8, y), (x + 8, y), (x, y + 16)], 0.01, cols[i % 4], g, d0=0.02)
+    build_signature_pieces(t, g)
     if "shelf" in extras:
         W = Wall("right", 0.04, 178)
         W.rect("shelf.plank", 0, 0, 86, 6, 0.16, t["table"], g, bevel=0.012)
@@ -660,6 +699,164 @@ def build_extras(t, g):
         for i, (x, ht, col) in enumerate(((34, 22, t["pillows"][0]), (41, 19, t["pillows"][1]), (48, 24, t["rug"]))):
             W.rect(f"shelf.book{i}", x, -ht, 6.5, ht, 0.12, col, g, d0=0.02, bevel=0.006)
         W.rect("shelf.jar", 63, -12, 12, 12, 0.08, t["pot"], g, d0=0.04, bevel=0.02)
+
+
+def star_outline(cx, cy, r, points=5):
+    pts = []
+    for k in range(points * 2):
+        a = -math.pi / 2 + math.pi * k / points
+        rr = r if k % 2 == 0 else r * 0.45
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    return pts
+
+
+def leaf_outline(cx, cy, length, width, angle):
+    pts = []
+    for k in range(16):
+        t_ = k / 15
+        x = (t_ - 0.5) * length
+        y = math.sin(math.pi * t_) * width / 2
+        pts.append((x, y))
+    pts += [(x, -y) for x, y in reversed(pts[1:-1])]
+    ca, sa = math.cos(angle), math.sin(angle)
+    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in pts]
+
+
+def bush(name, centre, radius, colours, g, puffs=7):
+    """A round leafy plant made of a few overlapping balls."""
+    for k in range(puffs):
+        a = 2 * math.pi * k / puffs
+        off = Vector((math.cos(a) * radius * 0.55, math.sin(a) * radius * 0.55, (k % 3 - 1) * radius * 0.25))
+        ball(f"{name}{k}", centre + off, radius * 0.62, colours[k % len(colours)], g)
+    ball(f"{name}Top", centre + Vector((0, 0, radius * 0.45)), radius * 0.6, colours[0], g)
+
+
+def build_signature_pieces(t, g):
+    """Each theme's own pieces. They sit where nothing can be tapped or walked to:
+    along the right wall under the calendar (u 0.9 to 1, v 0.3 to 0.62), high
+    on the walls, and on the table."""
+    extras = t["extras"]
+    if "beanbag" in extras:
+        ball("beanbag", F(0.925, 0.47, 0) + Vector((0, 0, 0.19)), 0.3, "#ff4f8b", g, scale=(1, 1, 0.64))
+        ball("beanbag.dent", F(0.915, 0.47, 0) + Vector((0, 0, 0.36)), 0.15, "#ff6b9d", g, scale=(1, 1, 0.3))
+    if "starGarland" in extras:
+        W = Wall("left", 0.02, 296)
+        W.wire("stars.string", quad_bezier((0, 4), (62, 30), (124, 4)), 0.005, INK, g, d=0.02)
+        for k in range(6):
+            x = 10 + k * 21
+            tt = x / 124
+            y = 4 + 52 * tt * (1 - tt)
+            W.shape(f"stars.star{k}", star_outline(x, y + 9, 8), 0.015, ["#ffd23f", "#2346ff", "#7bd9b3", "#ff4f8b"][k % 4], g, d0=0.02)
+    if "beams" in extras:
+        oak = "#6b4a33"
+        box("beam.left", F(0, 0.035, 282), F(1, 0, 300), oak, g, bevel=0.015)
+        box("beam.right", (S - 0.035 * S, -S, 282 * HK), (S, -0.036 * S, 300 * HK), oak, g, bevel=0.015)
+        box("post.left", F(0.405, 0.03, 0), F(0.43, 0, 282), oak, g, bevel=0.012)
+        box("post.right", (S - 0.03 * S, -0.295 * S, 0), (S, -0.27 * S, 282 * HK), oak, g, bevel=0.012)
+        for k, (u0, u1) in enumerate(((0.36, 0.405), (0.43, 0.475))):
+            o = box(f"brace.left{k}", F(u0, 0.025, 262), F(u1, 0.005, 270), oak, g, bevel=0.008)
+            turn(o, (0, math.radians(-28 if k == 0 else 28), 0), o.location)
+    if "readingNook" in extras:
+        cyl("nook.pouf", F(0.935, 0.54, 13), 0.2, 26 * HK, "#e3b04b", g, bevel=0.06)
+        for k in range(3):
+            ring(f"nook.knit{k}", F(0.935, 0.54, 5 + k * 8), 0.205, 0.012, mix("#e3b04b", "#000000", 0.12), g)
+        for k, (col, rot) in enumerate((("#b8553a", 6), ("#7a9a76", -10), ("#f2d9b0", 18))):
+            c = F(0.945, 0.38, 3 + k * 6)
+            o = box(f"nook.book{k}", c + Vector((-0.14, -0.1, 0)), c + Vector((0.14, 0.1, 6 * HK)), col, g, bevel=0.01)
+            turn(o, (0, 0, math.radians(rot)), c)
+        cyl("nook.mug", F(0.945, 0.38, 22), 0.045, 8 * HK, "#fffaf0", g, bevel=0.01)
+    if "heartMirror" in extras:
+        W = Wall("right", 0.06, 292)
+        W.shape("mirror.frame", heart_outline(30, 30, 58), 0.04, "#e8c36a", g)
+        W.shape("mirror.glass", heart_outline(30, 31, 46), 0.012, "#f1f7ff", g, d0=0.04)
+    if "pouf" in extras:
+        c = F(0.93, 0.52, 0) + Vector((0, 0, 0.17))
+        ball("pouf", c, 0.25, "#ffc2da", g, scale=(1, 1, 0.68))
+        ball("pouf.button", c + Vector((0, 0, 0.165)), 0.035, "#f6aecb", g, scale=(1, 1, 0.5))
+        for k, (dx, dy, r) in enumerate(((0, 0, 0.14), (0.13, 0.05, 0.1), (-0.13, -0.04, 0.1), (0.02, 0.1, 0.09))):
+            ball(f"pouf.cloud{k}", F(0.94, 0.36, 0) + Vector((dx, dy, 0.11)), r, "#ffffff", g)
+    if "pipes" in extras:
+        copper = "#b87333"
+        cyl("pipe.left", F(0.5, 0.025, 284), 0.035, S, copper, g, axis="X", bevel=0.0, verts=20)
+        cyl("pipe.right", F(0.975, 0.5, 284), 0.035, S, copper, g, axis="Y", bevel=0.0, verts=20)
+        ball("pipe.elbow", F(0.975, 0.025, 284), 0.045, copper, g)
+        for k in range(4):
+            box(f"pipe.clipL{k}", F(0.12 + k * 0.25, 0.03, 278), F(0.14 + k * 0.25, 0, 290), "#2b2b2b", g, bevel=0.006)
+    if "recordPlayer" in extras:
+        crate = "#a8693c"
+        box("crate", F(0.905, 0.56, 0), F(0.985, 0.4, 44), crate, g, bevel=0.015)
+        for k in range(3):
+            box(f"crate.slat{k}", F(0.9, 0.555, 6 + k * 13), F(0.905, 0.405, 13 + k * 13), mix(crate, "#000000", 0.2), g, bevel=0.005)
+        top = F(0.945, 0.48, 44)
+        box("player.base", top + Vector((-0.17, -0.15, 0)), top + Vector((0.17, 0.15, 0.08)), "#2a2622", g, bevel=0.015)
+        cyl("player.platter", top + Vector((0, 0, 0.1)), 0.12, 0.02, "#111111", g, bevel=0.004)
+        cyl("player.label", top + Vector((0, 0, 0.113)), 0.04, 0.008, "#d9694f", g, bevel=0.0)
+        o = box("player.arm", top + Vector((0.08, -0.13, 0.11)), top + Vector((0.1, 0.02, 0.13)), "#c9c9c9", g, bevel=0.005)
+        turn(o, (0, 0, math.radians(25)), top + Vector((0.09, -0.12, 0.12)))
+        for k, col in enumerate(("#e7b84b", "#d9694f", "#2f5d62")):
+            c = F(0.885 - k * 0.006, 0.44 + k * 0.05, 18)
+            o = box(f"sleeve{k}", c + Vector((-0.012, -0.15, -0.15)), c + Vector((0.012, 0.15, 0.15)), col, g, bevel=0.006)
+            turn(o, (0, math.radians(-14), 0), c)
+    if "surfboard" in extras:
+        c = F(0.955, 0.45, 0) + Vector((0, 0, 0.86))
+        board = ball("surfboard", c, 1.0, "#fdfaf2", g, scale=(0.035, 0.18, 0.88))
+        stripe = ball("surfboard.stripe", c + Vector((-0.012, 0, 0)), 1.0, "#ff8a65", g, scale=(0.032, 0.05, 0.8))
+        for o in (board, stripe):
+            turn(o, (0, math.radians(11), 0), F(0.93, 0.45, 0))
+    if "lifeRing" in extras:
+        W = Wall("right", 0.06, 292)
+        centre = W.at(30, 32, 0.1)
+        R = 22 * WU
+        ring("lifeRing", centre, R, 8 * WU, "#ffffff", g, rot=(0, math.pi / 2, 0))
+        for k in range(4):
+            a = math.pi / 4 + k * math.pi / 2
+            p = centre + W.along * (R * math.cos(a)) + Vector((0, 0, R * math.sin(a)))
+            o = box(f"lifeRing.band{k}", p - Vector((0.11, 0.06, 0.06)), p + Vector((0.11, 0.06, 0.06)), "#e8505b", g, bevel=0.04)
+            turn(o, axis_rot_to_euler(W.out, a + math.pi / 2), p)
+        W.wire("lifeRing.rope", [(30 + 30 * math.cos(a), 32 + 30 * math.sin(a)) for a in (2 * math.pi * i / 40 for i in range(41))], 0.01, "#d8b98a", g, d=0.1)
+    if "plants" in extras:
+        pot = t["pot"]
+        for k, (u, v, r, hh, cols) in enumerate((
+            (0.93, 0.55, 0.19, 30, ("#3f8f5a", "#57a86d", "#2f7a4b")),
+            (0.945, 0.41, 0.14, 22, ("#6aa84f", "#4f8f3a")),
+            (0.95, 0.3, 0.11, 16, ("#2f7a4b", "#3f8f5a")),
+        )):
+            cyl(f"plants.pot{k}", F(u, v, hh / 2), r, hh * HK, pot, g, r2=r * 1.12, bevel=0.025)
+            ring(f"plants.rim{k}", F(u, v, hh), r * 1.12, 0.022, pot, g)
+            bush(f"plants.bush{k}", F(u, v, hh) + Vector((0, 0, r * 1.2)), r * 1.15, cols, g)
+    if "chai" in extras:
+        base = F(0.435, 0.455, 30)
+        steel = "#c7ccd1"
+        ball("chai.kettle", base + Vector((0, 0, 0.09)), 0.1, steel, g, scale=(1, 1, 0.85))
+        cyl("chai.lid", base + Vector((0, 0, 0.18)), 0.05, 0.02, steel, g, bevel=0.006)
+        ball("chai.knob", base + Vector((0, 0, 0.205)), 0.018, "#2a2552", g)
+        o = cyl("chai.spout", base + Vector((-0.1, -0.06, 0.1)), 0.018, 0.12, steel, g, bevel=0.0, verts=12)
+        turn(o, (math.radians(35), math.radians(-40), 0), o.location)
+        ring("chai.handle", base + Vector((0.09, 0.06, 0.12)), 0.05, 0.012, "#2a2552", g, rot=(math.pi / 2, 0, math.radians(-30)))
+        for k, (u, v) in enumerate(((0.49, 0.475), (0.53, 0.478))):
+            c = F(u, v, 30)
+            cyl(f"chai.cup{k}", c + Vector((0, 0, 0.045)), 0.038, 0.09, "#f3e6c9", g, r2=0.045, bevel=0.006)
+            cyl(f"chai.tea{k}", c + Vector((0, 0, 0.082)), 0.04, 0.008, "#b5733a", g, bevel=0.0)
+    if "toran" in extras:
+        W = Wall("right", 0.74, 228)
+        pts = quad_bezier((-12, 0), (36, 14), (84, 0), 24)
+        W.wire("toran.string", pts, 0.006, "#7a4a2a", g, d=0.03)
+        for k, (x, y) in enumerate(pts[::2]):
+            W.ball(f"toran.marigold{k}", x, y + 2, 4.2, "#f28c1b" if k % 2 else "#f2c12e", g, d0=0.02)
+            if k % 2 == 0 and 0 < k < 12:
+                W.shape(f"toran.leaf{k}", leaf_outline(x, y + 14, 18, 7, math.pi / 2), 0.008, "#3f8f3a", g, d0=0.035)
+    if "lantern" in extras:
+        brass = "#c9a24a"
+        top = F(0.415, 0.055, 0)
+        box("lantern.bracket", F(0.41, 0.06, 252), F(0.42, 0, 256), INK, g, bevel=0.005)
+        tube("lantern.chain", [F(0.415, 0.058, 252), F(0.415, 0.055, 232)], 0.006, INK, g)
+        cyl("lantern.cap", F(0.415, 0.055, 228), 0.08, 8 * HK, brass, g, r2=0.02, bevel=0.01)
+        cyl("lantern.glass", F(0.415, 0.055, 210), 0.07, 28 * HK, mat("#ffe7a8", rough=0.3, emit=0.6), g, bevel=0.01)
+        cyl("lantern.base", F(0.415, 0.055, 194), 0.085, 4 * HK, brass, g, bevel=0.01)
+        for k in range(4):
+            a = math.pi / 4 + k * math.pi / 2
+            p = F(0.415, 0.055, 210) + Vector((math.cos(a) * 0.072, math.sin(a) * 0.072, 0))
+            box(f"lantern.bar{k}", p - Vector((0.008, 0.008, 0.16)), p + Vector((0.008, 0.008, 0.16)), brass, g, bevel=0.003)
 
 
 # ------------------------------------------------------------------ scene
