@@ -29,6 +29,7 @@ import {
 } from '@/features/world/geometry';
 import { FRONT_ART, type ArtLayer } from '@/features/world/room-art';
 import {
+  FIGURE_H,
   SEATS,
   SEAT_FRONT_V,
   SEAT_H,
@@ -39,6 +40,7 @@ import {
   seat,
   seatAt,
   stepTime,
+  tagsOver,
   walkPath,
   type FrontPiece,
   type Pose,
@@ -54,7 +56,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { RoomDrawing } from './RoomDrawing';
+import { RoomDrawing, RoomTags } from './RoomDrawing';
 import { WeatherIcon } from './WeatherIcon';
 
 export type RoomPerson = {
@@ -71,9 +73,6 @@ export type RoomPerson = {
   /** They've left you a note you haven't read; shows an envelope over their head. */
   hasNote?: boolean;
 };
-// Avatar height in room units (feet to the top of the hair).
-const FIGURE_H = 113;
-
 const sameSpot = (a: Spot, b: Spot) => a.u === b.u && a.v === b.v && !!a.seat === !!b.seat;
 
 /** A piece of furniture drawn again over an avatar standing behind it. */
@@ -555,7 +554,7 @@ export function WorldStage({
               leaves={plant?.leaves ?? 5}
               blooms={plant?.blooms ?? 0}
               gymStreak={gymStreak}
-              showTags
+              showTags={false}
               animate={!reduced}
             />
             {ordered.map((p) => (
@@ -571,6 +570,11 @@ export function WorldStage({
                 onSettle={settle(p.id)}
               />
             ))}
+            <RoomTags
+              width={size.w}
+              height={size.h}
+              faded={tagsOver(people.map(spotOf), TAG_LABELS)}
+            />
             {people.length === 2 && people.every((p) => seated[p.id]) ? (
               <SofaHeart size={size} reduced={reduced} />
             ) : null}

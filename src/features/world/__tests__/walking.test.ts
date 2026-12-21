@@ -1,12 +1,15 @@
-import { FURNITURE } from '../geometry';
+import { FURNITURE, OBJECTS, P } from '../geometry';
+import { TAG_LABELS } from '../objects';
 import {
   OBSTACLES,
   SPOTS,
+  figureRect,
   freeSpot,
   isBehind,
   piecesInFront,
   restingSpot,
   seat,
+  tagsOver,
   walkPath,
   type Spot,
 } from '../walking';
@@ -61,6 +64,41 @@ describe('walking', () => {
     const s = freeSpot({ u: 0.5, v: 0.5 });
     expect(inside(s)).toBe(false);
     expect(freeSpot({ u: 0.8, v: 0.8 })).toEqual({ u: 0.8, v: 0.8 });
+  });
+
+  it("keeps out of each theme's pieces along the right wall", () => {
+    // Monsoon's plants, Pastel's pouf, the loft's record crate and the rest.
+    for (const v of [0.3, 0.41, 0.47, 0.55]) {
+      const s = freeSpot({ u: 0.92, v });
+      expect(inside(s)).toBe(false);
+      expect(s.u <= 0.84 || s.v >= 0.62).toBe(true);
+    }
+    expect(walksThroughFurniture(SPOTS.door, walkPath(SPOTS.door, SPOTS.fridge))).toBe(false);
+  });
+
+  it('keeps clear of the front and left of the table, so you never stand over it', () => {
+    for (const u of [0.34, 0.37]) expect(inside(freeSpot({ u, v: 0.42 }))).toBe(false);
+    expect(freeSpot({ u: 0.5, v: 0.55 }).v).toBeGreaterThanOrEqual(0.58);
+    // Walking from the gym to the far side goes round, not along the table's edge.
+    const from = freeSpot({ u: 0.2, v: 0.42 });
+    expect(walksThroughFurniture(from, walkPath(from, { u: 0.75, v: 0.45 }))).toBe(false);
+  });
+
+  it('can still reach every object', () => {
+    for (const o of OBJECTS) expect(inside(o.stand)).toBe(false);
+  });
+});
+
+describe('room labels', () => {
+  it('knows when someone is standing under a label', () => {
+    // Just behind the table, your head is where the date deck label is.
+    expect(tagsOver([{ u: 0.5, v: 0.3 }], TAG_LABELS)).toContain('deck');
+    expect(tagsOver([SPOTS.me], TAG_LABELS)).toEqual([]);
+  });
+
+  it('measures a sitting avatar from the seat, not the floor', () => {
+    const sitting = figureRect(seat(0));
+    expect(sitting.y + sitting.h).toBeLessThan(P(seat(0).u, seat(0).v)[1]);
   });
 });
 
