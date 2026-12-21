@@ -252,3 +252,103 @@ export const BLOOM_ART: ArtLayer[] = [
     h: 26.5,
   },
 ];
+
+/** The pieces an avatar can walk behind, cut out to draw over it. */
+export const FRONT_ART: Partial<Record<RoomThemeId, Record<'table' | 'gym', ArtLayer>>> = {
+  playful: {
+    table: {
+      src: require('../../../assets/room/playful/front-table.webp'),
+      x: 316.0,
+      y: 336.5,
+      w: 116.5,
+      h: 85.5,
+    },
+    gym: {
+      src: require('../../../assets/room/playful/front-gym.webp'),
+      x: 200.5,
+      y: 410.0,
+      w: 142.0,
+      h: 100.5,
+    },
+  },
+  cottage: {
+    table: {
+      src: require('../../../assets/room/cottage/front-table.webp'),
+      x: 316.0,
+      y: 336.5,
+      w: 116.5,
+      h: 85.5,
+    },
+    gym: {
+      src: require('../../../assets/room/cottage/front-gym.webp'),
+      x: 200.5,
+      y: 410.0,
+      w: 142.0,
+      h: 100.5,
+    },
+  },
+  pastel: {
+    table: {
+      src: require('../../../assets/room/pastel/front-table.webp'),
+      x: 316.0,
+      y: 336.5,
+      w: 116.5,
+      h: 85.5,
+    },
+    gym: {
+      src: require('../../../assets/room/pastel/front-gym.webp'),
+      x: 200.5,
+      y: 410.0,
+      w: 142.0,
+      h: 100.5,
+    },
+  },
+  loft: {
+    table: {
+      src: require('../../../assets/room/loft/front-table.webp'),
+      x: 316.0,
+      y: 336.5,
+      w: 116.5,
+      h: 85.5,
+    },
+    gym: {
+      src: require('../../../assets/room/loft/front-gym.webp'),
+      x: 200.5,
+      y: 410.0,
+      w: 142.0,
+      h: 100.5,
+    },
+  },
+  beach: {
+    table: {
+      src: require('../../../assets/room/beach/front-table.webp'),
+      x: 316.0,
+      y: 336.5,
+      w: 116.5,
+      h: 85.5,
+    },
+    gym: {
+      src: require('../../../assets/room/beach/front-gym.webp'),
+      x: 200.5,
+      y: 410.0,
+      w: 142.0,
+      h: 100.5,
+    },
+  },
+  monsoon: {
+    table: {
+      src: require('../../../assets/room/monsoon/front-table.webp'),
+      x: 316.0,
+      y: 336.5,
+      w: 116.5,
+      h: 85.5,
+    },
+    gym: {
+      src: require('../../../assets/room/monsoon/front-gym.webp'),
+      x: 200.5,
+      y: 410.0,
+      w: 142.0,
+      h: 100.5,
+    },
+  },
+};

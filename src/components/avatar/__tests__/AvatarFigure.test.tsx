@@ -24,6 +24,22 @@ describe('AvatarFigure', () => {
     }
   });
 
+  it('draws each pose with every top', async () => {
+    const drawn: string[] = [];
+    for (const pose of ['stand', 'sit', 'wave'] as const) {
+      for (const top of AVATAR_OPTIONS.top) {
+        const { unmount, toJSON } = await render(
+          <AvatarFigure look={{ ...base, top }} size={120} pose={pose} />,
+        );
+        drawn.push(JSON.stringify(toJSON()));
+        await unmount();
+      }
+    }
+    // Each pose looks different from the others.
+    const n = AVATAR_OPTIONS.top.length;
+    expect(new Set([drawn[0], drawn[n], drawn[2 * n]]).size).toBe(3);
+  });
+
   it('labels the drawing when asked', async () => {
     await render(<AvatarFigure look={base} size={80} accessibilityLabel="Sam's avatar" />);
     expect(await screen.findByLabelText("Sam's avatar")).toBeTruthy();

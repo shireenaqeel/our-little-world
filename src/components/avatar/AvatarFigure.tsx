@@ -2,6 +2,7 @@ import { useId } from 'react';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { shade, type AvatarLook } from '@/features/avatar/look';
+import type { Pose } from '@/features/world/walking';
 
 // The avatar is drawn on a 120 x 170 canvas with the feet at the bottom edge.
 export const AVATAR_W = 120;
@@ -19,10 +20,21 @@ type Props = {
   /** Rendered height in points; width follows the framing's aspect ratio. */
   size: number;
   framing?: Framing;
+  /** Standing, sitting (feet dangling from a seat) or waving. */
+  pose?: Pose;
   accessibilityLabel?: string;
 };
 
-export function AvatarFigure({ look, size, framing = 'full', accessibilityLabel }: Props) {
+/** In the sitting pose, the front edge of the seat sits at this height on the canvas. */
+export const SEAT_EDGE_Y = 150;
+
+export function AvatarFigure({
+  look,
+  size,
+  framing = 'full',
+  pose = 'stand',
+  accessibilityLabel,
+}: Props) {
   const [, , w, h] = VIEWBOX[framing].split(' ').map(Number) as [number, number, number, number];
   return (
     <Svg
@@ -32,13 +44,13 @@ export function AvatarFigure({ look, size, framing = 'full', accessibilityLabel 
       accessible={!!accessibilityLabel}
       accessibilityLabel={accessibilityLabel}
     >
-      <AvatarParts look={look} />
+      <AvatarParts look={look} pose={pose} />
     </Svg>
   );
 }
 
 /** The avatar's shapes without an <Svg> wrapper, for drawing inside a larger scene. */
-export function AvatarParts({ look: o }: { look: AvatarLook }) {
+export function AvatarParts({ look: o, pose = 'stand' }: { look: AvatarLook; pose?: Pose }) {
   const clipId = `torso-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const k = o.skin;
   const kd = shade(k, -0.2);
@@ -55,14 +67,51 @@ export function AvatarParts({ look: o }: { look: AvatarLook }) {
       <HairBack style={o.hair} color={hc} />
 
       {/* legs, shoes, arms, hands */}
-      <Rect x={47} y={134} width={12} height={28} rx={5} fill={pants} />
-      <Rect x={61} y={134} width={12} height={28} rx={5} fill={pants} />
-      <Ellipse cx={52} cy={163} rx={9} ry={5} fill={SHOE} />
-      <Ellipse cx={68} cy={163} rx={9} ry={5} fill={SHOE} />
+      {pose === 'sit' ? (
+        <>
+          {/* shins dangling from the seat's edge */}
+          <Rect x={47} y={144} width={12} height={18} rx={5} fill={pants} />
+          <Rect x={61} y={144} width={12} height={18} rx={5} fill={pants} />
+          <Ellipse cx={52} cy={163} rx={8} ry={5} fill={SHOE} />
+          <Ellipse cx={68} cy={163} rx={8} ry={5} fill={SHOE} />
+        </>
+      ) : (
+        <>
+          <Rect x={47} y={134} width={12} height={28} rx={5} fill={pants} />
+          <Rect x={61} y={134} width={12} height={28} rx={5} fill={pants} />
+          <Ellipse cx={52} cy={163} rx={9} ry={5} fill={SHOE} />
+          <Ellipse cx={68} cy={163} rx={9} ry={5} fill={SHOE} />
+        </>
+      )}
       <Rect x={30} y={97} width={13} height={38} rx={6.5} fill={t} transform="rotate(14 36 100)" />
-      <Rect x={77} y={97} width={13} height={38} rx={6.5} fill={t} transform="rotate(-14 84 100)" />
+      {pose === 'wave' ? (
+        <>
+          <Rect
+            x={77}
+            y={97}
+            width={13}
+            height={36}
+            rx={6.5}
+            fill={t}
+            transform="rotate(-140 84 100)"
+          />
+          <Circle cx={107} cy={72} r={6.5} fill={k} />
+        </>
+      ) : (
+        <>
+          <Rect
+            x={77}
+            y={97}
+            width={13}
+            height={38}
+            rx={6.5}
+            fill={t}
+            transform="rotate(-14 84 100)"
+          />
+          <Circle cx={92} cy={134} r={6.5} fill={k} />
+        </>
+      )}
       <Circle cx={28} cy={134} r={6.5} fill={k} />
-      <Circle cx={92} cy={134} r={6.5} fill={k} />
 
       {/* top */}
       <Path d={torso} fill={t} />
@@ -113,6 +162,11 @@ export function AvatarParts({ look: o }: { look: AvatarLook }) {
       ) : null}
       {o.top === 'tee' ? (
         <Path d="M52 93 Q60 100 68 93" fill="none" stroke={td} strokeWidth={2.5} />
+      ) : null}
+
+      {pose === 'sit' ? (
+        // Thighs coming toward you, over the bottom of the top.
+        <Rect x={43} y={130} width={34} height={SEAT_EDGE_Y - 130} rx={9} fill={pants} />
       ) : null}
 
       {/* neck, ears, face */}

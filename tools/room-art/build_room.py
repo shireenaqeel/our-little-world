@@ -79,6 +79,8 @@ WALL_ITEMS = {
 }
 DOORMAT = (0.8, 0.74, 0.94, 0.92)
 LAMP = (0.77, 0.08)
+# Pieces an avatar can stand behind, by the name prefixes of their parts.
+FRONTS = {"table": ("table.", "deck.", "chai."), "gym": ("rack.",)}
 PLANT_TOP = (0.085, 0.065, 36)
 
 # ------------------------------------------------------------------ colours
@@ -1117,6 +1119,29 @@ def main():
         manifest["rooms"][t["id"]] = rect
         print(f"rendered {t['id']}")
 
+        # Pieces an avatar can walk behind, cut out so they can be drawn again
+        # over the avatar. Everything else still blocks and shadows them.
+        fronts = manifest.setdefault("fronts", {})[t["id"]] = {}
+        for name, prefixes in FRONTS.items():
+            parts = [o for o in room if o.name.startswith(prefixes)]
+            rest = [o for o in room if o not in parts]
+            set_roles(show=parts, holdout=rest, hide=lit, catchers=catchers)
+            for o in rest:
+                o.visible_shadow = True
+            # The floor and walls still bounce light onto the piece, but stay
+            # out of the picture, so it matches the room exactly.
+            for o in catchers:
+                o.visible_camera = False
+            rect = crop_to(parts, 2)
+            png = os.path.join(OUT_DIR, t["id"], f"front-{name}.png")
+            render_to(png, rect)
+            to_webp(png, png[:-4] + ".webp", rect)
+            rect.pop("px"), rect.pop("box")
+            fronts[name] = rect
+        for o in catchers:
+            o.visible_camera = True
+        set_roles(show=room, hide=lit, catchers=catchers)
+
         # The lit lamp shade and the plant don't change with the theme, so
         # they're rendered with the first theme only.
         if t["id"] != first:
@@ -1197,7 +1222,18 @@ def write_ts(m):
     lines += ["];", "", "/** The flower at the tip of each leaf, by slot. */", "export const BLOOM_ART: ArtLayer[] = ["]
     for r in sorted(m["blooms"], key=lambda r: r["slot"]):
         lines.append(f"  {layer(f'plant/bloom-{r['slot']:02d}.webp', r)},")
-    lines += ["];", ""]
+    lines += [
+        "];",
+        "",
+        "/** The pieces an avatar can walk behind, cut out to draw over it. */",
+        "export const FRONT_ART: Partial<Record<RoomThemeId, Record<'table' | 'gym', ArtLayer>>> = {",
+    ]
+    for tid, fr in m.get("fronts", {}).items():
+        lines.append(f"  {tid}: {{")
+        for name, r in fr.items():
+            lines.append(f"    {name}: {layer(f'{tid}/front-{name}.webp', r)},")
+        lines.append("  },")
+    lines += ["};", ""]
     with open(TS_OUT, "w") as fh:
         fh.write("\n".join(lines))
 
