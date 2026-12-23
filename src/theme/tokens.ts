@@ -15,15 +15,17 @@ export const spacing = {
 export const radii = {
   sm: 6,
   md: 12,
+  key: 14,
   lg: 18,
+  card: 22,
   xl: 28,
   pill: 999,
 } as const;
 
 export const typeScale = {
-  display: { fontSize: 34, lineHeight: 40 },
-  title: { fontSize: 26, lineHeight: 32 },
-  heading: { fontSize: 20, lineHeight: 26 },
+  display: { fontSize: 34, lineHeight: 42 },
+  title: { fontSize: 28, lineHeight: 36 },
+  heading: { fontSize: 20, lineHeight: 28 },
   body: { fontSize: 16, lineHeight: 24 },
   small: { fontSize: 14, lineHeight: 20 },
   caption: { fontSize: 12, lineHeight: 16 },

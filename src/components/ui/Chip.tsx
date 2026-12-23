@@ -38,7 +38,7 @@ export function Chip({
         gap: spacing.xs,
         paddingHorizontal: spacing.md,
         borderRadius: radii.pill,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: selected ? colors.primary : colors.border,
         backgroundColor: selected ? colors.primary : colors.surface,
         opacity: pressed ? 0.8 : 1,

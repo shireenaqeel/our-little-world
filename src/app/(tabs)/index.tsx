@@ -3,20 +3,14 @@ import { View } from 'react-native';
 
 import { ComingUp } from '@/components/home/ComingUp';
 import { NotificationBell } from '@/components/home/NotificationBell';
-import { InstallCard } from '@/components/install/InstallCard';
 import { DistanceCard } from '@/components/distance/DistanceCard';
 import { NotesCard } from '@/components/notes/NotesCard';
-import { RecapHomeCard } from '@/components/recap/RecapHomeCard';
 import { QuestionCard, bothAnsweredDays } from '@/components/grow/QuestionCard';
 import { PlacesCard } from '@/components/places/PlacesCard';
 import { Screen } from '@/components/layout/Screen';
-import { Card } from '@/components/ui/Card';
-import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
-import { CoupleCard } from '@/components/workspace/CoupleCard';
 import { WorldStage, type RoomPerson } from '@/components/world/WorldStage';
 import { useUserId } from '@/features/auth/auth-store';
-import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
 import { useGymStreak } from '@/features/gym/api';
 import { useGrowth } from '@/features/grow/api';
 import { growthPoints, plantStage } from '@/features/grow/progress';
@@ -39,10 +33,9 @@ function greeting(date: Date): string {
 }
 
 export default function HomeScreen() {
-  const theme = useTheme();
+  const { spacing } = useTheme();
   const { data: profile } = useMyProfile();
   const { data: workspace } = useMyWorkspace();
-  const recovery = useRecoveryCodeCreatedAt();
   const userId = useUserId();
   const unreadNotes = useUnreadNotes();
   const people: RoomPerson[] = (workspace?.members ?? []).map((m) => ({
@@ -63,7 +56,6 @@ export default function HomeScreen() {
       partnerId,
     ),
   );
-  const hasOwnLook = !!profile?.avatar_look;
   const now = new Date();
 
   return (
@@ -92,54 +84,21 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      {workspace?.distanceMode ? (
-        <DistanceCard workspace={workspace} />
-      ) : workspace ? (
-        <PlacesCard workspace={workspace} />
+      {workspace ? (
+        <>
+          <Text variant="title" style={{ marginTop: spacing.sm }}>
+            Today
+          </Text>
+          <QuestionCard compact tone="pink" />
+          <NotesCard tone="blue" />
+          {workspace.distanceMode ? (
+            <DistanceCard workspace={workspace} tone="lavender" />
+          ) : (
+            <PlacesCard workspace={workspace} tone="lavender" />
+          )}
+          <ComingUp />
+        </>
       ) : null}
-
-      {workspace ? <RecapHomeCard /> : null}
-
-      {workspace ? <QuestionCard compact /> : null}
-
-      {workspace ? <NotesCard /> : null}
-
-      {profile && !hasOwnLook ? (
-        <Card tone="alt">
-          <ListRow
-            icon="happy-outline"
-            label="Make your avatar"
-            detail="Pick your hair, outfit and more"
-            onPress={() => router.push('/settings/avatar')}
-          />
-        </Card>
-      ) : null}
-
-      {workspace ? <CoupleCard workspace={workspace} /> : null}
-
-      {recovery.isSuccess && !recovery.data ? (
-        <Card tone="alt">
-          <ListRow
-            icon="key-outline"
-            label="Save a recovery code"
-            detail="A backup way in if you lose your password and email"
-            onPress={() => router.push('/settings/recovery-code')}
-          />
-        </Card>
-      ) : null}
-
-      <InstallCard />
-
-      {workspace ? <ComingUp /> : null}
-
-      <Card tone="alt">
-        <ListRow
-          icon="color-palette-outline"
-          label="Theme"
-          detail={`${theme.name} · ${theme.scheme === 'dark' ? 'Dark' : 'Light'}`}
-          onPress={() => router.push('/settings/appearance')}
-        />
-      </Card>
     </Screen>
   );
 }

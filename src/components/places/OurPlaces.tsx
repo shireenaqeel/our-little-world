@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Linking, Pressable, View } from 'react-native';
 
@@ -81,7 +82,7 @@ export function OurPlaces({ partner }: { partner: string }) {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={{ fontSize: 26 }}>{p.emoji}</Text>
+              <Ionicons name={p.icon} size={26} color={colors.primary} />
               <Text variant="small" strong style={{ textAlign: 'center' }}>
                 {p.title}
               </Text>

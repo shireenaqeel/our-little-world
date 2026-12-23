@@ -1,3 +1,4 @@
+import { FONT } from '../fonts';
 import type { ThemeDefinition } from '../types';
 
 export const classicScrapbook: ThemeDefinition = {
@@ -47,13 +48,13 @@ export const classicScrapbook: ThemeDefinition = {
     },
   },
   fonts: {
-    display: 'Fraunces_600SemiBold',
-    body: 'Nunito_400Regular',
-    bodyStrong: 'Nunito_700Bold',
-    hand: 'Caveat_500Medium',
+    display: FONT.display,
+    body: FONT.body,
+    bodyStrong: FONT.bodyStrong,
+    hand: FONT.hand,
   },
   decor: {
-    cardBorderWidth: 1,
+    cardBorderWidth: 0,
     cardShadow: true,
     tape: true,
     paperGrain: true,

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { useToast } from '@/components/feedback/Toast';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Card, type CardProps } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import { useUserId } from '@/features/auth/auth-store';
@@ -18,7 +18,13 @@ import { OurPlaces } from './OurPlaces';
  * Home's card when long-distance mode is off: your saved places, and a way in
  * to long-distance mode (suggested outright when you're in different zones).
  */
-export function PlacesCard({ workspace }: { workspace: Workspace }) {
+export function PlacesCard({
+  workspace,
+  tone,
+}: {
+  workspace: Workspace;
+  tone?: CardProps['tone'];
+}) {
   const { spacing } = useTheme();
   const me = useUserId();
   const updateCouple = useUpdateCouple();
@@ -38,7 +44,7 @@ export function PlacesCard({ workspace }: { workspace: Workspace }) {
     );
 
   return (
-    <Card style={{ gap: spacing.md }}>
+    <Card tone={tone} style={{ gap: spacing.md }}>
       <Text variant="heading">Our places</Text>
       <OurPlaces partner={partner.displayName} />
       {apart !== 0 ? (

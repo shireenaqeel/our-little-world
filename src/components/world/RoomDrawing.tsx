@@ -145,14 +145,7 @@ function PlantArt({ leaves, blooms }: { leaves: number; blooms: number }) {
 
 function CalendarNumber({ value }: { value: number }) {
   return (
-    <SvgText
-      x={31}
-      y={56}
-      textAnchor="middle"
-      fontFamily="Fraunces_600SemiBold"
-      fontSize={32}
-      fill={INK}
-    >
+    <SvgText x={31} y={56} textAnchor="middle" fontFamily="Baloo2_700Bold" fontSize={32} fill={INK}>
       {String(value)}
     </SvgText>
   );
@@ -169,7 +162,7 @@ function Tag({ at, label }: { at: Pt; label: string }) {
         x={x}
         y={y + 4}
         textAnchor="middle"
-        fontFamily="Nunito_700Bold"
+        fontFamily="Figtree_700Bold"
         fontSize={13}
         fill="#ffffff"
       >
@@ -198,7 +191,7 @@ function StreakFlame({ at, weeks }: { at: Pt; weeks: number }) {
         x={x + 13}
         y={y - 14}
         textAnchor="middle"
-        fontFamily="Nunito_700Bold"
+        fontFamily="Figtree_700Bold"
         fontSize={11}
         fill={INK}
       >

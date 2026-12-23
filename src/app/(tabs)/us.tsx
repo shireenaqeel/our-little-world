@@ -1,16 +1,24 @@
 import { router } from 'expo-router';
 
+import { InstallCard } from '@/components/install/InstallCard';
 import { Screen } from '@/components/layout/Screen';
+import { RecapHomeCard } from '@/components/recap/RecapHomeCard';
 import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import { CoupleCard } from '@/components/workspace/CoupleCard';
 import { useToast } from '@/components/feedback/Toast';
+import { useRecoveryCodeCreatedAt } from '@/features/auth/recovery';
+import { useMyProfile } from '@/features/profile/api';
 import { pinWidget, widgetSupported } from '@/features/widget/native';
 import { useMyWorkspace } from '@/features/workspace/api';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export default function UsScreen() {
+  const theme = useTheme();
   const { data: workspace } = useMyWorkspace();
+  const { data: profile } = useMyProfile();
+  const recovery = useRecoveryCodeCreatedAt();
   const toast = useToast((s) => s.show);
 
   const addWidget = async () => {
@@ -23,6 +31,28 @@ export default function UsScreen() {
     <Screen edges={['top']}>
       <Text variant="title">Us</Text>
       {workspace ? <CoupleCard workspace={workspace} /> : null}
+      {workspace ? <RecapHomeCard /> : null}
+      {profile && !profile.avatar_look ? (
+        <Card tone="lavender">
+          <ListRow
+            icon="happy-outline"
+            label="Make your avatar"
+            detail="Pick your hair, outfit and more"
+            onPress={() => router.push('/settings/avatar')}
+          />
+        </Card>
+      ) : null}
+      {recovery.isSuccess && !recovery.data ? (
+        <Card tone="alt">
+          <ListRow
+            icon="key-outline"
+            label="Save a recovery code"
+            detail="A backup way in if you lose your password and email"
+            onPress={() => router.push('/settings/recovery-code')}
+          />
+        </Card>
+      ) : null}
+      <InstallCard />
       {widgetSupported ? (
         <Card tone="alt">
           <ListRow
@@ -109,6 +139,7 @@ export default function UsScreen() {
         <ListRow
           icon="color-palette-outline"
           label="Appearance & themes"
+          detail={`${theme.name}, ${theme.scheme === 'dark' ? 'dark' : 'light'}`}
           onPress={() => router.push('/settings/appearance')}
         />
         <ListRow

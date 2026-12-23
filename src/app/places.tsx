@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -51,7 +52,7 @@ function PlaceEditor({
   existing?: CoupleLink;
   autoFocus: boolean;
 }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const info = PLACES.find((p) => p.kind === kind)!;
   const [text, setText] = useState(existing?.url ?? '');
   const [error, setError] = useState<string | undefined>();
@@ -88,9 +89,10 @@ function PlaceEditor({
 
   return (
     <Card style={{ gap: spacing.sm }}>
-      <Text variant="heading">
-        {info.emoji} {info.title}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Ionicons name={info.icon} size={22} color={colors.primary} />
+        <Text variant="heading">{info.title}</Text>
+      </View>
       <TextField
         label="Link"
         hint={info.hint}

@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
 
+import { mix } from '@/theme/paint';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { Text } from './Text';
@@ -22,15 +23,32 @@ export function Button({
   style,
   ...rest
 }: ButtonProps) {
-  const { colors, radii, spacing, a11y } = useTheme();
+  const { colors, paint, radii, spacing, a11y } = useTheme();
   const isDisabled = disabled || loading;
 
+  // Buttons are keys: a solid edge underneath that they sink onto when pressed.
   const palette = {
-    primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
-    secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
-    ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
-    danger: { bg: colors.danger, fg: colors.onDanger, border: colors.danger },
+    primary: {
+      bg: colors.primary,
+      fg: colors.onPrimary,
+      border: colors.primary,
+      edge: paint.keyEdge,
+    },
+    secondary: {
+      bg: colors.surface,
+      fg: colors.text,
+      border: paint.softEdge,
+      edge: paint.softEdge,
+    },
+    ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent', edge: null },
+    danger: {
+      bg: colors.danger,
+      fg: colors.onDanger,
+      border: colors.danger,
+      edge: mix(colors.danger, '#000000', 0.55),
+    },
   }[variant];
+  const KEY = 3;
 
   return (
     <Pressable
@@ -42,13 +60,20 @@ export function Button({
         {
           minHeight: a11y.minTouchSize,
           paddingHorizontal: spacing.xl,
-          borderRadius: radii.pill,
-          borderWidth: 1,
+          borderRadius: radii.key,
+          borderWidth: variant === 'secondary' ? 1.5 : 0,
           borderColor: palette.border,
           backgroundColor: palette.bg,
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: isDisabled ? 0.55 : state.pressed ? 0.8 : 1,
+          marginBottom: palette.edge ? KEY : 0,
+          opacity: isDisabled ? 0.55 : !palette.edge && state.pressed ? 0.7 : 1,
+          ...(palette.edge
+            ? {
+                boxShadow: `0 ${state.pressed && !isDisabled ? 1 : KEY}px 0 ${palette.edge}`,
+                transform: [{ translateY: state.pressed && !isDisabled ? KEY - 1 : 0 }],
+              }
+            : null),
         },
         typeof style === 'function' ? style(state) : style,
       ]}

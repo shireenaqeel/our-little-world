@@ -33,11 +33,11 @@ export function Text({
   }[tone];
 
   const fontFamily =
-    variant === 'display' || variant === 'title'
+    variant === 'display' || variant === 'title' || variant === 'heading'
       ? fonts.display
       : variant === 'hand'
         ? fonts.hand
-        : strong || variant === 'heading'
+        : strong
           ? fonts.bodyStrong
           : fonts.body;
 
