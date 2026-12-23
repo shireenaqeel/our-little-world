@@ -96,10 +96,10 @@ export function WeatherIcon({ mood, size = 32 }: { mood: Mood; size?: number }) 
             stroke={INK}
             strokeWidth={2}
           />
-          <SvgText x={28} y={20} fontSize={11} fontFamily="Nunito_700Bold" fill={INK}>
+          <SvgText x={28} y={20} fontSize={11} fontFamily="Figtree_700Bold" fill={INK}>
             z
           </SvgText>
-          <SvgText x={34} y={12} fontSize={8} fontFamily="Nunito_700Bold" fill={INK}>
+          <SvgText x={34} y={12} fontSize={8} fontFamily="Figtree_700Bold" fill={INK}>
             z
           </SvgText>
         </G>

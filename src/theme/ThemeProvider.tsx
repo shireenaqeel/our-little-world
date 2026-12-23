@@ -4,6 +4,7 @@ import { useColorScheme } from 'react-native';
 
 import { useThemeStore } from '@/stores/theme-store';
 
+import { derivePaint, type ThemePaint } from './paint';
 import { getTheme } from './registry';
 import { a11y, layout, motion, radii, spacing, typeScale } from './tokens';
 import type { ColorScheme, ThemeColors, ThemeDecor, ThemeFonts } from './types';
@@ -13,6 +14,7 @@ export type AppTheme = {
   name: string;
   scheme: ColorScheme;
   colors: ThemeColors;
+  paint: ThemePaint;
   fonts: ThemeFonts;
   decor: ThemeDecor;
   spacing: typeof spacing;
@@ -41,6 +43,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       name: definition.name,
       scheme,
       colors: definition.palettes[scheme],
+      paint: derivePaint(definition.palettes[scheme], scheme),
       fonts: definition.fonts,
       decor: definition.decor,
       spacing,

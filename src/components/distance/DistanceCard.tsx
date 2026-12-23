@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useToast } from '@/components/feedback/Toast';
 import { OurPlaces } from '@/components/places/OurPlaces';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Card, type CardProps } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { useUserId } from '@/features/auth/auth-store';
@@ -54,7 +54,13 @@ function meetLine(days: number | null, partner: string) {
 }
 
 /** Home's long-distance card: both skies and clocks, the distance, when to call, when you meet. */
-export function DistanceCard({ workspace }: { workspace: Workspace }) {
+export function DistanceCard({
+  workspace,
+  tone,
+}: {
+  workspace: Workspace;
+  tone?: CardProps['tone'];
+}) {
   const { spacing } = useTheme();
   const me = useUserId();
   const now = useNow();
@@ -80,7 +86,7 @@ export function DistanceCard({ workspace }: { workspace: Workspace }) {
   };
 
   return (
-    <Card style={{ gap: spacing.md }}>
+    <Card tone={tone} style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text variant="heading" style={{ flex: 1 }}>
           Miles apart

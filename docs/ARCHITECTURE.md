@@ -203,15 +203,14 @@ flowchart TD
   WS -- yes --> TABS
 
   subgraph TABS ["(tabs)"]
-    HOME[Home<br/>dashboard + quick actions]
+    HOME[Home<br/>room, check-in, question,<br/>notes, places, coming up]
     MEM[Memories<br/>library, albums, timeline, museum]
     PLANS[Plans<br/>calendar, countdowns, lists, map]
     DISC[Discover<br/>inspiration, date ideas, wheel, jar, corners]
     US[Us<br/>letters, gifts, updates, questions,<br/>milestones, garden, settings, Theme Store]
   end
 
-  HOME -.shortcut.-> TS[Theme Store]
-  US --> TS
+  US --> TS[Theme Store]
 ```
 
 Deep links use the scheme `ourlittleworld://` (e.g. `ourlittleworld://letters/<id>`). Notifications carry a route path, and the router resolves it only after the auth gate passes. Universal/App Links on a domain can be added later.
@@ -309,6 +308,20 @@ Decided 2026-12-07 (IMPLEMENTATION_PLAN.md D9). The app should feel like a small
 | Plant | Our growing garden (later); it grows as we do things together |
 
 Until a feature exists, its object says which milestone brings it.
+
+**The interface around the room (2026-12-23).** The rest of the app takes its cues from the room, kept calm so the room stays the one bold thing on screen:
+
+- Type: Baloo 2 for titles and headings, Figtree for text, Caveat only for handwritten things such as notes. All are open-licence fonts bundled with the app (`src/theme/fonts.ts`).
+- Buttons are keys. A primary or secondary button sits on a 3 px edge in a deeper shade and sinks onto it when pressed. Text-only buttons stay flat.
+- Cards have no outline and a soft shadow. Themes without shadows, and every theme in dark mode, use a hairline instead, because shadows don't show on a dark page.
+- The daily cards on Home use soft tints of the theme's accents (`Card tone="pink" | "lavender" | "blue"`).
+- List rows put their icon on a small tile washed in the theme's main colour. The interface uses line icons; emoji stay only inside things people write or send.
+
+The key edges and the tints are worked out from each theme's palette (`src/theme/paint.ts`), not listed in every theme. So the six app themes keep their own colours, and a new theme gets them for free. A test checks that text, muted text and links stay readable on every tint, in both modes.
+
+App themes and room themes are separate choices: one colours the interface, the other dresses the room.
+
+**Home holds only daily things:** the room and check-in, today's question, little notes, our places (or the long-distance card), and what's coming up. The couple card, weekly recap, "Make your avatar" card, recovery code, app install and theme settings live in the Us tab.
 
 **Avatars.** Each person designs a 2D avatar in the avatar studio. An avatar is a small JSON description (`profiles.avatar_look`): skin tone, face shape, hair style and colour, eyes, brows, mouth, facial hair, glasses, top and colour, accessory. The app draws it from layered vector parts, so there are no image files to host and it stays sharp at any size. The database checks every key and value against the allowed options (SECURITY.md), so a look can't carry markup or arbitrary data. Options are deliberately broad: a wide range of skin tones, hair textures (curls, coils, braids, buzz, long), facial hair and accessories, with nothing tied to a gender. Pronouns are optional free text.
 

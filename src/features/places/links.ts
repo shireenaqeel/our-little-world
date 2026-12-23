@@ -3,7 +3,8 @@ export type PlaceKind = 'call' | 'watch' | 'listen';
 export const PLACES: {
   kind: PlaceKind;
   title: string;
-  emoji: string;
+  /** An Ionicons line icon. */
+  icon: 'videocam-outline' | 'tv-outline' | 'headset-outline';
   action: string;
   ping: string;
   hint: string;
@@ -12,7 +13,7 @@ export const PLACES: {
   {
     kind: 'call',
     title: 'Our call',
-    emoji: '📹',
+    icon: 'videocam-outline',
     action: 'Hop on a call',
     ping: '📹 I’m on our call, hop on!',
     hint: 'A Google Meet, Zoom, FaceTime or Teams link you both reuse.',
@@ -21,7 +22,7 @@ export const PLACES: {
   {
     kind: 'watch',
     title: 'Watch together',
-    emoji: '🍿',
+    icon: 'tv-outline',
     action: 'Watch together',
     ping: '🍿 Movie time! I’m in our watch room',
     hint: 'A Teleparty, Discord, Rave or other watch-party room.',
@@ -30,7 +31,7 @@ export const PLACES: {
   {
     kind: 'listen',
     title: 'Listen together',
-    emoji: '🎧',
+    icon: 'headset-outline',
     action: 'Listen together',
     ping: '🎧 Come listen with me',
     hint: 'A Spotify Jam or shared playlist link, or an Apple Music playlist.',

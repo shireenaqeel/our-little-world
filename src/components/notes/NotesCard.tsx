@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { Card } from '@/components/ui/Card';
+import { Card, type CardProps } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { useUserId } from '@/features/auth/auth-store';
 import { useNotes, useUnreadNotes } from '@/features/notes/api';
@@ -12,7 +12,7 @@ import { NoteComposer } from './NoteComposer';
 import { StickyNote } from './StickyNote';
 
 /** Home's notes card: the latest note from your partner, and a box to send one back. */
-export function NotesCard() {
+export function NotesCard({ tone }: { tone?: CardProps['tone'] } = {}) {
   const { spacing, colors } = useTheme();
   const me = useUserId();
   const partner = useMyWorkspace().data?.members.find((m) => m.userId !== me);
@@ -22,7 +22,7 @@ export function NotesCard() {
   const latest = (notes.data ?? []).find((n) => n.recipient_id === me);
 
   return (
-    <Card style={{ gap: spacing.md }}>
+    <Card tone={tone} style={{ gap: spacing.md }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={

@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { useToast } from '@/components/feedback/Toast';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Card, type CardProps } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { useUserId } from '@/features/auth/auth-store';
@@ -58,7 +58,13 @@ function Bubble({ who, text, mine }: { who: string; text: string; mine: boolean 
  * Today's question. Compact on Home (it links to the full card); in full it
  * lets you answer, and shows your partner's answer once you have.
  */
-export function QuestionCard({ compact = false }: { compact?: boolean }) {
+export function QuestionCard({
+  compact = false,
+  tone,
+}: {
+  compact?: boolean;
+  tone?: CardProps['tone'];
+}) {
   const { spacing } = useTheme();
   const me = useUserId();
   const workspace = useMyWorkspace().data;
@@ -100,7 +106,7 @@ export function QuestionCard({ compact = false }: { compact?: boolean }) {
         me,
       });
       setEditing(false);
-      toast(theyDidIt ? `Unlocked ${partnerName}’s answer 💬` : 'Answered 💬', 'success');
+      toast(theyDidIt ? `Unlocked ${partnerName}’s answer` : 'Answered', 'success');
     } catch (e) {
       toast(friendlyError(e), 'error');
     }
@@ -110,7 +116,7 @@ export function QuestionCard({ compact = false }: { compact?: boolean }) {
     <View style={{ gap: 2 }}>
       <Text variant="small" tone="muted" strong>
         Question of the day · {KIND_LABEL[question.kind]}
-        {streak > 1 ? ` · 🔥 ${streak} days` : ''}
+        {streak > 1 ? ` · ${streak} days in a row` : ''}
       </Text>
       <Text variant="heading">{question.text}</Text>
     </View>
@@ -122,10 +128,10 @@ export function QuestionCard({ compact = false }: { compact?: boolean }) {
         ? `You’ve both answered. See what ${partnerName} said.`
         : `You’ve answered. Waiting for ${partnerName}.`
       : theyDidIt
-        ? `🔒 ${partnerName} has answered. Answer to see theirs.`
+        ? `${partnerName} has answered. Answer to see theirs.`
         : 'Answer first, then see what they said.';
     return (
-      <Card>
+      <Card tone={tone} style={{ gap: spacing.md }}>
         {header}
         <Text tone="muted">{status}</Text>
         <Button

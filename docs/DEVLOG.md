@@ -931,3 +931,33 @@ Running log of work on Our Little World. Newest entries at the bottom.
 **Not yet checked**
 - Android (there's no Android SDK on this machine). It needs build 11 on a phone.
 
+## 2026-12-23: A calmer, game-like look; Home is just for today
+
+**Done**
+- New type: Baloo 2 for titles and headings, Figtree for text. Caveat stays for handwritten notes. Fraunces and Nunito are gone.
+- Buttons are now keys with a solid edge they sink onto when pressed. Cards lost their outline for a soft shadow, or a hairline in dark mode and in themes without shadows. Corners are rounder.
+- The daily cards on Home get soft tints of the theme's own accent colours: the question is pink, notes blue, places lavender.
+- List rows show their icon on a small tinted tile. The tab bar marks the current tab with a filled pill.
+- Our places uses line icons instead of emoji. The question card dropped its emoji too; the streak now reads "4 days in a row".
+- Home now keeps only daily things: the room, the question, notes, our places (or the long-distance card) and what's coming up. The couple card, recap, "Make your avatar" card, recovery code, install card and theme row moved to the Us tab. Appearance in Us now shows the current theme.
+- Rewrote the design direction in the product requirements to match (see ARCHITECTURE §9).
+- Android build 11 (internal APK) started from main for testing on a phone.
+
+**Decisions**
+- *Calmer than the first mock-up.* The preview used loud sunflower, coral and mint blocks. We kept its structure and its key buttons, but the colours are low-saturation tints, so the room stays the boldest thing on screen.
+- *App themes and room themes stay separate,* and all six app themes are kept. Rather than hand-picking new colours for each, the key edges and the tints come from each theme's palette (`theme/paint.ts`). That means no database change, and nobody's chosen theme changes.
+- *Tints are checked, not eyeballed.* A test runs every theme, light and dark, and requires text, muted text and links to stay at 4.5:1 or better on each tint. Midnight Letters' navy is already very dark, so its key edge is subtle; the edge is only a depth cue, so its check is 1.4:1 against the key.
+
+**Checked**
+- Typecheck, lint, format and all tests pass, including the new colour tests.
+- In the browser at phone size: Home, the Us tab, and Appearance in dark mode.
+
+**Dependency fixes**
+- New advisories published overnight in `plist` (reached through Expo's build-config tools), and in `domutils` and `css-what` (reached through `react-native-svg`'s optional CSS support). That made CI's production audit fail on every branch.
+- The fixes exist only in new majors, so `package.json` now has `overrides` for `plist` ^5.0.1, `css-select` ^7, `css-what` ^8.1 and `domutils` ^4.1.2. They're ES modules, which the packages using them load with `require`; current Node handles that.
+- Checked that generating the iOS project still writes a valid Info.plist, the web build exports, and every test passes. css-select 7 still exports the same default function `react-native-svg` calls, and we don't use that CSS path anyway (`react-native-svg/css` isn't imported).
+- Remove these overrides once Expo and react-native-svg depend on the fixed versions themselves.
+
+**Next**
+- Carry the new look through the other screens: Memories, Plans, Discover, letters and settings. Replace the remaining emoji in the interface with line icons.
+
