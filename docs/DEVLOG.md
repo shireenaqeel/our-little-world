@@ -952,6 +952,12 @@ Running log of work on Our Little World. Newest entries at the bottom.
 - Typecheck, lint, format and all tests pass, including the new colour tests.
 - In the browser at phone size: Home, the Us tab, and Appearance in dark mode.
 
+**Dependency fixes**
+- New advisories published overnight in `plist` (reached through Expo's build-config tools), and in `domutils` and `css-what` (reached through `react-native-svg`'s optional CSS support). That made CI's production audit fail on every branch.
+- The fixes exist only in new majors, so `package.json` now has `overrides` for `plist` ^5.0.1, `css-select` ^7, `css-what` ^8.1 and `domutils` ^4.1.2. They're ES modules, which the packages using them load with `require`; current Node handles that.
+- Checked that generating the iOS project still writes a valid Info.plist, the web build exports, and every test passes. css-select 7 still exports the same default function `react-native-svg` calls, and we don't use that CSS path anyway (`react-native-svg/css` isn't imported).
+- Remove these overrides once Expo and react-native-svg depend on the fixed versions themselves.
+
 **Next**
 - Carry the new look through the other screens: Memories, Plans, Discover, letters and settings. Replace the remaining emoji in the interface with line icons.
 
